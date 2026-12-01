@@ -1,0 +1,329 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Design Forward — Design Festival, the 5th Edition · Nov. 20–21, 2035</title>
+<meta name="description" content="Design Forward, the 5th edition of the design festival. San Francisco, Nov. 20–21, 2035.">
+<link rel="stylesheet" href="styles.css?v=10">
+</head>
+<body>
+
+<!-- loader: the cut o from the logo turns until the page is ready, then closes -->
+<div class="loader" aria-hidden="true"><svg viewBox="0 0 100 100"><g><circle cx="50" cy="50" r="38" pathLength="100"/></g></svg></div>
+<script>document.documentElement.classList.add('is-loading');</script>
+
+<a class="skip" href="#main">Skip to content</a>
+
+<!-- ============ HEADER: logo + 5 tiles ============ -->
+<header class="tiles" aria-label="Design Forward">
+  <a class="tile tile--logo" href="#top" aria-label="Design Forward, home">
+    <span class="logo" aria-hidden="true"></span>
+  </a>
+
+  <button class="tile tile--sponsors" data-drawer="sponsors" aria-expanded="false" aria-controls="drawer-sponsors">
+    <img src="assets/tiles/sponsors.svg?v=2" alt="" class="tile__img">
+    <img src="assets/tiles/sponsors-hover.svg?v=2" alt="" class="tile__img tile__img--hover">
+    <span class="tile__arrow" style="--ax:88.640;--ay:94.632;--aw:8.650" aria-hidden="true"></span>
+    <span class="sr">Sponsors &amp; Partners</span>
+  </button>
+
+  <button class="tile tile--agenda" data-drawer="agenda" aria-expanded="false" aria-controls="drawer-agenda">
+    <img src="assets/tiles/agenda.svg?v=2" alt="" class="tile__img">
+    <img src="assets/tiles/agenda-hover.svg?v=2" alt="" class="tile__img tile__img--hover">
+    <span class="tile__arrow" style="--ax:95.669;--ay:11.507;--aw:3.327" aria-hidden="true"></span>
+    <span class="sr">Agenda</span>
+  </button>
+
+  <button class="tile tile--workshops" data-drawer="workshops" aria-expanded="false" aria-controls="drawer-workshops">
+    <img src="assets/tiles/workshops.svg?v=2" alt="" class="tile__img">
+    <img src="assets/tiles/workshops-hover.svg?v=2" alt="" class="tile__img tile__img--hover">
+    <span class="tile__arrow" style="--ax:95.669;--ay:11.507;--aw:3.327" aria-hidden="true"></span>
+    <span class="sr">Workshops</span>
+  </button>
+
+  <button class="tile tile--speakers" data-drawer="speakers" aria-expanded="false" aria-controls="drawer-speakers">
+    <img src="assets/tiles/speakers.svg?v=2" alt="" class="tile__img">
+    <img src="assets/tiles/speakers-hover.svg?v=2" alt="" class="tile__img tile__img--hover">
+    <span class="tile__arrow" style="--ax:93.049;--ay:88.935;--aw:5.340" aria-hidden="true"></span>
+    <span class="sr">Speakers</span>
+  </button>
+
+  <button class="tile tile--tickets" data-drawer="tickets" aria-expanded="false" aria-controls="drawer-tickets">
+    <img src="assets/tiles/tickets.svg?v=2" alt="" class="tile__img">
+    <img src="assets/tiles/tickets-hover.svg?v=2" alt="" class="tile__img tile__img--hover">
+    <span class="tile__arrow" style="--ax:93.667;--ay:91.109;--aw:5.340" aria-hidden="true"></span>
+    <span class="sr">Get Tickets</span>
+  </button>
+</header>
+
+<!-- ============ DRAWERS (one open at a time, under the header) ============ -->
+
+<!-- Speakers -->
+<section class="drawer drawer--speakers" id="drawer-speakers" aria-labelledby="h-speakers" hidden>
+  <div class="drawer__inner">
+    <div class="drawer__body">
+      <div class="guides" aria-hidden="true"><i data-l="Cap height"></i><i data-l="Cut line"></i><i data-l="Baseline"></i></div>
+      <h2 class="h2" id="h-speakers" tabindex="-1">Speakers</h2>
+
+      <ul class="speakers">
+        <li class="speaker">
+          <div class="speaker__media" data-sel><video autoplay muted loop playsinline preload="auto" poster="media/speakers/S1_harry_williams_poster.jpg"><source src="media/speakers/S1_harry_williams.webm" type="video/webm"><source src="media/speakers/S1_harry_williams.mp4" type="video/mp4"></video></div>
+          <h3 class="speaker__name">Harry Williams</h3>
+          <p class="speaker__role">Co-Founder, Fixer.</p>
+          <p class="speaker__session">Hypersocial digital designs<br>Nov 20</p>
+        </li>
+        <li class="speaker">
+          <div class="speaker__media" data-sel><video autoplay muted loop playsinline preload="auto" poster="media/speakers/S2_veronika_zakharova_poster.jpg"><source src="media/speakers/S2_veronika_zakharova.webm" type="video/webm"><source src="media/speakers/S2_veronika_zakharova.mp4" type="video/mp4"></video></div>
+          <h3 class="speaker__name">Veronika Zakharov</h3>
+          <p class="speaker__role">Senior UX Designer, TELIL.</p>
+          <p class="speaker__session">3D and spatial design in graphics<br>Nov 21</p>
+        </li>
+        <li class="speaker">
+          <div class="speaker__media" data-sel><video autoplay muted loop playsinline preload="auto" poster="media/speakers/S3_lisa_cross_poster.jpg"><source src="media/speakers/S3_lisa_cross.webm" type="video/webm"><source src="media/speakers/S3_lisa_cross.mp4" type="video/mp4"></video></div>
+          <h3 class="speaker__name">Lisa Cross</h3>
+          <p class="speaker__role">Creative Director, HERO PAS.</p>
+        </li>
+        <li class="speaker">
+          <div class="speaker__media" data-sel><video autoplay muted loop playsinline preload="auto" poster="media/speakers/S4_sheldon_smith_poster.jpg"><source src="media/speakers/S4_sheldon_smith.webm" type="video/webm"><source src="media/speakers/S4_sheldon_smith.mp4" type="video/mp4"></video></div>
+          <h3 class="speaker__name">Sheldon Smith</h3>
+          <p class="speaker__role">Type Designer, Poplabs.</p>
+          <p class="speaker__session">Data visualization in the fake new era<br>Nov 20</p>
+        </li>
+        <li class="speaker speaker--more" hidden>
+          <div class="speaker__media" data-sel><video autoplay muted loop playsinline preload="auto" poster="media/speakers/S5_gerald_de_andrade_poster.jpg"><source src="media/speakers/S5_gerald_de_andrade.webm" type="video/webm"><source src="media/speakers/S5_gerald_de_andrade.mp4" type="video/mp4"></video></div>
+          <h3 class="speaker__name">Gerald de Andrade</h3>
+          <p class="speaker__session">Data visualization in the fake new era<br>Nov 20</p>
+        </li>
+        <li class="speaker speaker--more" hidden>
+          <div class="speaker__media" data-sel><video autoplay muted loop playsinline preload="auto" poster="media/speakers/S6_ann_jacobs_poster.jpg"><source src="media/speakers/S6_ann_jacobs.webm" type="video/webm"><source src="media/speakers/S6_ann_jacobs.mp4" type="video/mp4"></video></div>
+          <h3 class="speaker__name">Ann Jacobs</h3>
+          <p class="speaker__session">Future trends in graphic artistry<br>Nov 21</p>
+        </li>
+      </ul>
+
+      <button class="btn" type="button" data-action="all-speakers" aria-expanded="false"><span class="btn__label">All Speakers</span><span class="btn__arrow" aria-hidden="true"></span></button>
+    </div>
+    <div class="band band--glitch" aria-hidden="true"></div>
+  </div>
+</section>
+
+<!-- Agenda -->
+<section class="drawer drawer--agenda" id="drawer-agenda" aria-labelledby="h-agenda" hidden>
+  <div class="drawer__inner">
+    <div class="drawer__body">
+      <div class="guides" aria-hidden="true"><i data-l="Cap height"></i><i data-l="Cut line"></i><i data-l="Baseline"></i></div>
+      <h2 class="h2" id="h-agenda" tabindex="-1">Agenda</h2>
+
+      <div class="agenda">
+        <div class="agenda__day">
+          <h3 class="h3">Tuesday highlights, Nov. 20,2035</h3>
+          <ul>
+            <li class="session" data-sel>
+              <p>Hypersocial digital designs, Harry Williams</p>
+              <div class="cursors"><span class="cursor">Harry Williams · speaker</span></div>
+            </li>
+            <li class="session" data-sel>
+              <p>Data visualization in the fake new era, Gerald de Andrade and Sheldon Smith</p>
+              <div class="cursors"><span class="cursor">Gerald de Andrade · speaker</span><span class="cursor">Sheldon Smith · speaker</span></div>
+            </li>
+          </ul>
+        </div>
+        <div class="agenda__day">
+          <h3 class="h3">Wednesday highlights, Nov. 21, 2035</h3>
+          <ul>
+            <li class="session" data-sel>
+              <p>Future trends in graphic artistry, Ann Jacobs</p>
+              <div class="cursors"><span class="cursor">Ann Jacobs · speaker</span></div>
+            </li>
+            <li class="session" data-sel>
+              <p>3D and spatial design in graphics, Veronika Zakharova</p>
+              <div class="cursors"><span class="cursor">Veronika Zakharova · speaker</span></div>
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      <button class="btn" type="button" data-open="tickets"><span class="btn__label">Agenda &amp; Tickets</span><span class="btn__arrow" aria-hidden="true"></span></button>
+    </div>
+    <div class="band" aria-hidden="true"></div>
+  </div>
+</section>
+
+<!-- Workshops -->
+<section class="drawer drawer--workshops" id="drawer-workshops" aria-labelledby="h-workshops" hidden>
+  <div class="drawer__inner">
+    <div class="drawer__body">
+      <div class="guides" aria-hidden="true"><i data-l="Cap height"></i><i data-l="Cut line"></i><i data-l="Baseline"></i></div>
+      <h2 class="h2" id="h-workshops" tabindex="-1">Workshops</h2>
+
+      <ul class="rows">
+        <li class="row" data-sel><h3>Personal Branding</h3><p>Nov 20, 10:00-12:00</p></li>
+        <li class="row" data-sel><h3>Exploring Identity through AI</h3><p>Nov 21, 13:00-17:00</p></li>
+        <li class="row" data-sel><h3>Creative Coding</h3><p>Nov 21, 10:00-13:00</p></li>
+      </ul>
+
+      <button class="btn" type="button" data-open="tickets"><span class="btn__label">Find out more</span><span class="btn__arrow" aria-hidden="true"></span></button>
+    </div>
+    <div class="band" aria-hidden="true"></div>
+  </div>
+</section>
+
+<!-- Sponsors & Partners -->
+<section class="drawer drawer--sponsors" id="drawer-sponsors" aria-labelledby="h-sponsors" hidden>
+  <div class="drawer__inner">
+    <div class="drawer__body">
+      <div class="guides guides--small" aria-hidden="true"><i data-l="Cap height"></i><i data-l="Cut line"></i><i data-l="Baseline"></i></div>
+      <h2 class="h2 h2--small" id="h-sponsors" tabindex="-1">Sponsors &amp; Partners</h2>
+      <ul class="logos" aria-label="Sponsors and partners (illustrative)">
+        <li data-sel><img src="assets/sponsors/wix.svg" alt="Wix" class="logo-wix"></li>
+        <li data-sel><img src="assets/sponsors/figma.svg" alt="Figma"></li>
+        <li data-sel><img src="assets/sponsors/adobe.svg" alt="Adobe"></li>
+        <li data-sel><img src="assets/sponsors/framer.svg" alt="Framer"></li>
+        <li data-sel><img src="assets/sponsors/webflow.svg" alt="Webflow"></li>
+        <li data-sel><img src="assets/sponsors/canva.svg" alt="Canva"></li>
+        <li data-sel><img src="assets/sponsors/sketch.svg" alt="Sketch"></li>
+        <li data-sel><img src="assets/sponsors/miro.svg" alt="Miro"></li>
+        <li data-sel><img src="assets/sponsors/dribbble.svg" alt="Dribbble"></li>
+        <li data-sel><img src="assets/sponsors/behance.svg" alt="Behance"></li>
+        <li data-sel><img src="assets/sponsors/blender.svg" alt="Blender"></li>
+        <li data-sel><img src="assets/sponsors/affinity.svg" alt="Affinity"></li>
+      </ul>
+    </div>
+    <div class="band" aria-hidden="true"></div>
+  </div>
+</section>
+
+<!-- Get Tickets -->
+<section class="drawer drawer--tickets" id="drawer-tickets" aria-labelledby="h-tickets" hidden>
+  <div class="drawer__inner">
+    <div class="drawer__body">
+      <div class="guides" aria-hidden="true"><i data-l="Cap height"></i><i data-l="Cut line"></i><i data-l="Baseline"></i></div>
+      <h2 class="h2" id="h-tickets" tabindex="-1">Get Tickets</h2>
+
+      <form class="passes" id="tickets-form" novalidate>
+        <div class="pass" data-sel>
+          <h3 class="pass__day">Tuesday</h3>
+          <p class="pass__date">Nov. 20, 2035</p>
+          <div class="pass__buy">
+            <span class="pass__price" aria-label="Price to be announced">$ —</span>
+            <label class="qty"><span class="sr">Tuesday passes</span>
+              <select name="tuesday"><option>0</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select>
+              <span class="qty__arrow" aria-hidden="true"></span>
+            </label>
+          </div>
+          <div class="pass__band" aria-hidden="true"></div>
+        </div>
+        <div class="pass" data-sel>
+          <h3 class="pass__day">Wednesday</h3>
+          <p class="pass__date">Nov. 21, 2035</p>
+          <div class="pass__buy">
+            <span class="pass__price" aria-label="Price to be announced">$ —</span>
+            <label class="qty"><span class="sr">Wednesday passes</span>
+              <select name="wednesday"><option>0</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select>
+              <span class="qty__arrow" aria-hidden="true"></span>
+            </label>
+          </div>
+          <div class="pass__band" aria-hidden="true"></div>
+        </div>
+        <div class="pass" data-sel>
+          <h3 class="pass__day">Both days</h3>
+          <p class="pass__date">Nov. 20-21, 2035</p>
+          <div class="pass__buy">
+            <span class="pass__price" aria-label="Price to be announced">$ —</span>
+            <label class="qty"><span class="sr">Both-days passes</span>
+              <select name="both"><option>0</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select>
+              <span class="qty__arrow" aria-hidden="true"></span>
+            </label>
+          </div>
+          <div class="pass__band" aria-hidden="true"></div>
+        </div>
+      </form>
+      <p class="note">Not in the brief: pass types and prices to confirm</p>
+      <p class="status" id="tickets-status" role="status" aria-live="polite"></p>
+
+      <button class="btn" type="submit" form="tickets-form"><span class="btn__label">Continue</span><span class="btn__arrow" aria-hidden="true"></span></button>
+    </div>
+    <div class="band" aria-hidden="true"></div>
+  </div>
+</section>
+
+<!-- ============ PAGE ============ -->
+<main id="main">
+  <section class="hero" aria-label="Save the date">
+    <video class="hero__video" autoplay muted loop playsinline poster="media/hero-poster.jpg" aria-hidden="true">
+      <source src="media/hero.mp4" type="video/mp4">
+    </video>
+    <p class="hero__date">Save the date \ NOV. 20-21, 2035</p>
+  </section>
+
+  <section class="intro">
+    <div class="h1-wrap" data-sel data-sel-static>
+      <h1 class="h1">Design Festival The 5th Edition</h1>
+    </div>
+    <p class="lead"><mark>Meet the makers, masterminds and visionaries</mark><br><mark>behind the creative industry</mark><span class="caret" aria-hidden="true"></span></p>
+    <button class="btn btn--dark" type="button" data-open="tickets"><span class="btn__label">Get Your Tickets</span><span class="btn__arrow btn__arrow--se" aria-hidden="true"></span></button>
+
+    <div class="festival">
+      <div class="guides guides--teal" aria-hidden="true"><i data-l="Cap height"></i><i data-l="Cut line"></i><i data-l="Baseline"></i></div>
+      <h2 class="h2">The Festival</h2>
+    </div>
+    <p class="body body--sub">Bringing bright minds together to share knowledge and insights about visual and digital design.</p>
+    <p class="body body--lines"><span class="line">Finished is no longer the hard part.</span><span class="line">Deciding <mark class="sweep" style="--c:var(--teal)">where to go next</mark> is.</span><span class="line">The output got fast: anyone can generate a finished image in seconds, so the finished image is no longer the special part.</span><span class="line">What is rare now is <mark class="sweep" style="--c:var(--red)">the thinking behind it</mark>:<br class="br-wide"> the questions, the sketches, the wrong turns, the decisions.</span><span class="line">Design Forward is <mark class="sweep" style="--c:var(--orange)">design in progress</mark>.</span><span class="line">For two days in San Francisco we <mark class="sweep" style="--c:var(--deep)">open the file</mark><br class="br-wide"> instead of showing the export, designer to designer.</span><span class="line">That is why this site behaves like one: hover anything and you see its construction.</span><span class="line">Your best work is <mark class="sweep" style="--c:var(--charcoal)">still in progress</mark>.<span class="caret" aria-hidden="true"></span></span></p>
+
+    <h2 class="topics__title">Featured Topics</h2>
+    <ul class="topics">
+      <li class="topic topic--teal" data-sel>Visual Research</li>
+      <li class="topic topic--red" data-sel>UX Design</li>
+      <li class="topic topic--orange" data-sel>Product Design</li>
+      <li class="topic topic--charcoal" data-sel>Creative Coding</li>
+      <li class="topic topic--deep" data-sel>Brand Identity</li>
+    </ul>
+  </section>
+</main>
+
+<!-- ============ FOOTER ============ -->
+<footer class="footer">
+  <div class="band band--footer" aria-hidden="true"></div>
+  <div class="footer__inner">
+    <div class="footer__cols">
+      <address class="footer__addr">500 Terry Francine Street, San Francisco, CA 94158</address>
+      <nav class="footer__nav" aria-label="Festival">
+        <ul>
+          <li><a href="#speakers" data-open="speakers">Speakers</a></li>
+          <li><a href="#agenda" data-open="agenda">Agenda</a></li>
+          <li><a href="#workshops" data-open="workshops">Workshops</a></li>
+          <li><a href="#tickets" data-open="tickets">Get Tickets</a></li>
+        </ul>
+      </nav>
+      <div class="footer__follow">
+        <p class="footer__h">Follow</p>
+        <ul>
+          <li><a href="https://www.facebook.com/" rel="noopener">Facebook</a></li>
+          <li><a href="https://x.com/" rel="noopener">X</a></li>
+          <li><a href="https://www.linkedin.com/" rel="noopener">LinkedIn</a></li>
+          <li><a href="https://www.youtube.com/" rel="noopener">YouTube</a></li>
+          <li><a href="https://www.instagram.com/" rel="noopener">Instagram</a></li>
+        </ul>
+      </div>
+      <form class="footer__news" id="news-form" novalidate>
+        <p class="footer__h footer__h--big">Stay Up to Date</p>
+        <p class="footer__sub">Sign up for updates</p>
+        <div class="news__row">
+          <label class="sr" for="email">Email</label>
+          <input id="email" type="email" name="email" placeholder="Email" autocomplete="email" required>
+          <button class="news__btn" type="submit">Subscribe<span class="btn__arrow btn__arrow--se" aria-hidden="true"></span></button>
+        </div>
+        <p class="status" id="news-status" role="status" aria-live="polite"></p>
+      </form>
+    </div>
+    <span class="logo logo--giant" role="img" aria-label="Design Forward"></span>
+  </div>
+</footer>
+
+<script src="script.js?v=9"></script>
+<script src="h1-play.js?v=3"></script>
+<script src="logo-skeleton.js"></script>
+<script src="reveal.js?v=3"></script>
+</body>
+</html>

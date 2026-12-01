@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Design Forward / Wix DesignDev home assignment / Ori Mor</title>
+<meta name="description" content="Design Forward, a design festival identity, landing page and live Brik posters. Wix DesignDev home assignment by Ori Mor.">
+<meta property="og:title" content="Design Forward / Ori Mor">
+<meta property="og:description" content="Wix DesignDev home assignment: brand identity, landing page and live posters in Brik.">
+<meta property="og:image" content="https://ormitus.com/wix/slides/s01.webp">
+<link rel="icon" href="site/assets/cursor-black.svg">
+<style>
+  :root{--ink:#2B2A2E;--teal:#0796B2;--bg:#1E1D20;--chrome:rgba(255,255,255,.82)}
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;background:var(--bg);overflow:hidden;font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+  #stage{position:fixed;inset:0;touch-action:pan-y}
+  .slide{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;opacity:0;visibility:hidden;transition:opacity .22s ease,visibility 0s linear .22s;background:#fff center/cover no-repeat;user-select:none;-webkit-user-select:none}
+  .slide.on{opacity:1;visibility:visible;transition:opacity .22s ease,visibility 0s}
+  .slide video{position:absolute;object-fit:cover;display:block;background:#000;pointer-events:none}
+  .pn{position:absolute;right:120px;top:1030px;font-size:16px;line-height:19px;color:var(--ink);opacity:.55;letter-spacing:.01em}
+  .pn.w{color:#fff}
+  .live{position:absolute;left:120px;top:460px;font-size:64px;font-weight:500;line-height:78px;color:var(--teal);text-decoration:underline;text-decoration-thickness:4px;text-underline-offset:10px;cursor:pointer}
+  .live:hover{text-decoration-thickness:8px}
+  .live:focus-visible{outline:4px solid var(--teal);outline-offset:8px}
+  /* chrome */
+  #bar{position:fixed;right:20px;bottom:18px;display:flex;align-items:center;gap:6px;opacity:0;transition:opacity .25s ease;z-index:5}
+  body.awake #bar,#bar:focus-within{opacity:1}
+  #bar button{all:unset;cursor:pointer;width:38px;height:38px;display:grid;place-items:center;border-radius:4px;background:rgba(43,42,46,.78);color:#fff;font-size:15px}
+  #bar button:hover{background:var(--teal)}
+  #bar button:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+  #bar svg{width:16px;height:16px;fill:currentColor}
+  #count{color:var(--chrome);font-size:13px;min-width:68px;text-align:center;font-variant-numeric:tabular-nums;background:rgba(43,42,46,.78);height:38px;line-height:38px;border-radius:4px;padding:0 10px}
+  #grid{position:fixed;inset:0;z-index:10;background:rgba(30,29,32,.97);overflow:auto;padding:28px;display:none;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px;align-content:start}
+  #grid.open{display:grid}
+  #grid button{all:unset;cursor:pointer;position:relative;aspect-ratio:16/9;background:#fff center/cover no-repeat;outline:2px solid transparent;outline-offset:2px}
+  #grid button:hover,#grid button:focus-visible{outline-color:var(--teal)}
+  #grid button.cur{outline-color:#fff}
+  #grid span{position:absolute;left:6px;bottom:6px;font-size:11px;color:#fff;background:rgba(43,42,46,.85);padding:2px 5px;border-radius:2px}
+  #hint{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);color:var(--chrome);font-size:13px;background:rgba(43,42,46,.85);padding:9px 14px;border-radius:4px;z-index:6;transition:opacity .4s ease;pointer-events:none}
+  #hint.gone{opacity:0}
+  @media (prefers-reduced-motion:reduce){.slide{transition:none}}
+</style>
+</head>
+<body>
+<div id="stage" aria-live="polite"></div>
+<div id="bar" role="toolbar" aria-label="Presentation controls">
+  <button id="prev" aria-label="Previous slide"><svg viewBox="0 0 16 16"><path d="M10 2 4 8l6 6 1.4-1.4L6.8 8l4.6-4.6z"/></svg></button>
+  <div id="count">01 / 62</div>
+  <button id="next" aria-label="Next slide"><svg viewBox="0 0 16 16"><path d="M6 2 4.6 3.4 9.2 8l-4.6 4.6L6 14l6-6z"/></svg></button>
+  <button id="gridBtn" aria-label="All slides"><svg viewBox="0 0 16 16"><path d="M1 1h6v6H1zm8 0h6v6H9zM1 9h6v6H1zm8 0h6v6H9z"/></svg></button>
+  <button id="fsBtn" aria-label="Full screen"><svg viewBox="0 0 16 16"><path d="M1 1h5v2H3v3H1zm9 0h5v5h-2V3h-3zM1 10h2v3h3v2H1zm12 0h2v5h-5v-2h3z"/></svg></button>
+</div>
+<div id="grid" role="dialog" aria-label="All slides"></div>
+<div id="hint">Use the arrow keys, or click the right side to go on. G shows all slides.</div>
+<script>
+(() => {
+  const N = 62, SITE = 'site/';
+  const DARK = new Set([3, 14, 15, 20, 50, 55]);
+  const NO_NUM = new Set([1, 62]);
+  // video slots in slide pixels: [x, y, w, h, file]
+  const V = {
+    30: [[120, 270, 1280, 720, 'trailer']],
+    31: [[1080, 300, 350, 467, 'B3_glasses_transform'], [1460, 300, 350, 467, 'B3_glasses_reveal']],
+    32: [[120, 280, 400, 533, 'B4_pencil_transform'], [550, 280, 400, 533, 'A5_rearrange_transform'], [980, 280, 400, 533, 'A6_proofs_transform'], [1410, 280, 400, 533, 'A4_mark_transform']],
+    33: [[120, 280, 400, 533, 'B3_glasses_reveal'], [550, 280, 400, 533, 'B4_pencil_reveal'], [980, 280, 400, 533, 'A6_proofs_reveal'], [1410, 280, 400, 533, 'A5_rearrange_reveal']],
+    36: ['S1_harry_williams', 'S2_veronika_zakharova', 'S3_lisa_cross', 'S4_sheldon_smith', 'S5_gerald_de_andrade', 'S6_ann_jacobs'].map((f, i) => [120 + i * 283, 270, 263, 351, f]),
+    42: [[120, 270, 440, 622, 'live_unsaved'], [700, 270, 440, 622, 'undo_yourbest'], [1280, 270, 440, 622, 'breathe_dontclose']],
+    43: [[120, 280, 440, 622, 'reveal_yourbest'], [700, 280, 1100, 619, 'reveal_landscape']],
+    45: [[0, 300, 640, 780, 'S01_totem_yourbest'], [640, 300, 640, 780, 'S03_tablet_unsaved'], [1280, 300, 640, 780, 'S04_stage_dontclose']],
+    46: [[0, 300, 1280, 780, 'S02_ledwall_pair'], [1280, 300, 640, 780, 'S01_totem_stopsaving']]
+  };
+  const pad = n => String(n).padStart(2, '0');
+  const stage = document.getElementById('stage');
+  const slides = [];
+  for (let i = 1; i <= N; i++) {
+    const s = document.createElement('section');
+    s.className = 'slide'; s.dataset.bg = `slides/s${pad(i)}.webp`;
+    s.setAttribute('aria-label', `Slide ${i} of ${N}`);
+    (V[i] || []).forEach(([x, y, w, h, f]) => {
+      const v = document.createElement('video');
+      Object.assign(v, { muted: true, loop: true, playsInline: true, preload: 'none' });
+      v.setAttribute('muted', ''); v.setAttribute('playsinline', '');
+      v.dataset.src = `media/${f}.mp4`; v.poster = `media/${f}.jpg`;
+      v.style.cssText = `left:${x}px;top:${y}px;width:${w}px;height:${h}px`;
+      s.appendChild(v);
+    });
+    if (i === 60) {
+      const a = document.createElement('a');
+      a.className = 'live'; a.href = SITE; a.target = '_blank'; a.rel = 'noopener';
+      a.textContent = 'ormitus.com/wix/site';
+      s.appendChild(a);
+    }
+    if (!NO_NUM.has(i)) {
+      const p = document.createElement('div');
+      p.className = 'pn' + (DARK.has(i) ? ' w' : ''); p.textContent = `${pad(i)} / ${N}`;
+      s.appendChild(p);
+    }
+    stage.appendChild(s); slides.push(s);
+  }
+
+  let cur = 0;
+  const load = i => { const s = slides[i]; if (s && !s.dataset.loaded) { s.style.backgroundImage = `url(${s.dataset.bg})`; s.dataset.loaded = 1; } };
+  const fit = () => {
+    const k = Math.min(innerWidth / 1920, innerHeight / 1080);
+    const x = (innerWidth - 1920 * k) / 2, y = (innerHeight - 1080 * k) / 2;
+    slides.forEach(s => s.style.transform = `translate(${x}px,${y}px) scale(${k})`);
+  };
+  const vids = s => [...s.querySelectorAll('video')];
+  const go = (i, push = true) => {
+    i = Math.max(0, Math.min(N - 1, i));
+    const prev = slides[cur];
+    vids(prev).forEach(v => { v.pause(); });
+    prev.classList.remove('on');
+    cur = i;
+    const s = slides[cur];
+    for (let k = cur - 1; k <= cur + 2; k++) load(k);
+    s.classList.add('on');
+    vids(s).forEach(v => { if (!v.src) v.src = v.dataset.src; v.currentTime = 0; const p = v.play(); if (p) p.catch(() => {}); });
+    // warm the next slide's videos
+    vids(slides[cur + 1] || s).forEach(v => { if (!v.src) { v.src = v.dataset.src; v.preload = 'auto'; } });
+    document.getElementById('count').textContent = `${pad(cur + 1)} / ${N}`;
+    if (push) history.replaceState(null, '', `#${cur + 1}`);
+    grid.querySelectorAll('button').forEach((b, k) => b.classList.toggle('cur', k === cur));
+  };
+
+  // grid overview
+  const grid = document.getElementById('grid');
+  for (let i = 1; i <= N; i++) {
+    const b = document.createElement('button');
+    b.style.backgroundImage = `url(slides/s${pad(i)}.webp)`; b.setAttribute('aria-label', `Go to slide ${i}`);
+    b.innerHTML = `<span>${pad(i)}</span>`;
+    b.onclick = () => { toggleGrid(false); go(i - 1); };
+    grid.appendChild(b);
+  }
+  const toggleGrid = open => { grid.classList.toggle('open', open); if (open) { const c = grid.children[cur]; c.focus(); c.scrollIntoView({ block: 'center' }); } };
+
+  const fs = () => { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen && document.documentElement.requestFullscreen(); };
+  document.getElementById('prev').onclick = () => go(cur - 1);
+  document.getElementById('next').onclick = () => go(cur + 1);
+  document.getElementById('gridBtn').onclick = () => toggleGrid(!grid.classList.contains('open'));
+  document.getElementById('fsBtn').onclick = fs;
+
+  addEventListener('keydown', e => {
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    const k = e.key;
+    if (grid.classList.contains('open')) { if (k === 'Escape' || k === 'g' || k === 'G') toggleGrid(false); return; }
+    if (['ArrowRight', 'ArrowDown', 'PageDown', ' ', 'Enter'].includes(k)) { if (k === 'Enter' && document.activeElement.tagName === 'A') return; e.preventDefault(); go(cur + 1); }
+    else if (['ArrowLeft', 'ArrowUp', 'PageUp'].includes(k)) { e.preventDefault(); go(cur - 1); }
+    else if (k === 'Home') go(0); else if (k === 'End') go(N - 1);
+    else if (k === 'f' || k === 'F') fs();
+    else if (k === 'g' || k === 'G') toggleGrid(true);
+  });
+  stage.addEventListener('click', e => {
+    if (e.target.closest('a')) return;
+    (e.clientX > innerWidth / 3) ? go(cur + 1) : go(cur - 1);
+  });
+  let tx = null;
+  stage.addEventListener('touchstart', e => { tx = e.touches[0].clientX; }, { passive: true });
+  stage.addEventListener('touchend', e => { if (tx === null) return; const dx = e.changedTouches[0].clientX - tx; if (Math.abs(dx) > 40) go(cur + (dx < 0 ? 1 : -1)); tx = null; });
+
+  let idle;
+  const wake = () => { document.body.classList.add('awake'); clearTimeout(idle); idle = setTimeout(() => document.body.classList.remove('awake'), 2200); };
+  addEventListener('mousemove', wake); addEventListener('keydown', wake);
+  setTimeout(() => document.getElementById('hint').classList.add('gone'), 4500);
+
+  addEventListener('resize', fit);
+  addEventListener('hashchange', () => { const n = parseInt(location.hash.slice(1)); if (n && n - 1 !== cur) go(n - 1, false); });
+  fit();
+  const start = parseInt(location.hash.slice(1)) || 1;
+  cur = Math.max(0, Math.min(N - 1, start - 1));
+  go(cur, false);
+})();
+</script>
+</body>
+</html>
