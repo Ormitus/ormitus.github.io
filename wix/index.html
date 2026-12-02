@@ -7,45 +7,558 @@
 <meta name="description" content="Design Forward, a design festival identity, landing page and live Brik posters. Wix DesignDev home assignment by Ori Mor.">
 <meta property="og:title" content="Design Forward / Ori Mor">
 <meta property="og:description" content="Wix DesignDev home assignment: brand identity, landing page and live posters in Brik.">
-<meta property="og:image" content="https://ormitus.com/wix/slides/s01.webp">
-<link rel="icon" href="site/assets/cursor-black.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@300;400;500;600&family=Space+Mono&display=swap" rel="stylesheet">
 <style>
-  :root{--ink:#2B2A2E;--teal:#0796B2;--bg:#1E1D20;--chrome:rgba(255,255,255,.82)}
-  *{box-sizing:border-box}
-  html,body{margin:0;height:100%;background:var(--bg);overflow:hidden;font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased}
-  #stage{position:fixed;inset:0;touch-action:pan-y}
-  .slide{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;opacity:0;visibility:hidden;transition:opacity .22s ease,visibility 0s linear .22s;background:#fff center/cover no-repeat;user-select:none;-webkit-user-select:none}
-  .slide.on{opacity:1;visibility:visible;transition:opacity .22s ease,visibility 0s}
-  .slide video{position:absolute;object-fit:cover;display:block;background:#000;pointer-events:none}
-  .pn{position:absolute;right:120px;top:1030px;font-size:16px;line-height:19px;color:var(--ink);opacity:.55;letter-spacing:.01em}
-  .pn.w{color:#fff}
-  .live{position:absolute;left:120px;top:460px;font-size:64px;font-weight:500;line-height:78px;color:var(--teal);text-decoration:underline;text-decoration-thickness:4px;text-underline-offset:10px;cursor:pointer}
-  .live:hover{text-decoration-thickness:8px}
-  .live:focus-visible{outline:4px solid var(--teal);outline-offset:8px}
-  /* chrome */
-  #bar{position:fixed;right:20px;bottom:18px;display:flex;align-items:center;gap:6px;opacity:0;transition:opacity .25s ease;z-index:5}
-  body.awake #bar,#bar:focus-within{opacity:1}
-  #bar button{all:unset;cursor:pointer;width:38px;height:38px;display:grid;place-items:center;border-radius:4px;background:rgba(43,42,46,.78);color:#fff;font-size:15px}
-  #bar button:hover{background:var(--teal)}
-  #bar button:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
-  #bar svg{width:16px;height:16px;fill:currentColor}
-  #count{color:var(--chrome);font-size:13px;min-width:68px;text-align:center;font-variant-numeric:tabular-nums;background:rgba(43,42,46,.78);height:38px;line-height:38px;border-radius:4px;padding:0 10px}
-  #grid{position:fixed;inset:0;z-index:10;background:rgba(30,29,32,.97);overflow:auto;padding:28px;display:none;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px;align-content:start}
-  #grid.open{display:grid}
-  #grid button{all:unset;cursor:pointer;position:relative;aspect-ratio:16/9;background:#fff center/cover no-repeat;outline:2px solid transparent;outline-offset:2px}
-  #grid button:hover,#grid button:focus-visible{outline-color:var(--teal)}
-  #grid button.cur{outline-color:#fff}
-  #grid span{position:absolute;left:6px;bottom:6px;font-size:11px;color:#fff;background:rgba(43,42,46,.85);padding:2px 5px;border-radius:2px}
-  #hint{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);color:var(--chrome);font-size:13px;background:rgba(43,42,46,.85);padding:9px 14px;border-radius:4px;z-index:6;transition:opacity .4s ease;pointer-events:none}
-  #hint.gone{opacity:0}
-  @media (prefers-reduced-motion:reduce){.slide{transition:none}}
+:root{--ink:#141210;--teal:#0796B2;--bg:#1E1D20;--chrome:rgba(255,255,255,.82)}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);overflow:hidden;font-family:Figtree,"Helvetica Neue",Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-rendering:geometricPrecision}
+#stage{position:fixed;inset:0;touch-action:pan-y}
+.slide{position:absolute;left:0;top:0;width:1920px;height:1080px;overflow:hidden;transform-origin:0 0;opacity:0;visibility:hidden;transition:opacity .22s ease,visibility 0s linear .22s;user-select:none;-webkit-user-select:none}
+.slide.on{opacity:1;visibility:visible;transition:opacity .22s ease,visibility 0s}
+.slide>*{position:absolute}
+.card{overflow:hidden}
+.stroke{box-shadow:inset 0 0 0 1px rgba(20,18,16,.12);pointer-events:none}
+.layer{left:0;top:0;width:1920px;height:1080px;pointer-events:none}
+video{position:absolute;object-fit:cover;display:block;pointer-events:none}
+.t{margin:0;white-space:pre-wrap;font-kerning:normal}
+.t.nw{white-space:pre}
+.mono{font-family:"Space Mono",ui-monospace,Menlo,monospace;font-weight:400}
+.w300{font-weight:300}.w400{font-weight:400}.w500{font-weight:500}.w600{font-weight:600}
+.up{text-transform:uppercase}
+.ul{text-decoration:underline;text-decoration-thickness:from-font;text-underline-offset:.12em}
+a.t{cursor:pointer}
+a.t:hover{color:var(--teal)!important}
+a.t:focus-visible{outline:3px solid var(--teal);outline-offset:6px}
+.pill{display:flex;align-items:center;justify-content:center;border:2px solid;border-radius:999px;white-space:nowrap}
+#bar{position:fixed;right:20px;bottom:18px;display:flex;align-items:center;gap:6px;opacity:0;transition:opacity .25s ease;z-index:5;font-family:Figtree,sans-serif}
+body.awake #bar,#bar:focus-within{opacity:1}
+#bar button{all:unset;cursor:pointer;width:38px;height:38px;display:grid;place-items:center;border-radius:8px;background:rgba(20,18,16,.8);color:#fff}
+#bar button:hover{background:var(--teal)}
+#bar button:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+#bar svg{width:16px;height:16px;fill:currentColor}
+#count{color:var(--chrome);font-size:13px;min-width:68px;text-align:center;font-variant-numeric:tabular-nums;background:rgba(20,18,16,.8);height:38px;line-height:38px;border-radius:8px;padding:0 10px}
+#grid{position:fixed;inset:0;z-index:10;background:rgba(30,29,32,.97);overflow:auto;padding:28px;display:none;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));grid-auto-rows:max-content;gap:14px;align-content:start}
+#grid.open{display:grid}
+#grid button{all:unset;cursor:pointer;position:relative;aspect-ratio:16/9;overflow:hidden;border-radius:6px;outline:2px solid transparent;outline-offset:2px;background:#F7F6F3}
+#grid button:hover,#grid button:focus-visible{outline-color:var(--teal)}
+#grid button.cur{outline-color:#fff}
+#grid .mini{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;pointer-events:none;opacity:1;visibility:visible;transition:none}
+#grid span{position:absolute;left:6px;bottom:6px;font:11px "Space Mono",monospace;color:#fff;background:rgba(20,18,16,.85);padding:2px 5px;border-radius:3px}
+#hint{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);color:var(--chrome);font:13px Figtree,sans-serif;background:rgba(20,18,16,.85);padding:9px 14px;border-radius:8px;z-index:6;transition:opacity .4s ease;pointer-events:none}
+#hint.gone{opacity:0}
+@media (prefers-reduced-motion:reduce){.slide{transition:none}}
 </style>
 </head>
 <body>
-<div id="stage" aria-live="polite"></div>
+<main id="stage">
+<section class="slide" id="s01" aria-label="Slide 1: cover" style="background:#f7f6f3">
+<div class="t mono nw" style="left:120px;top:56px;font-size:14px;color:#141210;line-height:21px">Design Forward</div>
+<div class="t w400 nw up" style="left:112px;top:400px;font-size:150px;color:#141210;line-height:150px;letter-spacing:-0.02em">Unsaved
+changes? Good.</div>
+<div class="t mono nw" style="left:120px;top:78px;font-size:14px;color:#141210;line-height:21px;opacity:0.6">Wix DesignDev home assignment</div>
+<div class="t mono nw" style="left:120px;top:1004px;font-size:14px;color:#141210;line-height:21px">No. 01</div>
+</section>
+<section class="slide" id="s02" aria-label="Slide 2: toc" style="background:#f7f6f3">
+<img class="layer" alt="" data-src="layers/02.webp" width="1920" height="1080">
+<div class="t mono nw" style="left:120px;top:56px;font-size:14px;color:#141210;line-height:21px">Design Forward</div>
+<div class="t w400 nw" style="left:226px;top:156px;font-size:64px;color:#141210;line-height:76px;letter-spacing:-0.02em">01 Festival</div>
+<div class="t w400 nw" style="left:226px;top:280px;font-size:64px;color:#141210;line-height:76px;letter-spacing:-0.02em">02 Research</div>
+<div class="t w400 nw" style="left:226px;top:404px;font-size:64px;color:#141210;line-height:76px;letter-spacing:-0.02em">03 Concept</div>
+<div class="t w400 nw" style="left:226px;top:528px;font-size:64px;color:#141210;line-height:76px;letter-spacing:-0.02em">04 Identity</div>
+<div class="t w400 nw" style="left:226px;top:900px;font-size:64px;color:#141210;line-height:76px;letter-spacing:-0.02em">07 Landing page</div>
+<div class="t w400 nw" style="left:226px;top:652px;font-size:64px;color:#141210;line-height:76px;letter-spacing:-0.02em">05 Posters and Brik</div>
+<div class="t w400 nw" style="left:226px;top:776px;font-size:64px;color:#141210;line-height:76px;letter-spacing:-0.02em">06 Photography</div>
+<div class="t mono nw" style="left:120px;top:1004px;font-size:14px;color:#141210;line-height:21px">No. 02</div>
+</section>
+<section class="slide" id="s03" aria-label="Slide 3: The brief" style="background:#f7f6f3">
+<div class="card" style="left:600px;top:67.4px;width:1260px;height:945.1px;border-radius:24px;background:#ffffff"></div>
+<img class="layer" alt="" data-src="layers/03.webp" width="1920" height="1080">
+<div class="stroke" style="left:600px;top:67.4px;width:1260px;height:945.1px;border-radius:24px"></div>
+<div class="t mono nw" style="left:120px;top:56px;font-size:14px;color:#141210;line-height:21px">Design Forward</div>
+<div class="t mono nw" style="left:120px;top:78px;font-size:14px;color:#141210;line-height:21px;opacity:0.6">01 Festival</div>
+<div class="t w400" style="left:120px;top:128px;font-size:56px;color:#141210;line-height:60px;letter-spacing:-0.02em;width:442px">The brief</div>
+<div class="t mono nw" style="left:120px;top:1004px;font-size:14px;color:#141210;line-height:21px">No. 03</div>
+<div class="t w400" style="left:644px;top:100px;font-size:50.9px;color:#2b2a2e;line-height:61px;letter-spacing:-0.02em;width:1174px">A 2-day international design festival.
+5th edition, Nov 20–21, 2035.
+San Francisco.</div>
+<div class="t w600" style="left:644px;top:413px;font-size:30.5px;color:#2b2a2e;line-height:38.7px;width:360px">Audience</div>
+<div class="t w600" style="left:1051px;top:413px;font-size:30.5px;color:#2b2a2e;line-height:38.7px;width:360px">Values</div>
+<div class="t w600" style="left:1458px;top:413px;font-size:30.5px;color:#2b2a2e;line-height:38.7px;width:360px">Deliverables</div>
+<div class="t w400" style="left:1458px;top:466px;font-size:28.5px;color:#2b2a2e;line-height:40.7px;width:360px">Brand identity
+Landing page
+Animated poster in Brik</div>
+<div class="t w600" style="left:644px;top:466px;font-size:22.4px;color:#2b2a2e;line-height:28.5px;width:360px">Designers</div>
+<div class="t w400" style="left:644px;top:497px;font-size:18.3px;color:#2b2a2e;line-height:26.5px;width:360px">See how the best decide what comes next, not only what they shipped.</div>
+<div class="t w600" style="left:644px;top:580px;font-size:22.4px;color:#2b2a2e;line-height:28.5px;width:360px">Creatives</div>
+<div class="t w400" style="left:644px;top:611px;font-size:18.3px;color:#2b2a2e;line-height:26.5px;width:360px">Make something live, and leave it open for the next person.</div>
+<div class="t w600" style="left:644px;top:694px;font-size:22.4px;color:#2b2a2e;line-height:28.5px;width:360px">Agencies</div>
+<div class="t w400" style="left:644px;top:725px;font-size:18.3px;color:#2b2a2e;line-height:26.5px;width:360px">Meet people by how they work, not by a finished portfolio.</div>
+<div class="t w600" style="left:644px;top:881px;font-size:30.5px;color:#2b2a2e;line-height:38.7px;width:360px">What we looked at</div>
+<div class="t w400" style="left:1051px;top:883px;font-size:20.3px;color:#2b2a2e;line-height:30.5px;width:767px">Festivals: OFFF, London Design Festival, Dutch Design Week, Spatial Festival, Pictoplasma, Blender Conference, Config. Tools: Figma and Photoshop toolbars, selection boxes, handles, cursors. Place: San Francisco.</div>
+<div class="pill w500" style="left:1153.15px;top:456.95px;width:154.1px;height:62.5px;border-color:#2b2a2e;background:#ffffff;color:#2b2a2e;font-size:28.5px;transform:rotate(6deg)">Trendy</div>
+<div class="pill w500" style="left:1069.75px;top:528.05px;width:237.1px;height:62.5px;border-color:#2b2a2e;background:#ffffff;color:#2b2a2e;font-size:28.5px;transform:rotate(-4deg)">Eye-catching</div>
+<div class="pill w500" style="left:1122.65px;top:599.35px;width:235.1px;height:62.5px;border-color:#2b2a2e;background:#ffffff;color:#2b2a2e;font-size:28.5px;transform:rotate(5deg)">Cutting edge</div>
+<div class="pill w500" style="left:1125.15px;top:670.35px;width:176.1px;height:62.5px;border-color:#2b2a2e;background:#ffffff;color:#2b2a2e;font-size:28.5px;transform:rotate(-8deg)">Inspiring</div>
+<div class="pill w500" style="left:1136.35px;top:741.65px;width:222.1px;height:62.5px;border-color:#2b2a2e;background:#ffffff;color:#2b2a2e;font-size:28.5px;transform:rotate(4deg)">Professional</div>
+</section>
+<section class="slide" id="s04" aria-label="Slide 4: Process and construction marks" style="background:#f7f6f3">
+<div class="card" style="left:600px;top:40px;width:1260px;height:1000px;border-radius:24px;background:#ffffff"></div>
+<img class="layer" alt="" data-src="layers/04.webp" width="1920" height="1080">
+<div class="stroke" style="left:600px;top:40px;width:1260px;height:1000px;border-radius:24px"></div>
+<div class="t mono nw" style="left:120px;top:56px;font-size:14px;color:#141210;line-height:21px">Design Forward</div>
+<div class="t mono nw" style="left:120px;top:78px;font-size:14px;color:#141210;line-height:21px;opacity:0.6">02 Research</div>
+<div class="t w400" style="left:120px;top:128px;font-size:56px;color:#141210;line-height:60px;letter-spacing:-0.02em;width:442px">References,
+digital</div>
+<div class="t mono nw" style="left:120px;top:1004px;font-size:14px;color:#141210;line-height:21px">No. 04</div>
+</section>
+<section class="slide" id="s05" aria-label="Slide 5: Handmade and material" style="background:#f7f6f3">
+<div class="card" style="left:600px;top:40px;width:1260px;height:1000px;border-radius:24px;background:#ffffff"></div>
+<img class="layer" alt="" data-src="layers/05.webp" width="1920" height="1080">
+<div class="stroke" style="left:600px;top:40px;width:1260px;height:1000px;border-radius:24px"></div>
+<div class="t mono nw" style="left:120px;top:56px;font-size:14px;color:#141210;line-height:21px">Design Forward</div>
+<div class="t mono nw" style="left:120px;top:78px;font-size:14px;color:#141210;line-height:21px;opacity:0.6">02 Research</div>
+<div class="t w400" style="left:120px;top:128px;font-size:56px;color:#141210;line-height:60px;letter-spacing:-0.02em;width:442px">References,
+physical</div>
+<div class="t mono nw" style="left:120px;top:1004px;font-size:14px;color:#141210;line-height:21px">No. 05</div>
+</section>
+<section class="slide" id="s06" aria-label="Slide 6: The city itself" style="background:#f7f6f3">
+<div class="card" style="left:600px;top:40px;width:1260px;height:1000px;border-radius:24px;background:#ffffff"></div>
+<img class="layer" alt="" data-src="layers/06.webp" width="1920" height="1080">
+<div class="stroke" style="left:600px;top:40px;width:1260px;height:1000px;border-radius:24px"></div>
+<div class="t mono nw" style="left:120px;top:56px;font-size:14px;color:#141210;line-height:21px">Design Forward</div>
+<div class="t mono nw" style="left:120px;top:78px;font-size:14px;color:#141210;line-height:21px;opacity:0.6">02 Research</div>
+<div class="t w400" style="left:120px;top:128px;font-size:56px;color:#141210;line-height:60px;letter-spacing:-0.02em;width:442px">The city
+itself</div>
+<div class="t mono nw" style="left:120px;top:1004px;font-size:14px;color:#141210;line-height:21px">No. 06</div>
+</section>
+<section class="slide" id="s07" aria-label="Slide 7: The 2035 assumption" style="background:#f7f6f3">
+<div class="card" style="left:600px;top:181.5px;width:1260px;height:716.9px;border-radius:24px;background:#184c4f"></div>
+<img class="layer" alt="" data-src="layers/07.webp" width="1920" height="1080">
+<div class="stroke" style="left:600px;top:181.5px;width:1260px;height:716.9px;border-radius:24px"></div>
+<div class="t mono nw" style="left:120px;top:56px;font-size:14px;color:#141210;line-height:21px">Design Forward</div>
+<div class="t mono nw" style="left:120px;top:78px;font-size:14px;color:#141210;line-height:21px;opacity:0.6">03 Concept</div>
+<div class="t w400" style="left:120px;top:128px;font-size:56px;color:#141210;line-height:60px;letter-spacing:-0.02em;width:442px">The 2035
+assumption</div>
+<div class="t mono nw" style="left:120px;top:1004px;font-size:14px;color:#141210;line-height:21px">No. 07</div>
+<div class="t w400 nw" style="left:644px;top:184px;font-size:305.2px;color:#ffffff;line-height:305.2px;letter-spacing:-0.02em">2035:</div>
+<div class="t w400" style="left:644px;top:743px;font-size:52.9px;color:#ffffff;line-height:61px;letter-spacing:-0.02em;width:1174px">Finished is no longer the hard part.</div>
+<div class="t w400" style="left:644px;top:794px;font-size:52.9px;color:#da680d;line-height:61px;letter-spacing:-0.02em;width:1174px">Deciding where to go next is.</div>
+</section>
+<section class="slide" id="s08" aria-label="Slide 8: idea" style="background:#f7f6f3">
+<div class="t mono nw" style="left:120px;top:56px;font-size:14px;color:#141210;line-height:21px">Design Forward</div>
+<div class="t w400 nw" style="left:112px;top:380px;font-size:140px;color:#141210;line-height:144px;letter-spacing:-0.02em">Design Forward
+= Design in Progress</div>
+<div class="t w400 nw" style="left:120px;top:780px;font-size:34px;color:#141210;line-height:41px">Finished means stopped. Only work in progress moves forward.</div>
+<div class="t mono nw" style="left:120px;top:1004px;font-size:14px;color:#141210;line-height:21px">No. 08</div>
+</section>
+<section class="slide" id="s09" aria-label="Slide 9: Tone of voice" style="background:#f7f6f3">
+<div class="card" style="left:600px;top:84.7px;width:1260px;height:910.5px;border-radius:24px;background:#ffffff"></div>
+<img class="layer" alt="" data-src="layers/09.webp" width="1920" height="1080">
+<div class="stroke" style="left:600px;top:84.7px;width:1260px;height:910.5px;border-radius:24px"></div>
+<div class="t mono nw" style="left:120px;top:56px;font-size:14px;color:#141210;line-height:21px">Design Forward</div>
+<div class="t mono nw" style="left:120px;top:78px;font-size:14px;color:#141210;line-height:21px;opacity:0.6">03 Concept</div>
+<div class="t w400" style="left:120px;top:128px;font-size:56px;color:#141210;line-height:60px;letter-spacing:-0.02em;width:442px">Manifesto
+and tone</div>
+<div class="t mono nw" style="left:120px;top:1004px;font-size:14px;color:#141210;line-height:21px">No. 09</div>
+<div class="t w500" style="left:1255px;top:358px;font-size:18.3px;color:#2b2a2e;line-height:24.4px;width:409px">THE CHARACTER</div>
+<div class="t w600" style="left:1255px;top:421px;font-size:28.5px;color:#2b2a2e;line-height:36.6px;width:563px">A peer, not a host</div>
+<div class="t w400" style="left:1255px;top:466px;font-size:22.4px;color:#2b2a2e;line-height:30.5px;width:563px">It talks like the designer at the next desk.</div>
+<div class="t w600" style="left:1255px;top:574px;font-size:28.5px;color:#2b2a2e;line-height:36.6px;width:563px">In tool language</div>
+<div class="t w400" style="left:1255px;top:618px;font-size:22.4px;color:#2b2a2e;line-height:30.5px;width:563px">Save, undo, export, file. Words we already use all day.</div>
+<div class="t w600" style="left:1255px;top:726px;font-size:28.5px;color:#2b2a2e;line-height:36.6px;width:563px">Short and direct</div>
+<div class="t w400" style="left:1255px;top:771px;font-size:22.4px;color:#2b2a2e;line-height:30.5px;width:563px">One line. A verb first. No adjectives.</div>
+<div class="t w600" style="left:1255px;top:879px;font-size:28.5px;color:#2b2a2e;line-height:36.6px;width:563px">Dry, a little cheeky</div>
+<div class="t w400" style="left:1255px;top:923px;font-size:22.4px;color:#2b2a2e;line-height:30.5px;width:563px">The joke is the thing we all do: final_FINAL_v2.</div>
+<div class="t w600" style="left:644px;top:846px;font-size:28.5px;color:#2b2a2e;line-height:33px;width:658px">Designer to designer.
+The selected word is the decision.</div>
+<div class="t w400" style="left:644px;top:118px;font-size:50.9px;color:#2b2a2e;line-height:59px;letter-spacing:-0.02em;width:572px">Celebrate the process</div>
+<div class="t w400" style="left:644px;top:195px;font-size:22.4px;color:#2b2a2e;line-height:32.5px;width:551px">The output got fast. Anyone can generate a finished image in seconds, so the finished image is no longer the special part.
+What is rare now is the thinking behind it: the questions, the sketches, the wrong turns, the decisions.</div>
+</section>
+<section class="slide" id="s10" aria-label="Slide 10: Logo" style="background:#f7f6f3">
+<div class="card" style="left:600px;top:40px;width:1260px;height:1000px;border-radius:24px;background:#184c4f"></div>
+<img class="layer" alt="" data-src="layers/10.webp" width="1920" height="1080">
+<div class="stroke" style="left:600px;top:40px;width:1260px;height:1000px;border-radius:24px"></div>
+<div class="t mono nw" style="left:120px;top:56px;font-size:14px;color:#141210;line-height:21px">Design Forward</div>
+<div class="t mono nw" style="left:120px;top:78px;font-size:14px;color:#141210;line-height:21px;opacity:0.6">04 Identity</div>
+<div class="t w400" style="left:120px;top:128px;font-size:56px;color:#141210;line-height:60px;letter-spacing:-0.02em;width:442px">Logo</div>
+<div class="t mono nw" style="left:120px;top:1004px;font-size:14px;color:#141210;line-height:21px">No. 10</div>
+<div class="t w500" style="left:1764px;top:249px;font-size:10.7px;color:#8fdae9;line-height:13px;width:71px">Cap height</div>
+<div class="t w500" style="left:1764px;top:304px;font-size:10.7px;color:#8fdae9;line-height:13px;width:71px">Cut line</div>
+<div class="t w500" style="left:1764px;top:341px;font-size:10.7px;color:#8fdae9;line-height:13px;width:71px">Baseline</div>
+<div class="t w500" style="left:774px;top:423px;font-size:10.7px;color:#8fdae9;line-height:13px;width:74px">D separation</div>
+</section>
+<section class="slide" id="s11" aria-label="Slide 11: Colour" style="background:#f7f6f3">
+<div class="card" style="left:600px;top:40px;width:1260px;height:1000px;border-radius:24px;background:#ffffff"></div>
+<img class="layer" alt="" data-src="layers/11.webp" width="1920" height="1080">
+<div class="stroke" style="left:600px;top:40px;width:1260px;height:1000px;border-radius:24px"></div>
+<div class="t mono nw" style="left:120px;top:56px;font-size:14px;color:#141210;line-height:21px">Design Forward</div>
+<div class="t mono nw" style="left:120px;top:78px;font-size:14px;color:#141210;line-height:21px;opacity:0.6">04 Identity</div>
+<div class="t w400" style="left:120px;top:128px;font-size:56px;color:#141210;line-height:60px;letter-spacing:-0.02em;width:442px">Colour</div>
+<div class="t w400" style="left:120px;top:217px;font-size:20px;color:#141210;line-height:30px;width:442px">Inspired by the Golden Gate: bay, sunset and fog on white</div>
+<div class="t mono nw" style="left:120px;top:1004px;font-size:14px;color:#141210;line-height:21px">No. 11</div>
+<div class="t w600 nw" style="left:1398px;top:69px;font-size:43.3px;color:#ffffff;line-height:52px">Fog charcoal</div>
+<div class="t w500 nw" style="left:1733px;top:83px;font-size:21.7px;color:#ffffff;line-height:26px">#2B2A2E</div>
+<div class="t w600 nw" style="left:1398px;top:247px;font-size:43.3px;color:#ffffff;line-height:52px">Deep water</div>
+<div class="t w500 nw" style="left:1735px;top:260px;font-size:21.7px;color:#ffffff;line-height:26px">#184C4F</div>
+<div class="t w600 nw" style="left:1398px;top:424px;font-size:43.3px;color:#ffffff;line-height:52px">Bay teal</div>
+<div class="t w500 nw" style="left:1737px;top:438px;font-size:21.7px;color:#ffffff;line-height:26px">#0796B2</div>
+<div class="t w600 nw" style="left:1398px;top:601px;font-size:43.3px;color:#ffffff;line-height:52px">Sunset orange</div>
+<div class="t w500 nw" style="left:1730px;top:615px;font-size:21.7px;color:#ffffff;line-height:26px">#DA680D</div>
+<div class="t w600 nw" style="left:1398px;top:778px;font-size:43.3px;color:#ffffff;line-height:52px">Signal red</div>
+<div class="t w500 nw" style="left:1737px;top:792px;font-size:21.7px;color:#ffffff;line-height:26px">#E31E26</div>
+<div class="t w600 nw" style="left:1398px;top:955px;font-size:43.3px;color:#2b2a2e;line-height:52px">White</div>
+<div class="t w500 nw" style="left:1735px;top:969px;font-size:21.7px;color:#2b2a2e;line-height:26px">#FFFFFF</div>
+</section>
+<section class="slide" id="s12" aria-label="Slide 12: Type" style="background:#f7f6f3">
+<div class="card" style="left:600px;top:40px;width:1260px;height:1000px;border-radius:24px;background:#ffffff"></div>
+<img class="layer" alt="" data-src="layers/12.webp" width="1920" height="1080">
+<div class="stroke" style="left:600px;top:40px;width:1260px;height:1000px;border-radius:24px"></div>
+<div class="t mono nw" style="left:120px;top:56px;font-size:14px;color:#141210;line-height:21px">Design Forward</div>
+<div class="t mono nw" style="left:120px;top:78px;font-size:14px;color:#141210;line-height:21px;opacity:0.6">04 Identity</div>
+<div class="t mono nw" style="left:120px;top:1004px;font-size:14px;color:#141210;line-height:21px">No. 12</div>
+<div class="t w400 nw" style="left:120px;top:128px;font-size:56px;color:#141210;line-height:60px;letter-spacing:-0.02em">Type</div>
+</section>
+<section class="slide" id="s13" aria-label="Slide 13: Our own icons, pixel by pixel" style="background:#f7f6f3">
+<div class="card" style="left:600px;top:40px;width:1260px;height:1000px;border-radius:24px;background:#ffffff"></div>
+<img class="layer" alt="" data-src="layers/13.webp" width="1920" height="1080">
+<div class="stroke" style="left:600px;top:40px;width:1260px;height:1000px;border-radius:24px"></div>
+<div class="t mono nw" style="left:120px;top:56px;font-size:14px;color:#141210;line-height:21px">Design Forward</div>
+<div class="t mono nw" style="left:120px;top:78px;font-size:14px;color:#141210;line-height:21px;opacity:0.6">04 Identity</div>
+<div class="t w400" style="left:120px;top:128px;font-size:56px;color:#141210;line-height:60px;letter-spacing:-0.02em;width:442px">Our own icons,
+pixel by pixel</div>
+<div class="t mono nw" style="left:120px;top:1004px;font-size:14px;color:#141210;line-height:21px">No. 13</div>
+<div class="t w600" style="left:1008px;top:94px;font-size:23px;color:#2b2a2e;line-height:28.7px;width:646px">16 × 16 grid</div>
+<div class="t w400" style="left:1008px;top:125px;font-size:19.2px;color:#2b2a2e;line-height:26.8px;width:646px">1 cell = 1 pixel. Nothing off-grid.</div>
+<div class="t w600" style="left:1008px;top:165px;font-size:23px;color:#2b2a2e;line-height:28.7px;width:646px">1-bit</div>
+<div class="t w400" style="left:1008px;top:195px;font-size:19.2px;color:#2b2a2e;line-height:26.8px;width:646px">One ink, no grey. Black on white, white on colour.</div>
+<div class="t w600" style="left:1008px;top:236px;font-size:23px;color:#2b2a2e;line-height:28.7px;width:646px">Verbs, not apps</div>
+<div class="t w400" style="left:1008px;top:266px;font-size:19.2px;color:#2b2a2e;line-height:26.8px;width:646px">Select, Move, Crop: the action, not the software.</div>
+<div class="t w600" style="left:1008px;top:307px;font-size:23px;color:#2b2a2e;line-height:28.7px;width:646px">Influences</div>
+<div class="t w400" style="left:1008px;top:337px;font-size:19.2px;color:#2b2a2e;line-height:26.8px;width:646px">Figma / Photoshop toolbars, airport wayfinding pictograms
+Same metaphors - our own drawing. No icon copied.</div>
+<div class="t w600" style="left:678px;top:967px;font-size:23px;color:#2b2a2e;line-height:28.7px;width:339px">Progress</div>
+<div class="t w600" style="left:889px;top:967px;font-size:23px;color:#2b2a2e;line-height:28.7px;width:339px">Glitch</div>
+<div class="t w600" style="left:1100px;top:967px;font-size:23px;color:#2b2a2e;line-height:28.7px;width:339px">Zoom</div>
+<div class="t w400" style="left:1536px;top:761px;font-size:17.2px;color:#2b2a2e;line-height:24.9px;width:247px">Progress fills like a file still loading. Glitch breaks the grid in 4 × 4 chunks. Zoom blows the pixel up until it becomes architecture.</div>
+<div class="t w400" style="left:1536px;top:933px;font-size:14.4px;color:#2b2a2e;line-height:21.1px;opacity:0.6;width:247px">Zoom, construction: 40 px cells, three bands cut from rings around one centre.</div>
+</section>
+<section class="slide" id="s14" aria-label="Slide 14: On the lanyard" style="background:#f7f6f3">
+<div class="card" style="left:600px;top:40px;width:1260px;height:1000px;border-radius:24px;background:#ffffff"></div>
+<img class="layer" alt="" data-src="layers/14.webp" width="1920" height="1080">
+<div class="stroke" style="left:600px;top:40px;width:1260px;height:1000px;border-radius:24px"></div>
+<div class="t mono nw" style="left:120px;top:56px;font-size:14px;color:#141210;line-height:21px">Design Forward</div>
+<div class="t mono nw" style="left:120px;top:78px;font-size:14px;color:#141210;line-height:21px;opacity:0.6">04 Identity</div>
+<div class="t w400" style="left:120px;top:128px;font-size:56px;color:#141210;line-height:60px;letter-spacing:-0.02em;width:442px">Badges, tote,
+stickers</div>
+<div class="t mono nw" style="left:120px;top:1004px;font-size:14px;color:#141210;line-height:21px">No. 14</div>
+</section>
+<section class="slide" id="s15" aria-label="Slide 15: Four flags, one street" style="background:#f7f6f3">
+<div class="card" style="left:776px;top:40px;width:1084px;height:1000px;border-radius:24px;background:#ffffff"></div>
+<img class="layer" alt="" data-src="layers/15.webp" width="1920" height="1080">
+<div class="stroke" style="left:776px;top:40px;width:1084px;height:1000px;border-radius:24px"></div>
+<div class="t mono nw" style="left:120px;top:56px;font-size:14px;color:#141210;line-height:21px">Design Forward</div>
+<div class="t mono nw" style="left:120px;top:78px;font-size:14px;color:#141210;line-height:21px;opacity:0.6">04 Identity</div>
+<div class="t w400" style="left:120px;top:128px;font-size:56px;color:#141210;line-height:60px;letter-spacing:-0.02em;width:442px">flags</div>
+<div class="t w400" style="left:120px;top:203px;font-size:20px;color:#141210;line-height:30px;width:442px">The words designers see all day: weights, spacing, undo and save, version names. One group per flag, one colour each.</div>
+<div class="t mono nw" style="left:120px;top:1004px;font-size:14px;color:#141210;line-height:21px">No. 15</div>
+</section>
+<section class="slide" id="s16" aria-label="Slide 16: Around the venue" style="background:#f7f6f3">
+<div class="card" style="left:600px;top:40px;width:1260px;height:1000px;border-radius:24px;background:#ffffff"></div>
+<img class="layer" alt="" data-src="layers/16.webp" width="1920" height="1080">
+<div class="stroke" style="left:600px;top:40px;width:1260px;height:1000px;border-radius:24px"></div>
+<div class="t mono nw" style="left:120px;top:56px;font-size:14px;color:#141210;line-height:21px">Design Forward</div>
+<div class="t mono nw" style="left:120px;top:78px;font-size:14px;color:#141210;line-height:21px;opacity:0.6">04 Identity</div>
+<div class="t w400" style="left:120px;top:128px;font-size:56px;color:#141210;line-height:60px;letter-spacing:-0.02em;width:442px">Around
+the venue</div>
+<div class="t mono nw" style="left:120px;top:1004px;font-size:14px;color:#141210;line-height:21px">No. 16</div>
+</section>
+<section class="slide" id="s17" aria-label="Slide 17: On the street" style="background:#f7f6f3">
+<div class="card" style="left:664px;top:40px;width:1196px;height:1000px;border-radius:24px;background:#2b2a2e"></div>
+<img class="layer" alt="" data-src="layers/17.webp" width="1920" height="1080">
+<div class="stroke" style="left:664px;top:40px;width:1196px;height:1000px;border-radius:24px"></div>
+<div class="t mono nw" style="left:120px;top:56px;font-size:14px;color:#141210;line-height:21px">Design Forward</div>
+<div class="t w400" style="left:120px;top:128px;font-size:56px;color:#141210;line-height:60px;letter-spacing:-0.02em;width:442px">Unsaved Edition</div>
+<div class="t mono nw" style="left:120px;top:78px;font-size:14px;color:#141210;line-height:21px;opacity:0.6">05 Posters and Brik</div>
+<div class="t mono nw" style="left:120px;top:1004px;font-size:14px;color:#141210;line-height:21px">No. 17</div>
+</section>
+<section class="slide" id="s18" aria-label="Slide 18: The poster stays open" style="background:#f7f6f3">
+<div class="card" style="left:600px;top:48.7px;width:1260px;height:982.6px;border-radius:24px;background:#ffffff"><video muted loop playsinline preload="none" data-src="media/live_unsaved.mp4" poster="media/live_unsaved.jpg" style="left:44px;top:44px;width:385.8px;height:545.7px"></video><video muted loop playsinline preload="none" data-src="media/undo_yourbest.mp4" poster="media/undo_yourbest.jpg" style="left:437.1px;top:44px;width:385.8px;height:545.7px"></video><video muted loop playsinline preload="none" data-src="media/breathe_dontclose.mp4" poster="media/breathe_dontclose.jpg" style="left:830.2px;top:44px;width:385.8px;height:545.7px"></video></div>
+<img class="layer" alt="" data-src="layers/18.webp" width="1920" height="1080">
+<div class="stroke" style="left:600px;top:48.7px;width:1260px;height:982.6px;border-radius:24px"></div>
+<div class="t mono nw" style="left:120px;top:56px;font-size:14px;color:#141210;line-height:21px">Design Forward</div>
+<div class="t w400" style="left:120px;top:128px;font-size:56px;color:#141210;line-height:60px;letter-spacing:-0.02em;width:442px">The poster
+stays open</div>
+<div class="t w400" style="left:120px;top:820px;font-size:20px;color:#141210;line-height:30px;width:442px">This is the Brik deliverable from the brief. The four posters became a tool, not a file: anyone can grab a handle and keep editing, so the poster never reaches “final”.</div>
+<div class="t mono nw" style="left:120px;top:793px;font-size:12px;color:#141210;line-height:17px">NOTE</div>
+<div class="t mono nw" style="left:120px;top:78px;font-size:14px;color:#141210;line-height:21px;opacity:0.6">05 Posters and Brik</div>
+<div class="t mono nw" style="left:120px;top:1004px;font-size:14px;color:#141210;line-height:21px">No. 18</div>
+<div class="t w600" style="left:703px;top:679px;font-size:20.1px;color:#2b2a2e;line-height:25.6px;width:324px">Live edit</div>
+<div class="t w400" style="left:703px;top:710px;font-size:18.3px;color:#2b2a2e;line-height:25.6px;width:324px">A cursor keeps dragging handles. Every move stays.</div>
+<div class="t w600" style="left:1069px;top:679px;font-size:20.1px;color:#2b2a2e;line-height:25.6px;width:324px">Undo</div>
+<div class="t w400" style="left:1069px;top:710px;font-size:18.3px;color:#2b2a2e;line-height:25.6px;width:324px">The warp steps back to a flat block, then forward again.</div>
+<div class="t w600" style="left:1435px;top:679px;font-size:20.1px;color:#2b2a2e;line-height:25.6px;width:324px">Breathe</div>
+<div class="t w400" style="left:1435px;top:710px;font-size:18.3px;color:#2b2a2e;line-height:25.6px;width:324px">The envelope drifts slowly, for screens and loops.</div>
+<div class="t w600" style="left:703px;top:825px;font-size:20.1px;color:#2b2a2e;line-height:25.6px;width:324px">Outline reveal</div>
+<div class="t w400" style="left:703px;top:856px;font-size:18.3px;color:#2b2a2e;line-height:25.6px;width:324px">The cursor uncovers the vector skeleton.</div>
+<div class="t w600" style="left:1069px;top:825px;font-size:20.1px;color:#2b2a2e;line-height:25.6px;width:324px">Build your own</div>
+<div class="t w400" style="left:1069px;top:856px;font-size:18.3px;color:#2b2a2e;line-height:25.6px;width:324px">New phrase, colour and format, same system.</div>
+</section>
+<section class="slide" id="s19" aria-label="Slide 19: From Illustrator to a live tool" style="background:#f7f6f3">
+<div class="card" style="left:600px;top:40px;width:1260px;height:1000px;border-radius:24px;background:#ffffff"></div>
+<img class="layer" alt="" data-src="layers/19.webp" width="1920" height="1080">
+<div class="stroke" style="left:600px;top:40px;width:1260px;height:1000px;border-radius:24px"></div>
+<div class="t mono nw" style="left:120px;top:56px;font-size:14px;color:#141210;line-height:21px">Design Forward</div>
+<div class="t w400" style="left:120px;top:128px;font-size:56px;color:#141210;line-height:60px;letter-spacing:-0.02em;width:442px">From Illustrator
+to a live tool</div>
+<div class="t mono nw" style="left:120px;top:78px;font-size:14px;color:#141210;line-height:21px;opacity:0.6">05 Posters and Brik</div>
+<div class="t mono nw" style="left:120px;top:1004px;font-size:14px;color:#141210;line-height:21px">No. 19</div>
+<div class="t mono nw" style="left:120px;top:880px;font-size:12px;color:#141210;line-height:18px">OPEN THE TOOL IN BRIK</div>
+<a class="t w400 ul" href="https://brik.space/tools/unsaved-poster-mx5xo94l" target="_blank" rel="noopener" style="left:120px;top:908px;font-size:20px;color:#141210;line-height:30px;width:442px">brik.space/tools/unsaved-poster-mx5xo94l</a>
+<div class="t w600" style="left:696px;top:387px;font-size:22.3px;color:#2b2a2e;line-height:27.9px;width:515px">1  Design in Illustrator</div>
+<div class="t w400" style="left:696px;top:420px;font-size:18.6px;color:#2b2a2e;line-height:26px;width:515px">Each phrase is set in Helvetica Neue Bold and warped by a 12-point Bézier envelope: the same handles you see on the poster.</div>
+<div class="t w600" style="left:1254px;top:387px;font-size:22.3px;color:#2b2a2e;line-height:27.9px;width:515px">2  Turn it into data</div>
+<div class="t w400" style="left:1254px;top:420px;font-size:18.6px;color:#2b2a2e;line-height:26px;width:515px">A Python script reads the exported SVG: the envelope points, every glyph outline and the logo and info shapes. One small JSON file, no pixels.</div>
+<div class="t w600" style="left:696px;top:863px;font-size:22.3px;color:#2b2a2e;line-height:27.9px;width:515px">3  Rebuild it in Brik</div>
+<div class="t w400" style="left:696px;top:896px;font-size:18.6px;color:#2b2a2e;line-height:26px;width:515px">I wrote the tool with Claude through the Brik MCP. It redraws every letter through the same envelope math, so at rest it matches the Figma poster 1:1 (mean pixel difference under 1/255).</div>
+<div class="t w600" style="left:1254px;top:863px;font-size:22.3px;color:#2b2a2e;line-height:27.9px;width:515px">4  Tune, record, export</div>
+<div class="t w400" style="left:1254px;top:896px;font-size:18.6px;color:#2b2a2e;line-height:26px;width:515px">Controls for motion, layers, reveal and building. Brik exports PNG, MP4, GIF or an HTML embed for the site.</div>
+</section>
+<section class="slide" id="s20" aria-label="Slide 20: Hover to see the skeleton" style="background:#f7f6f3">
+<div class="card" style="left:600px;top:40px;width:1260px;height:1000px;border-radius:24px;background:#ffffff"><video muted loop playsinline preload="none" data-src="media/reveal_landscape.mp4" poster="media/reveal_landscape.jpg" style="left:49.9px;top:43.8px;width:775.2px;height:435.7px"></video><video muted loop playsinline preload="none" data-src="media/reveal_yourbest.mp4" poster="media/reveal_yourbest.jpg" style="left:991.5px;top:657.5px;width:190.4px;height:269.3px"></video></div>
+<img class="layer" alt="" data-src="layers/20.webp" width="1920" height="1080">
+<div class="stroke" style="left:600px;top:40px;width:1260px;height:1000px;border-radius:24px"></div>
+<div class="t mono nw" style="left:120px;top:56px;font-size:14px;color:#141210;line-height:21px">Design Forward</div>
+<div class="t mono nw" style="left:120px;top:78px;font-size:14px;color:#141210;line-height:21px;opacity:0.6">05 Posters and Brik</div>
+<div class="t w400" style="left:120px;top:128px;font-size:56px;color:#141210;line-height:60px;letter-spacing:-0.02em;width:442px">Outline reveal,
+build your own</div>
+<div class="t mono nw" style="left:120px;top:1004px;font-size:14px;color:#141210;line-height:21px">No. 20</div>
+<div class="t w400" style="left:650px;top:540px;font-size:21.2px;color:#2b2a2e;line-height:30.8px;width:829px">A soft bubble follows the mouse and shows the poster’s own geometry, drawn live: outlines, every vector point and, if you want, the Bézier handles. It leaves a fading trail. There is no image underneath; the skeleton is computed from the same data, so it moves with every edit.</div>
+<div class="t w600" style="left:1448px;top:84px;font-size:21.2px;color:#2b2a2e;line-height:26.9px;width:369px">1  Pick “Build your own” and a format</div>
+<div class="t w400" style="left:1448px;top:117px;font-size:19.2px;color:#2b2a2e;line-height:26.9px;width:369px">Portrait or landscape.</div>
+<div class="t w600" style="left:1448px;top:169px;font-size:21.2px;color:#2b2a2e;line-height:26.9px;width:369px">2  Type a phrase</div>
+<div class="t w400" style="left:1448px;top:201px;font-size:19.2px;color:#2b2a2e;line-height:26.9px;width:369px">Any character in Helvetica Neue Bold, one line per row.</div>
+<div class="t w600" style="left:1448px;top:280px;font-size:21.2px;color:#2b2a2e;line-height:26.9px;width:369px">3  Pick the colours</div>
+<div class="t w400" style="left:1448px;top:313px;font-size:19.2px;color:#2b2a2e;line-height:26.9px;width:369px">Poster, lettering and header.</div>
+<div class="t w600" style="left:1448px;top:365px;font-size:21.2px;color:#2b2a2e;line-height:26.9px;width:369px">4  Shape it</div>
+<div class="t w400" style="left:1448px;top:398px;font-size:19.2px;color:#2b2a2e;line-height:26.9px;width:369px">Drag handles to warp, drag the text to move it, or hit Random warp.</div>
+<div class="t w400" style="left:1448px;top:494px;font-size:19.2px;color:#2b2a2e;line-height:26.9px;opacity:0.6;width:369px">Header, logo, info and grid stay locked to the series layout.</div>
+<div class="t w500" style="left:650px;top:974px;font-size:17.3px;color:#2b2a2e;line-height:23.1px;width:301px">Flat block</div>
+<div class="t w500" style="left:885px;top:974px;font-size:17.3px;color:#2b2a2e;line-height:23.1px;width:301px">After a few drags</div>
+</section>
+<section class="slide" id="s21" aria-label="Slide 21: The skeleton, on screen" style="background:#f7f6f3">
+<div class="card" style="left:600px;top:40px;width:1260px;height:1000px;border-radius:24px;background:#2b2a2e"><video muted loop playsinline preload="none" data-src="media/S01_totem_yourbest.mp4" poster="media/S01_totem_yourbest.jpg" style="left:0px;top:606.3px;width:414.8px;height:425.2px"></video><video muted loop playsinline preload="none" data-src="media/S03_tablet_unsaved.mp4" poster="media/S03_tablet_unsaved.jpg" style="left:422.6px;top:606.3px;width:414.8px;height:425.2px"></video><video muted loop playsinline preload="none" data-src="media/S04_stage_dontclose.mp4" poster="media/S04_stage_dontclose.jpg" style="left:845.3px;top:606.3px;width:414.8px;height:425.2px"></video><video muted loop playsinline preload="none" data-src="media/S02_ledwall_pair.mp4" poster="media/S02_ledwall_pair.jpg" style="left:0px;top:-31.6px;width:1260px;height:630px"></video></div>
+<div class="stroke" style="left:600px;top:40px;width:1260px;height:1000px;border-radius:24px"></div>
+<div class="t mono nw" style="left:120px;top:56px;font-size:14px;color:#141210;line-height:21px">Design Forward</div>
+<div class="t w400" style="left:120px;top:128px;font-size:56px;color:#141210;line-height:60px;letter-spacing:-0.02em;width:442px">The skeleton,
+on screen</div>
+<div class="t mono nw" style="left:120px;top:78px;font-size:14px;color:#141210;line-height:21px;opacity:0.6">05 Posters and Brik</div>
+<div class="t mono nw" style="left:120px;top:1004px;font-size:14px;color:#141210;line-height:21px">No. 21</div>
+</section>
+<section class="slide" id="s22" aria-label="Slide 22: We photograph the move" style="background:#f7f6f3">
+<div class="card" style="left:600px;top:40px;width:1260px;height:1000px;border-radius:24px;background:#ffffff"></div>
+<img class="layer" alt="" data-src="layers/22.webp" width="1920" height="1080">
+<div class="stroke" style="left:600px;top:40px;width:1260px;height:1000px;border-radius:24px"></div>
+<div class="t mono nw" style="left:120px;top:56px;font-size:14px;color:#141210;line-height:21px">Design Forward</div>
+<div class="t w400" style="left:120px;top:128px;font-size:56px;color:#141210;line-height:60px;letter-spacing:-0.02em;width:442px">We photograph
+the move</div>
+<div class="t w400" style="left:120px;top:880px;font-size:20px;color:#141210;line-height:30px;width:442px">Hands and tools, a second before the decision. Never the finished piece.</div>
+<div class="t mono nw" style="left:120px;top:852px;font-size:12px;color:#141210;line-height:18px">NOTE</div>
+<div class="t mono nw" style="left:120px;top:78px;font-size:14px;color:#141210;line-height:21px;opacity:0.6">06 Photography</div>
+<div class="t mono nw" style="left:120px;top:1004px;font-size:14px;color:#141210;line-height:21px">No. 22</div>
+</section>
+<section class="slide" id="s23" aria-label="Slide 23: Speakers, mid-thought" style="background:#f7f6f3">
+<div class="card" style="left:600px;top:40px;width:1260px;height:1000px;border-radius:24px;background:#ffffff"><video muted loop playsinline preload="none" data-src="media/S1_harry_williams.mp4" poster="media/S1_harry_williams.jpg" style="left:335.6px;top:0px;width:290.7px;height:266.7px"></video><video muted loop playsinline preload="none" data-src="media/S2_veronika_zakharova.mp4" poster="media/S2_veronika_zakharova.jpg" style="left:931.9px;top:0px;width:290.7px;height:266.7px"></video><video muted loop playsinline preload="none" data-src="media/S3_lisa_cross.mp4" poster="media/S3_lisa_cross.jpg" style="left:335.6px;top:329.6px;width:290.7px;height:266.7px"></video><video muted loop playsinline preload="none" data-src="media/S4_sheldon_smith.mp4" poster="media/S4_sheldon_smith.jpg" style="left:931.9px;top:329.6px;width:290.7px;height:266.7px"></video><video muted loop playsinline preload="none" data-src="media/S5_gerald_de_andrade.mp4" poster="media/S5_gerald_de_andrade.jpg" style="left:335.6px;top:659.3px;width:290.7px;height:266.7px"></video><video muted loop playsinline preload="none" data-src="media/S6_ann_jacobs.mp4" poster="media/S6_ann_jacobs.jpg" style="left:931.9px;top:659.3px;width:290.7px;height:266.7px"></video></div>
+<img class="layer" alt="" data-src="layers/23.webp" width="1920" height="1080">
+<div class="stroke" style="left:600px;top:40px;width:1260px;height:1000px;border-radius:24px"></div>
+<div class="t mono nw" style="left:120px;top:56px;font-size:14px;color:#141210;line-height:21px">Design Forward</div>
+<div class="t w400" style="left:120px;top:128px;font-size:56px;color:#141210;line-height:60px;letter-spacing:-0.02em;width:442px">Speakers,
+mid-thought</div>
+<div class="t w400" style="left:120px;top:850px;font-size:20px;color:#141210;line-height:30px;width:442px">Flash portraits against white or deep-water teal. Each speaker holds the tool of their talk, the second before deciding.</div>
+<div class="t mono nw" style="left:120px;top:823px;font-size:12px;color:#141210;line-height:17px">NOTE</div>
+<div class="t mono nw" style="left:120px;top:78px;font-size:14px;color:#141210;line-height:21px;opacity:0.6">06 Photography</div>
+<div class="t mono nw" style="left:120px;top:1004px;font-size:14px;color:#141210;line-height:21px">No. 23</div>
+<div class="t w600" style="left:652px;top:310px;font-size:20.4px;color:#2b2a2e;line-height:25.9px;width:343px">Harry Williams</div>
+<div class="t w400" style="left:652px;top:334px;font-size:16.7px;color:#2b2a2e;line-height:22.2px;width:343px">Co-Founder, Fixer</div>
+<div class="t w600" style="left:1249px;top:310px;font-size:20.4px;color:#2b2a2e;line-height:25.9px;width:343px">Veronika Zakharova</div>
+<div class="t w400" style="left:1249px;top:334px;font-size:16.7px;color:#2b2a2e;line-height:22.2px;width:343px">Senior UX Designer, TELIL</div>
+<div class="t w600" style="left:652px;top:640px;font-size:20.4px;color:#2b2a2e;line-height:25.9px;width:343px">Lisa Cross</div>
+<div class="t w400" style="left:652px;top:664px;font-size:16.7px;color:#2b2a2e;line-height:22.2px;width:343px">Creative Director, HERO PAS</div>
+<div class="t w600" style="left:1249px;top:640px;font-size:20.4px;color:#2b2a2e;line-height:25.9px;width:343px">Sheldon Smith</div>
+<div class="t w400" style="left:1249px;top:664px;font-size:16.7px;color:#2b2a2e;line-height:22.2px;width:343px">Type Designer, Poplabs</div>
+<div class="t w600" style="left:652px;top:970px;font-size:20.4px;color:#2b2a2e;line-height:25.9px;width:343px">Gerald de Andrade</div>
+<div class="t w400" style="left:652px;top:994px;font-size:16.7px;color:#2b2a2e;line-height:22.2px;width:343px">Data visualization in the fake new era</div>
+<div class="t w600" style="left:1249px;top:970px;font-size:20.4px;color:#2b2a2e;line-height:25.9px;width:343px">Ann Jacobs</div>
+<div class="t w400" style="left:1249px;top:994px;font-size:16.7px;color:#2b2a2e;line-height:22.2px;width:343px">Future trends in graphic artistry</div>
+</section>
+<section class="slide" id="s24" aria-label="Slide 24: Atmosphere video" style="background:#f7f6f3">
+<div class="card" style="left:600px;top:185.6px;width:1260px;height:708.7px;border-radius:24px;background:#2b2a2e"><video muted loop playsinline preload="none" data-src="media/trailer.mp4" poster="media/trailer.jpg" style="left:0px;top:0px;width:1260px;height:708.7px"></video></div>
+<div class="stroke" style="left:600px;top:185.6px;width:1260px;height:708.7px;border-radius:24px"></div>
+<div class="t mono nw" style="left:120px;top:56px;font-size:14px;color:#141210;line-height:21px">Design Forward</div>
+<div class="t w400" style="left:120px;top:128px;font-size:56px;color:#141210;line-height:60px;letter-spacing:-0.02em;width:442px">Atmosphere
+video</div>
+<div class="t w400" style="left:120px;top:880px;font-size:20px;color:#141210;line-height:30px;width:442px">Fifteen seconds of the move. Atmosphere trailer, 15 s, 16:9.</div>
+<div class="t mono nw" style="left:120px;top:852px;font-size:12px;color:#141210;line-height:18px">NOTE</div>
+<div class="t mono nw" style="left:120px;top:78px;font-size:14px;color:#141210;line-height:21px;opacity:0.6">06 Photography</div>
+<div class="t mono nw" style="left:120px;top:1004px;font-size:14px;color:#141210;line-height:21px">No. 24</div>
+</section>
+<section class="slide" id="s25" aria-label="Slide 25: Brik extra: Live Selection" style="background:#f7f6f3">
+<div class="card" style="left:600px;top:40px;width:1260px;height:1000px;border-radius:24px;background:#2b2a2e"><video muted loop playsinline preload="none" data-src="media/B3_glasses_transform.mp4" poster="media/B3_glasses_transform.jpg" style="left:317px;top:-31.6px;width:309.1px;height:349.1px"></video><video muted loop playsinline preload="none" data-src="media/B3_glasses_reveal.mp4" poster="media/B3_glasses_reveal.jpg" style="left:633.9px;top:-31.6px;width:309.1px;height:349.1px"></video><video muted loop playsinline preload="none" data-src="media/B4_pencil_transform.mp4" poster="media/B4_pencil_transform.jpg" style="left:0px;top:325.4px;width:309.1px;height:349.1px"></video><video muted loop playsinline preload="none" data-src="media/A5_rearrange_transform.mp4" poster="media/A5_rearrange_transform.jpg" style="left:317px;top:325.4px;width:309.1px;height:349.1px"></video><video muted loop playsinline preload="none" data-src="media/A6_proofs_transform.mp4" poster="media/A6_proofs_transform.jpg" style="left:633.9px;top:325.4px;width:309.1px;height:349.1px"></video><video muted loop playsinline preload="none" data-src="media/A4_mark_transform.mp4" poster="media/A4_mark_transform.jpg" style="left:950.9px;top:325.4px;width:309.1px;height:349.1px"></video><video muted loop playsinline preload="none" data-src="media/B3_glasses_reveal.mp4" poster="media/B3_glasses_reveal.jpg" style="left:0px;top:682.4px;width:309.1px;height:349.1px"></video><video muted loop playsinline preload="none" data-src="media/B4_pencil_reveal.mp4" poster="media/B4_pencil_reveal.jpg" style="left:317px;top:682.4px;width:309.1px;height:349.1px"></video><video muted loop playsinline preload="none" data-src="media/A6_proofs_reveal.mp4" poster="media/A6_proofs_reveal.jpg" style="left:633.9px;top:682.4px;width:309.1px;height:349.1px"></video><video muted loop playsinline preload="none" data-src="media/A5_rearrange_reveal.mp4" poster="media/A5_rearrange_reveal.jpg" style="left:950.9px;top:682.4px;width:309.1px;height:349.1px"></video></div>
+<img class="layer" alt="" data-src="layers/25.webp" width="1920" height="1080">
+<div class="stroke" style="left:600px;top:40px;width:1260px;height:1000px;border-radius:24px"></div>
+<div class="t mono nw" style="left:120px;top:56px;font-size:14px;color:#141210;line-height:21px">Design Forward</div>
+<div class="t w400" style="left:120px;top:880px;font-size:20px;color:#141210;line-height:30px;width:442px">An extra tool, outside the brief. Any photo, still being edited.</div>
+<div class="t mono nw" style="left:120px;top:852px;font-size:12px;color:#141210;line-height:18px">NOTE</div>
+<div class="t mono nw" style="left:120px;top:78px;font-size:14px;color:#141210;line-height:21px;opacity:0.6">06 Photography</div>
+<div class="t w400" style="left:120px;top:128px;font-size:56px;color:#141210;line-height:60px;letter-spacing:-0.02em;width:442px">Live Selection:
+select, transform,
+reveal</div>
+<div class="t mono nw" style="left:120px;top:1004px;font-size:14px;color:#141210;line-height:21px">No. 25</div>
+</section>
+<section class="slide" id="s26" aria-label="Slide 26: Inside Brik" style="background:#f7f6f3">
+<div class="card" style="left:600px;top:78.9px;width:1260px;height:922.3px;border-radius:24px;background:#ffffff"></div>
+<img class="layer" alt="" data-src="layers/26.webp" width="1920" height="1080">
+<div class="stroke" style="left:600px;top:78.9px;width:1260px;height:922.3px;border-radius:24px"></div>
+<div class="t mono nw" style="left:120px;top:56px;font-size:14px;color:#141210;line-height:21px">Design Forward</div>
+<div class="t w400" style="left:120px;top:128px;font-size:56px;color:#141210;line-height:60px;letter-spacing:-0.02em;width:442px">Inside Brik</div>
+<div class="t w400" style="left:120px;top:880px;font-size:20px;color:#141210;line-height:30px;width:442px">Live Selection in the Brik editor, Transform mode, with a frame from our photographic language.</div>
+<div class="t mono nw" style="left:120px;top:853px;font-size:12px;color:#141210;line-height:17px">NOTE</div>
+<div class="t mono nw" style="left:120px;top:78px;font-size:14px;color:#141210;line-height:21px;opacity:0.6">06 Photography</div>
+<div class="t mono nw" style="left:120px;top:1004px;font-size:14px;color:#141210;line-height:21px">No. 26</div>
+<div class="t mono nw" style="left:120px;top:767px;font-size:12px;color:#141210;line-height:18px">OPEN THE TOOL IN BRIK</div>
+<a class="t w400 ul" href="https://brik.space/tools/live-selection-mx5xp2db" target="_blank" rel="noopener" style="left:120px;top:795px;font-size:20px;color:#141210;line-height:30px;width:442px">brik.space/tools/live-selection-mx5xp2db</a>
+<div class="t w600" style="left:703px;top:800px;font-size:20.1px;color:#2b2a2e;line-height:25.6px;width:244px">1  Add a photo</div>
+<div class="t w400" style="left:703px;top:861px;font-size:18.3px;color:#2b2a2e;line-height:25.6px;width:244px">Photo, then Upload. Any plain shot from our photographic language.</div>
+<div class="t w600" style="left:974px;top:800px;font-size:20.1px;color:#2b2a2e;line-height:25.6px;width:244px">2  The box finds the subject</div>
+<div class="t w400" style="left:974px;top:861px;font-size:18.3px;color:#2b2a2e;line-height:25.6px;width:244px">It samples the background at the edges and boxes the first shape that breaks it: the head.</div>
+<div class="t w600" style="left:1245px;top:800px;font-size:20.1px;color:#2b2a2e;line-height:25.6px;width:244px">3  Pick a mode</div>
+<div class="t w400" style="left:1245px;top:861px;font-size:18.3px;color:#2b2a2e;line-height:25.6px;width:244px">Select, Transform or Reveal. Speed, edit strength, colours and vector detail are all controls.</div>
+<div class="t w600" style="left:1516px;top:800px;font-size:20.1px;color:#2b2a2e;line-height:25.6px;width:244px">4  Export</div>
+<div class="t w400" style="left:1516px;top:861px;font-size:18.3px;color:#2b2a2e;line-height:25.6px;width:244px">Brik’s own Export: PNG, MP4, GIF or an HTML embed.</div>
+</section>
+<section class="slide" id="s27" aria-label="Slide 27: From one reference to a tool" style="background:#f7f6f3">
+<div class="card" style="left:600px;top:40px;width:1260px;height:1000px;border-radius:24px;background:#ffffff"></div>
+<img class="layer" alt="" data-src="layers/27.webp" width="1920" height="1080">
+<div class="stroke" style="left:600px;top:40px;width:1260px;height:1000px;border-radius:24px"></div>
+<div class="t mono nw" style="left:120px;top:56px;font-size:14px;color:#141210;line-height:21px">Design Forward</div>
+<div class="t w400" style="left:120px;top:128px;font-size:56px;color:#141210;line-height:60px;letter-spacing:-0.02em;width:442px">From one
+reference
+to a tool</div>
+<div class="t mono nw" style="left:120px;top:78px;font-size:14px;color:#141210;line-height:21px;opacity:0.6">06 Photography</div>
+<div class="t mono nw" style="left:120px;top:1004px;font-size:14px;color:#141210;line-height:21px">No. 27</div>
+<div class="t mono nw" style="left:120px;top:880px;font-size:12px;color:#141210;line-height:18px">OPEN THE TOOL IN BRIK</div>
+<a class="t w400 ul" href="https://brik.space/tools/live-selection-mx5xp2db" target="_blank" rel="noopener" style="left:120px;top:908px;font-size:20px;color:#141210;line-height:30px;width:442px">brik.space/tools/live-selection-mx5xp2db</a>
+<div class="t w600" style="left:686px;top:396px;font-size:23px;color:#2b2a2e;line-height:28.8px;width:531px">1  The reference</div>
+<div class="t w400" style="left:686px;top:431px;font-size:19.2px;color:#2b2a2e;line-height:26.9px;width:531px">A portrait with our selection box on it. The ask: dress any photo like this, then let the cursor play with what the box caught, or open its skeleton.</div>
+<div class="t w600" style="left:1262px;top:396px;font-size:23px;color:#2b2a2e;line-height:28.8px;width:531px">2  Written with Claude</div>
+<div class="t w400" style="left:1262px;top:431px;font-size:19.2px;color:#2b2a2e;line-height:26.9px;width:531px">Through the Brik MCP: about 270 lines of Canvas 2D, no libraries. The photo is cut into 200 triangles that follow the handles; the vector is traced from 4 brightness levels and simplified to anchor points.</div>
+<div class="t w600" style="left:686px;top:888px;font-size:23px;color:#2b2a2e;line-height:28.8px;width:531px">3  Tested, then in Brik</div>
+<div class="t w400" style="left:686px;top:922px;font-size:19.2px;color:#2b2a2e;line-height:26.9px;width:531px">First in a local copy of the Brik runtime, then in the app itself with a real photo: same code, same result.</div>
+<div class="t w600" style="left:1262px;top:888px;font-size:23px;color:#2b2a2e;line-height:28.8px;width:531px">4  Controls and export</div>
+<div class="t w400" style="left:1262px;top:922px;font-size:19.2px;color:#2b2a2e;line-height:26.9px;width:531px">Every choice is a control in the panel. For the deck, stills and 10 MP4 loops (12 s, 1080 × 1440) were captured frame by frame from the same code.</div>
+</section>
+<section class="slide" id="s28" aria-label="Slide 28: One page, five drawers" style="background:#f7f6f3">
+<div class="card" style="left:600px;top:124.3px;width:1260px;height:831.4px;border-radius:24px;background:#ffffff"></div>
+<img class="layer" alt="" data-src="layers/28.webp" width="1920" height="1080">
+<div class="stroke" style="left:600px;top:124.3px;width:1260px;height:831.4px;border-radius:24px"></div>
+<div class="t mono nw" style="left:120px;top:56px;font-size:14px;color:#141210;line-height:21px">Design Forward</div>
+<div class="t mono nw" style="left:120px;top:78px;font-size:14px;color:#141210;line-height:21px;opacity:0.6">07 Landing page</div>
+<div class="t w400" style="left:120px;top:128px;font-size:56px;color:#141210;line-height:60px;letter-spacing:-0.02em;width:442px">One page,
+five drawers</div>
+<div class="t mono nw" style="left:120px;top:1004px;font-size:14px;color:#141210;line-height:21px">No. 28</div>
+<div class="t w500 nw" style="left:644px;top:165px;font-size:14px;color:#0796b2;line-height:17px">Entry</div>
+<div class="t w500 nw" style="left:1284px;top:165px;font-size:14px;color:#0796b2;line-height:17px">Drawer opens under the header, page takes its colour</div>
+<div class="t w500 nw" style="left:944px;top:165px;font-size:14px;color:#0796b2;line-height:17px">Header tiles, always on screen</div>
+<div class="t w600" style="left:660px;top:391px;font-size:22px;color:#141414;line-height:26px;width:190px">Landing</div>
+<div class="t w500" style="left:660px;top:424px;font-size:14px;color:#141414;line-height:17px;width:190px">Logo, hero video, intro, CTA</div>
+<div class="t w600" style="left:960px;top:211px;font-size:22px;color:#ffffff;line-height:26px;width:210px">Speakers</div>
+<div class="t w600" style="left:1300px;top:211px;font-size:22px;color:#ffffff;line-height:26px;width:350px">Speakers drawer</div>
+<div class="t w500" style="left:1300px;top:243px;font-size:14px;color:#ffffff;line-height:17px;width:350px">6 speakers, live loops, All Speakers</div>
+<div class="t w600" style="left:960px;top:321px;font-size:22px;color:#ffffff;line-height:26px;width:210px">Agenda</div>
+<div class="t w600" style="left:1300px;top:321px;font-size:22px;color:#ffffff;line-height:26px;width:350px">Agenda drawer</div>
+<div class="t w500" style="left:1300px;top:353px;font-size:14px;color:#ffffff;line-height:17px;width:350px">2 days, sessions, live cursors</div>
+<div class="t w600" style="left:960px;top:431px;font-size:22px;color:#ffffff;line-height:26px;width:210px">Workshops</div>
+<div class="t w600" style="left:1300px;top:431px;font-size:22px;color:#ffffff;line-height:26px;width:350px">Workshops drawer</div>
+<div class="t w500" style="left:1300px;top:464px;font-size:14px;color:#ffffff;line-height:17px;width:350px">Workshop list, Find out more</div>
+<div class="t w600" style="left:960px;top:542px;font-size:22px;color:#ffffff;line-height:26px;width:210px">Sponsors &amp; Partners</div>
+<div class="t w600" style="left:1300px;top:542px;font-size:22px;color:#ffffff;line-height:26px;width:350px">Sponsors &amp; Partners drawer</div>
+<div class="t w500" style="left:1300px;top:574px;font-size:14px;color:#ffffff;line-height:17px;width:350px">12 partners, vector skeleton on hover</div>
+<div class="t w600" style="left:960px;top:652px;font-size:22px;color:#ffffff;line-height:26px;width:210px">Get Tickets</div>
+<div class="t w600" style="left:1300px;top:652px;font-size:22px;color:#ffffff;line-height:26px;width:350px">Get Tickets drawer</div>
+<div class="t w500" style="left:1300px;top:684px;font-size:14px;color:#ffffff;line-height:17px;width:350px">3 passes, pick a quantity</div>
+<div class="t w500 nw" style="left:1714px;top:359px;font-size:13px;color:#2b2a2e;line-height:16px">Agenda &amp; Tickets</div>
+<div class="t w500 nw" style="left:1714px;top:470px;font-size:13px;color:#2b2a2e;line-height:16px">Find out more</div>
+<div class="t w500 nw" style="left:764px;top:768px;font-size:13px;color:#2b2a2e;line-height:16px">Get Your Tickets (CTA)</div>
+<div class="t w600" style="left:660px;top:842px;font-size:22px;color:#ffffff;line-height:26px;width:190px">Footer nav</div>
+<div class="t w500" style="left:660px;top:874px;font-size:14px;color:#ffffff;line-height:17px;width:190px">Opens the same drawers</div>
+<div class="t w500 nw" style="left:912px;top:861px;font-size:13px;color:#2b2a2e;line-height:16px">same tiles </div>
+</section>
+<section class="slide" id="s29" aria-label="Slide 29: From pencil to final" style="background:#f7f6f3">
+<div class="card" style="left:600px;top:40.3px;width:1260px;height:999.5px;border-radius:24px;background:#ffffff"></div>
+<img class="layer" alt="" data-src="layers/29.webp" width="1920" height="1080">
+<div class="stroke" style="left:600px;top:40.3px;width:1260px;height:999.5px;border-radius:24px"></div>
+<div class="t mono nw" style="left:120px;top:56px;font-size:14px;color:#141210;line-height:21px">Design Forward</div>
+<div class="t mono nw" style="left:120px;top:78px;font-size:14px;color:#141210;line-height:21px;opacity:0.6">07 Landing page</div>
+<div class="t w400" style="left:120px;top:128px;font-size:56px;color:#141210;line-height:60px;letter-spacing:-0.02em;width:442px">From pencil
+to final</div>
+<div class="t mono nw" style="left:120px;top:1004px;font-size:14px;color:#141210;line-height:21px">No. 29</div>
+<div class="t w500 nw" style="left:664px;top:78px;font-size:19.6px;color:#2b2a2e;line-height:25.5px">01  Pencil</div>
+<div class="t w500 nw" style="left:828px;top:78px;font-size:19.6px;color:#2b2a2e;line-height:25.5px">02  Wireframe</div>
+<div class="t w500 nw" style="left:1648px;top:78px;font-size:19.6px;color:#2b2a2e;line-height:25.5px">03  Type</div>
+<div class="t w500 nw" style="left:828px;top:310px;font-size:19.6px;color:#2b2a2e;line-height:25.5px">04  Buttons</div>
+<div class="t w500 nw" style="left:992px;top:310px;font-size:19.6px;color:#2b2a2e;line-height:25.5px">05  UI elements</div>
+<div class="t w500 nw" style="left:992px;top:542px;font-size:19.6px;color:#2b2a2e;line-height:25.5px">06  Logo + colour</div>
+<div class="t w500 nw" style="left:828px;top:774px;font-size:19.6px;color:#2b2a2e;line-height:25.5px">07  Final</div>
+</section>
+<section class="slide" id="s30" aria-label="Slide 30: The tool is the graphic" style="background:#f7f6f3">
+<div class="card" style="left:600px;top:144.1px;width:1260px;height:791.8px;border-radius:24px;background:#ffffff"></div>
+<img class="layer" alt="" data-src="layers/30.webp" width="1920" height="1080">
+<div class="stroke" style="left:600px;top:144.1px;width:1260px;height:791.8px;border-radius:24px"></div>
+<div class="t mono nw" style="left:120px;top:56px;font-size:14px;color:#141210;line-height:21px">Design Forward</div>
+<div class="t mono nw" style="left:120px;top:78px;font-size:14px;color:#141210;line-height:21px;opacity:0.6">07 Landing page</div>
+<div class="t w400" style="left:120px;top:128px;font-size:56px;color:#141210;line-height:60px;letter-spacing:-0.02em;width:442px">The tool is
+the graphic</div>
+<div class="t mono nw" style="left:120px;top:1004px;font-size:14px;color:#141210;line-height:21px">No. 30</div>
+</section>
+<section class="slide" id="s31" aria-label="Slide 31: live" style="background:#f7f6f3">
+<div class="t mono nw" style="left:120px;top:56px;font-size:14px;color:#141210;line-height:21px">Design Forward</div>
+<div class="t w400 nw" style="left:112px;top:380px;font-size:140px;color:#141210;line-height:144px;letter-spacing:-0.02em">See it live.</div>
+<a class="t w400 nw ul" href="https://ormitus.com/wix/site/" target="_blank" rel="noopener" style="left:120px;top:630px;font-size:64px;color:#141210;line-height:76px;letter-spacing:-0.02em">ormitus.com/wix/site</a>
+<div class="t w400 nw" style="left:120px;top:780px;font-size:34px;color:#141210;line-height:41px">Hover anything. Drag the headline. Open a drawer.</div>
+<div class="t mono nw" style="left:120px;top:1004px;font-size:14px;color:#141210;line-height:21px">No. 31</div>
+</section>
+<section class="slide" id="s32" aria-label="Slide 32: If I had more time" style="background:#f7f6f3">
+<div class="card" style="left:600px;top:91.5px;width:1260px;height:897px;border-radius:24px;"></div>
+<img class="layer" alt="" data-src="layers/32.webp" width="1920" height="1080">
+<div class="t mono nw" style="left:120px;top:56px;font-size:14px;color:#141210;line-height:21px">Design Forward</div>
+<div class="t mono nw" style="left:120px;top:1004px;font-size:14px;color:#141210;line-height:21px">No. 32</div>
+<div class="t w400" style="left:120px;top:128px;font-size:56px;color:#141210;line-height:60px;letter-spacing:-0.02em;width:442px">If I had
+more time</div>
+<div class="t w400 nw" style="left:752px;top:190px;font-size:53px;color:#2b2a2e;line-height:64px;letter-spacing:-0.02em">I would design the mobile site</div>
+<div class="t w400 nw" style="left:752px;top:363px;font-size:53px;color:#2b2a2e;line-height:64px;letter-spacing:-0.02em">I would keep extending the design language</div>
+<div class="t w400 nw" style="left:752px;top:532px;font-size:53px;color:#2b2a2e;line-height:64px;letter-spacing:-0.02em">I would make more posters from one system</div>
+<div class="t w400 nw" style="left:752px;top:709px;font-size:53px;color:#2b2a2e;line-height:64px;letter-spacing:-0.02em">I would test it with designers</div>
+<div class="t w400 nw" style="left:752px;top:882px;font-size:53px;color:#2b2a2e;line-height:64px;letter-spacing:-0.02em">I would design the pages after the click</div>
+</section>
+<section class="slide" id="s33" aria-label="Slide 33: thanks" style="background:#f7f6f3">
+<video muted loop playsinline preload="none" data-src="media/breathe_dontclose.mp4" poster="media/breathe_dontclose.jpg" style="left:840.5px;top:351.6px;width:92.7px;height:116.8px"></video>
+<video muted loop playsinline preload="none" data-src="media/undo_yourbest.mp4" poster="media/undo_yourbest.jpg" style="left:1338.6px;top:351.6px;width:92.7px;height:116.8px"></video>
+<video muted loop playsinline preload="none" data-src="media/live_unsaved.mp4" poster="media/live_unsaved.jpg" style="left:1746.3px;top:351.6px;width:92.7px;height:116.8px"></video>
+<video muted loop playsinline preload="none" data-src="media/S02_ledwall_pair.mp4" poster="media/S02_ledwall_pair.jpg" style="left:1305.3px;top:471.9px;width:241.6px;height:121.8px"></video>
+<video muted loop playsinline preload="none" data-src="media/S04_stage_dontclose.mp4" poster="media/S04_stage_dontclose.jpg" style="left:847.9px;top:597.1px;width:113.1px;height:125.7px"></video>
+<video muted loop playsinline preload="none" data-src="media/S03_tablet_unsaved.mp4" poster="media/S03_tablet_unsaved.jpg" style="left:1327.5px;top:597.1px;width:113.1px;height:125.7px"></video>
+<video muted loop playsinline preload="none" data-src="media/S01_totem_yourbest.mp4" poster="media/S01_totem_yourbest.jpg" style="left:739px;top:726.2px;width:110.8px;height:123.2px"></video>
+<img class="layer" alt="" data-src="layers/33.webp" width="1920" height="1080">
+<div class="t mono nw" style="left:120px;top:56px;font-size:14px;color:#141210;line-height:21px">Design Forward</div>
+<div class="t w400 up" style="left:112px;top:390px;font-size:150px;color:#141210;line-height:150px;letter-spacing:-0.02em;width:562px">Thank you.</div>
+<div class="t mono nw" style="left:120px;top:1004px;font-size:14px;color:#141210;line-height:21px">No. 33</div>
+</section>
+</main>
 <div id="bar" role="toolbar" aria-label="Presentation controls">
   <button id="prev" aria-label="Previous slide"><svg viewBox="0 0 16 16"><path d="M10 2 4 8l6 6 1.4-1.4L6.8 8l4.6-4.6z"/></svg></button>
-  <div id="count">01 / 62</div>
+  <div id="count">01 / 33</div>
   <button id="next" aria-label="Next slide"><svg viewBox="0 0 16 16"><path d="M6 2 4.6 3.4 9.2 8l-4.6 4.6L6 14l6-6z"/></svg></button>
   <button id="gridBtn" aria-label="All slides"><svg viewBox="0 0 16 16"><path d="M1 1h6v6H1zm8 0h6v6H9zM1 9h6v6H1zm8 0h6v6H9z"/></svg></button>
   <button id="fsBtn" aria-label="Full screen"><svg viewBox="0 0 16 16"><path d="M1 1h5v2H3v3H1zm9 0h5v5h-2V3h-3zM1 10h2v3h3v2H1zm12 0h2v5h-5v-2h3z"/></svg></button>
@@ -54,52 +567,11 @@
 <div id="hint">Use the arrow keys, or click the right side to go on. G shows all slides.</div>
 <script>
 (() => {
-  const N = 62, SITE = 'site/';
-  const DARK = new Set([3, 14, 15, 20, 50, 55]);
-  const NO_NUM = new Set([1, 62]);
-  // video slots in slide pixels: [x, y, w, h, file]
-  const V = {
-    30: [[120, 270, 1280, 720, 'trailer']],
-    31: [[1080, 300, 350, 467, 'B3_glasses_transform'], [1460, 300, 350, 467, 'B3_glasses_reveal']],
-    32: [[120, 280, 400, 533, 'B4_pencil_transform'], [550, 280, 400, 533, 'A5_rearrange_transform'], [980, 280, 400, 533, 'A6_proofs_transform'], [1410, 280, 400, 533, 'A4_mark_transform']],
-    33: [[120, 280, 400, 533, 'B3_glasses_reveal'], [550, 280, 400, 533, 'B4_pencil_reveal'], [980, 280, 400, 533, 'A6_proofs_reveal'], [1410, 280, 400, 533, 'A5_rearrange_reveal']],
-    36: ['S1_harry_williams', 'S2_veronika_zakharova', 'S3_lisa_cross', 'S4_sheldon_smith', 'S5_gerald_de_andrade', 'S6_ann_jacobs'].map((f, i) => [120 + i * 283, 270, 263, 351, f]),
-    42: [[120, 270, 440, 622, 'live_unsaved'], [700, 270, 440, 622, 'undo_yourbest'], [1280, 270, 440, 622, 'breathe_dontclose']],
-    43: [[120, 280, 440, 622, 'reveal_yourbest'], [700, 280, 1100, 619, 'reveal_landscape']],
-    45: [[0, 300, 640, 780, 'S01_totem_yourbest'], [640, 300, 640, 780, 'S03_tablet_unsaved'], [1280, 300, 640, 780, 'S04_stage_dontclose']],
-    46: [[0, 300, 1280, 780, 'S02_ledwall_pair'], [1280, 300, 640, 780, 'S01_totem_stopsaving']]
-  };
+  const slides = [...document.querySelectorAll('#stage .slide')], N = slides.length;
   const pad = n => String(n).padStart(2, '0');
-  const stage = document.getElementById('stage');
-  const slides = [];
-  for (let i = 1; i <= N; i++) {
-    const s = document.createElement('section');
-    s.className = 'slide'; s.dataset.bg = `slides/s${pad(i)}.webp`;
-    s.setAttribute('aria-label', `Slide ${i} of ${N}`);
-    (V[i] || []).forEach(([x, y, w, h, f]) => {
-      const v = document.createElement('video');
-      Object.assign(v, { muted: true, loop: true, playsInline: true, preload: 'none' });
-      v.setAttribute('muted', ''); v.setAttribute('playsinline', '');
-      v.dataset.src = `media/${f}.mp4`; v.poster = `media/${f}.jpg`;
-      v.style.cssText = `left:${x}px;top:${y}px;width:${w}px;height:${h}px`;
-      s.appendChild(v);
-    });
-    if (i === 60) {
-      const a = document.createElement('a');
-      a.className = 'live'; a.href = SITE; a.target = '_blank'; a.rel = 'noopener';
-      a.textContent = 'ormitus.com/wix/site';
-      s.appendChild(a);
-    }
-    if (!NO_NUM.has(i)) {
-      const p = document.createElement('div');
-      p.className = 'pn' + (DARK.has(i) ? ' w' : ''); p.textContent = `${pad(i)} / ${N}`;
-      s.appendChild(p);
-    }
-    stage.appendChild(s); slides.push(s);
-  }
-
+  const stage = document.getElementById('stage'), grid = document.getElementById('grid');
   let cur = 0;
-  const load = i => { const s = slides[i]; if (s && !s.dataset.loaded) { s.style.backgroundImage = `url(${s.dataset.bg})`; s.dataset.loaded = 1; } };
+  const load = i => { const s = slides[i]; if (!s) return; s.querySelectorAll('img[data-src]').forEach(im => { im.src = im.dataset.src; im.removeAttribute('data-src'); }); };
   const fit = () => {
     const k = Math.min(innerWidth / 1920, innerHeight / 1080);
     const x = (innerWidth - 1920 * k) / 2, y = (innerHeight - 1080 * k) / 2;
@@ -109,30 +581,43 @@
   const go = (i, push = true) => {
     i = Math.max(0, Math.min(N - 1, i));
     const prev = slides[cur];
-    vids(prev).forEach(v => { v.pause(); });
+    vids(prev).forEach(v => v.pause());
     prev.classList.remove('on');
     cur = i;
     const s = slides[cur];
     for (let k = cur - 1; k <= cur + 2; k++) load(k);
     s.classList.add('on');
     vids(s).forEach(v => { if (!v.src) v.src = v.dataset.src; v.currentTime = 0; const p = v.play(); if (p) p.catch(() => {}); });
-    // warm the next slide's videos
     vids(slides[cur + 1] || s).forEach(v => { if (!v.src) { v.src = v.dataset.src; v.preload = 'auto'; } });
     document.getElementById('count').textContent = `${pad(cur + 1)} / ${N}`;
     if (push) history.replaceState(null, '', `#${cur + 1}`);
     grid.querySelectorAll('button').forEach((b, k) => b.classList.toggle('cur', k === cur));
   };
 
-  // grid overview
-  const grid = document.getElementById('grid');
-  for (let i = 1; i <= N; i++) {
-    const b = document.createElement('button');
-    b.style.backgroundImage = `url(slides/s${pad(i)}.webp)`; b.setAttribute('aria-label', `Go to slide ${i}`);
-    b.innerHTML = `<span>${pad(i)}</span>`;
-    b.onclick = () => { toggleGrid(false); go(i - 1); };
-    grid.appendChild(b);
-  }
-  const toggleGrid = open => { grid.classList.toggle('open', open); if (open) { const c = grid.children[cur]; c.focus(); c.scrollIntoView({ block: 'center' }); } };
+  // overview: the same slides, drawn small (videos shown as their poster frame)
+  let built = false;
+  const buildGrid = () => {
+    built = true;
+    slides.forEach((s, i) => {
+      const b = document.createElement('button');
+      b.setAttribute('aria-label', `Go to slide ${i + 1}`);
+      const m = s.cloneNode(true);
+      m.removeAttribute('id'); m.className = 'slide mini'; m.style.transform = ''; m.setAttribute('aria-hidden', 'true');
+      m.querySelectorAll('video').forEach(v => { const im = document.createElement('img'); im.src = v.poster; im.alt = ''; im.style.cssText = v.style.cssText + ';position:absolute;object-fit:cover'; v.replaceWith(im); });
+      m.querySelectorAll('img.layer').forEach(im => { im.src = `layers/t/${pad(i + 1)}.webp`; im.removeAttribute('data-src'); im.loading = 'lazy'; });
+      m.querySelectorAll('a').forEach(a => a.removeAttribute('href'));
+      b.appendChild(m);
+      const sp = document.createElement('span'); sp.textContent = pad(i + 1); b.appendChild(sp);
+      b.onclick = () => { toggleGrid(false); go(i); };
+      grid.appendChild(b);
+    });
+  };
+  const sizeGrid = () => grid.querySelectorAll('button').forEach(b => { b.firstChild.style.transform = `scale(${b.clientWidth / 1920})`; });
+  const toggleGrid = open => {
+    if (open && !built) buildGrid();
+    grid.classList.toggle('open', open);
+    if (open) { sizeGrid(); grid.querySelectorAll('button').forEach((b, k) => b.classList.toggle('cur', k === cur)); const c = grid.children[cur]; c.focus(); c.scrollIntoView({ block: 'center' }); }
+  };
 
   const fs = () => { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen && document.documentElement.requestFullscreen(); };
   document.getElementById('prev').onclick = () => go(cur - 1);
@@ -163,11 +648,10 @@
   addEventListener('mousemove', wake); addEventListener('keydown', wake);
   setTimeout(() => document.getElementById('hint').classList.add('gone'), 4500);
 
-  addEventListener('resize', fit);
+  addEventListener('resize', () => { fit(); if (grid.classList.contains('open')) sizeGrid(); });
   addEventListener('hashchange', () => { const n = parseInt(location.hash.slice(1)); if (n && n - 1 !== cur) go(n - 1, false); });
   fit();
-  const start = parseInt(location.hash.slice(1)) || 1;
-  cur = Math.max(0, Math.min(N - 1, start - 1));
+  cur = Math.max(0, Math.min(N - 1, (parseInt(location.hash.slice(1)) || 1) - 1));
   go(cur, false);
 })();
 </script>
