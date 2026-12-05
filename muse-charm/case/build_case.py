@@ -1,4 +1,4 @@
-"""Parametric EDC capsule for the Waveshare ESP32-S3-Touch-AMOLED-1.75C.
+"""Parametric EDC capsule for the M5Stack StopWatch (C152).
 
 Run: pip install manifold3d trimesh numpy && python build_case.py
 Outputs charm_body.stl and charm_cap.stl (millimetres), each in its print
@@ -15,15 +15,15 @@ import trimesh
 from manifold3d import Manifold, CrossSection
 
 # ---- datasheet values: re-measure the real device ----
-PUCK_D = 55.0
-PUCK_H = 15.05
+PUCK_D = 52.0         # official size: 52.0 x 52.0 x 15.5 mm
+PUCK_H = 15.5
 # ---- fit and structure ----
 FIT = 0.30            # radial clearance around the puck
 WALL = 2.6
 LIP_T = 1.6           # front lip thickness (also protects the glass face-down)
 LIP = 1.0             # how far the lip covers the puck's edge
 BAY_H = 8.0           # depth behind the puck: modem + wiring
-MODEM = (44.45, 31.75) # modem board footprint; its corners pass through gaps in the ring
+MODEM = (44.0, 24.0)  # PLACEHOLDER modem footprint: set to the real unit's size
 CAP_FLOOR = 2.0
 CAP_SKIRT = 2.2
 # ---- thread ----
@@ -33,7 +33,7 @@ THREAD_GAP = 0.35     # radial clearance between male and female
 # ---- side openings: (angle, width, height, centre height on the puck) ----
 # Angles in degrees, counter-clockwise from 3 o'clock, seen from the FRONT.
 # Height is measured from the puck's front face.
-# Guessed from the product photo: verify against the device.
+# PLACEHOLDERS carried over from another board: set from the real device.
 OPENINGS = [(48, 13, 7, 7.5),      # upper side button
             (-32, 13, 7, 7.5),     # lower side button
             (270, 14, 8, 7.5),     # USB-C, if it is at the bottom
