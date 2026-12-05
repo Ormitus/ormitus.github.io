@@ -22,7 +22,8 @@ FIT = 0.30            # radial clearance around the puck
 WALL = 2.6
 LIP_T = 1.6           # front lip thickness (also protects the glass face-down)
 LIP = 1.0             # how far the lip covers the puck's edge
-BAY_H = 7.0           # depth behind the puck: modem + wiring
+BAY_H = 8.0           # depth behind the puck: modem + wiring
+MODEM = (44.45, 31.75) # modem board footprint; its corners pass through gaps in the ring
 CAP_FLOOR = 2.0
 CAP_SKIRT = 2.2
 # ---- thread ----
@@ -98,7 +99,11 @@ cap = cyl(r_cap, z_cap_top - z_thread, z_thread)
 cap -= thread(r_out + THREAD_GAP, z_thread - PITCH, z_floor - z_thread + PITCH) ^ cyl(80, z_floor - z_thread, z_thread)
 # inner ring: presses on the puck's back and walls the modem bay
 ring = cyl(r_in - 0.4, z_floor - (z_back + 0.3) + 0.01, z_back + 0.3) - cyl(r_in - 2.4, 60, 0)
-ring -= cyl(80, 4.0, z_back).translate((0, 0, 0)) ^ radial_cut(180, 8, 30, z_back)   # cable gap
+# gaps where the modem board's corners (and the wires to the puck) pass
+corner = math.degrees(math.atan2(MODEM[1], MODEM[0]))
+for a in (corner, 180 - corner, 180 + corner, -corner):
+    ring -= radial_cut(a, 12, 30, z_back)
+assert math.hypot(*MODEM) / 2 < r_in - 0.3, "modem board does not fit inside the body"
 cap += ring
 for i in range(40):                         # knurling
     a = 2 * math.pi * i / 40
