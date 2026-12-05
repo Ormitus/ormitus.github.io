@@ -12,9 +12,10 @@
 <meta property="og:image" content="https://ormitus.com/alma/media/og-alma.jpg">
 <link rel="icon" href="brand/favicon-32x32.png" sizes="32x32">
 <link rel="apple-touch-icon" href="brand/favicon-180x180.png">
-<link rel="preload" as="image" href="media/mess-laser-stage-1920.webp" imagesrcset="media/mess-laser-stage-800.webp 800w, media/mess-laser-stage-1600.webp 1600w, media/mess-laser-stage-1920.webp 1920w" imagesizes="100vw" fetchpriority="high">
-<link rel="stylesheet" href="assets/alma-17.css?v=1">
-<script>document.documentElement.classList.add("js")</script>
+<link rel="preload" as="image" href="media/film/hero16.jpg" media="(min-aspect-ratio: 3/4)">
+<link rel="preload" as="image" href="media/film/hero9.jpg" media="(max-aspect-ratio: 3/4)">
+<link rel="stylesheet" href="assets/alma-18.css?v=1">
+<script>(function(d){var m=matchMedia('(prefers-reduced-motion:reduce)').matches;d.classList.add('js');if(!m)d.classList.add('anim');setTimeout(function(){if(!window.__alma)d.classList.remove('anim')},4000)})(document.documentElement)</script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -24,84 +25,154 @@
   <p class="top__links"><a href="tel:+972525392032">Phone</a><a href="https://wa.me/972525392032">Whatsapp</a></p>
 </header>
 
+<nav class="index" aria-label="What we produce">
+  <a href="#c-evening">Evening events</a><a href="#c-conferences">Conferences</a><a href="#c-retreats">Retreats</a><a href="#c-launches">Launches</a><a href="#c-exhibitions">Exhibitions</a><a href="#c-abroad">Events abroad</a>
+</nav>
+
+<div class="intro" aria-hidden="true"><img src="brand/alma-logo-white.svg" alt="" width="1492" height="732"></div>
+
 <main id="main">
 
-<div class="stack">
-<section class="screen" id="top">
-  <img draggable="false" src="media/mess-laser-stage-1920.webp" srcset="media/mess-laser-stage-800.webp 800w, media/mess-laser-stage-1600.webp 1600w, media/mess-laser-stage-1920.webp 1920w" sizes="100vw" width="1920" height="1280" fetchpriority="high" style="object-position:50% 62%" alt="Crowd facing a stage under red laser beams">
-  <img class="alt" src="media/mess-live-art-wall-1920.webp" srcset="media/mess-live-art-wall-800.webp 800w, media/mess-live-art-wall-1600.webp 1600w, media/mess-live-art-wall-1920.webp 1920w" sizes="100vw" width="1920" height="1280" style="object-position:50% 30%" alt="" decoding="async">
-  <div class="film" data-vimeo="1044283057" style="--r:1"></div>
-  <h1 class="h1"><span>Producing</span> <span>differently.</span></h1>
-  <button class="motion" type="button" aria-label="Pause motion" aria-pressed="false" hidden><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path class="i-pause" d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/><path class="i-play" d="M8 5l11 7-11 7z"/></svg></button>
-  <a class="down" href="#types" aria-label="Scroll down"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 9l7 7 7-7"/></svg></a>
-</section>
-
-<section class="screen screen--types" id="types">
-  <img draggable="false" src="media/discount-hamishte-tunnel-1920.webp" srcset="media/discount-hamishte-tunnel-800.webp 800w, media/discount-hamishte-tunnel-1600.webp 1600w, media/discount-hamishte-tunnel-1920.webp 1920w" sizes="100vw" width="1920" height="1255" alt="Green LED corridor at the Discount Hamishte event">
-  <div class="film" data-vimeo="1067035923" style="--r:1.7778"></div>
-  <div class="cards">
-    <ul class="card rv">
-      <li><a href="#c-evening">Evening events</a></li>
-      <li><a href="#c-conferences">Conferences</a></li>
-      <li><a href="#c-retreats">Retreats</a></li>
-    </ul>
-    <ul class="card rv" style="--i:1">
-      <li><a href="#c-launches">Launches</a></li>
-      <li><a href="#c-exhibitions">Exhibitions</a></li>
-      <li><a href="#c-abroad">Events abroad</a></li>
-    </ul>
+<section class="hero" id="top">
+  <div class="hero__frame">
+    <picture>
+      <source media="(max-aspect-ratio: 3/4)" srcset="media/film/hero9.jpg">
+      <img src="media/film/hero16.jpg" width="1280" height="720" alt="Moments from events produced by ALMA" fetchpriority="high">
+    </picture>
+    <video class="film" muted loop playsinline preload="none" data-wide="media/film/hero16.mp4" data-tall="media/film/hero9.mp4" aria-hidden="true" tabindex="-1"></video>
   </div>
-  <button class="motion" type="button" aria-label="Pause motion" aria-pressed="false" hidden><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path class="i-pause" d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/><path class="i-play" d="M8 5l11 7-11 7z"/></svg></button>
-  <a class="down" href="#work" aria-label="Scroll down"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 9l7 7 7-7"/></svg></a>
-</section>
-</div>
-
-<section class="work" id="work">
-  <h2 class="h2 rv">Turning visions into moments of stillness</h2>
-  <div class="rail rv" style="--i:1">
-    <button class="rail__btn rail__btn--prev" type="button" aria-label="Previous projects" disabled><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 5l-7 7 7 7"/></svg></button>
-    <div class="track" id="track" tabindex="0" aria-label="What we produce">
-      <figure class="slide" id="c-evening">
-        <div class="slide__pics"><img draggable="false" src="media/evening-fire-stage.webp" width="1400" height="933" loading="lazy" alt="Crowd in front of a stage with bursts of fire at night"><img draggable="false" class="tall" src="media/evening-tiger-wall.webp" width="800" height="1200" loading="lazy" alt="Artist painting a red tiger on a wall at a MESS event"><div class="col"><img draggable="false" src="media/evening-orca-purim.webp" width="800" height="533" loading="lazy" alt="Arcade hall built for the Orca Purim event"><img draggable="false" src="media/evening-singer.webp" width="800" height="533" loading="lazy" alt="Singer in a cowboy hat performing among guests"></div></div>
-        <figcaption><b>Evening events</b><span>Tailor-made concept events in a variety of locations, with full accompaniment and unique content built especially for you.</span></figcaption>
-      </figure>
-      <figure class="slide" id="c-conferences">
-        <div class="slide__pics"><img draggable="false" src="media/conf-hall.webp" width="1400" height="934" loading="lazy" alt="Full auditorium facing a wide stage screen at the Evolve to AI conference"><img draggable="false" class="tall" src="media/conf-booth.webp" width="800" height="1199" loading="lazy" alt="Exhibitor booth at a conference"><div class="col"><img draggable="false" src="media/conf-crowd.webp" width="800" height="534" loading="lazy" alt="Conference guests gathering in a hall under hanging banners"><img draggable="false" src="media/conf-terrace.webp" width="800" height="534" loading="lazy" alt="Conference venue terrace dressed with the event branding"></div></div>
-        <figcaption><b>Conferences</b><span>Complex conferences with several parallel content tracks, combining creative and technical production at the highest level.</span></figcaption>
-      </figure>
-      <figure class="slide" id="c-retreats">
-        <div class="slide__pics"><img draggable="false" src="media/retreat-sound.webp" width="1400" height="788" loading="lazy" alt="Evening sound session in a round wooden hall"><img draggable="false" class="tall" src="media/retreat-desert-table.webp" width="800" height="1067" loading="lazy" alt="Long table set for a meal under a shade structure in the desert"><div class="col"><img draggable="false" src="media/retreat-yoga.webp" width="800" height="450" loading="lazy" alt="Yoga class in a round wooden hall"><img draggable="false" src="media/retreat-pool.webp" width="1000" height="326" loading="lazy" alt="Pool lined with white cabanas and flags"></div></div>
-        <figcaption><b>Retreats</b><span>Indulgent, one-of-a-kind company retreats designed around the employee at the end of the line, with full accompaniment from choosing the destination to the content of every day.</span></figcaption>
-      </figure>
-      <figure class="slide" id="c-launches">
-        <div class="slide__pics"><img draggable="false" src="media/launch-avene.webp" width="1400" height="788" loading="lazy" alt="Guest leaning on a bar at the Avène Soleil Retreat set"><img draggable="false" class="tall" src="media/launch-bread.webp" width="800" height="1200" loading="lazy" alt="Table of breads and fruit at a launch event"><div class="col"><img draggable="false" src="media/launch-shelves.webp" width="800" height="533" loading="lazy" alt="Shelves of potted plants and wooden crates at a launch set"><img draggable="false" src="media/launch-honey.webp" width="800" height="1067" loading="lazy" alt="Tiled wall display above wooden crates"></div></div>
-        <figcaption><b>Launches</b><span>Cracking marketing moves and product launches at marketing and sales events that leave a mark.</span></figcaption>
-      </figure>
-      <figure class="slide" id="c-exhibitions">
-        <div class="slide__pics"><img draggable="false" src="media/expo-hall.webp" width="1400" height="791" loading="lazy" alt="Exhibition hall with printed walls and information stands"></div>
-        <figcaption><b>Exhibitions</b><span>Production of temporary and permanent exhibitions, including infrastructure, construction, design and execution, as well as ongoing operation.</span></figcaption>
-      </figure>
-      <figure class="slide" id="c-abroad">
-        <div class="slide__pics"><img draggable="false" class="tall" src="media/abroad-arch.webp" width="800" height="1422" loading="lazy" alt="Crowd under a red arch at a party in a snowy ski resort"><img draggable="false" class="tall" src="media/abroad-dj.webp" width="800" height="1422" loading="lazy" alt="DJ playing outdoors in the snow"><img draggable="false" class="tall" src="media/abroad-resort.webp" width="800" height="1422" loading="lazy" alt="Ski resort village under snowy mountains"></div>
-        <figcaption><b>Events abroad</b><span>Executive and employee events in a variety of destinations, tailored to your needs.</span></figcaption>
-      </figure>
-    </div>
-    <button class="rail__btn rail__btn--next" type="button" aria-label="Next projects"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 5l7 7-7 7"/></svg></button>
-    <div class="rail__bar" aria-hidden="true"><i></i></div>
-  </div>
+  <h1 class="hero__h"><span class="ln"><span>Producing</span></span> <span class="ln"><span>differently.</span></span></h1>
+  <p class="hero__tag">Turning visions into moments of stillness</p>
+  <button class="motion" type="button" aria-label="Pause motion" aria-pressed="false"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path class="i-pause" d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/><path class="i-play" d="M8 5l11 7-11 7z"/></svg></button>
 </section>
 
-<section class="about" id="about">
-  <h2 class="about__h" id="say">ALMA is a group bringing a new spirit to the world of event production.</h2>
-  <div class="about__text rv" style="--i:1">
+<section class="say" id="about">
+  <h2 class="say__h" id="say">ALMA is a group <span class="chip" style="background-image:url(media/w-singer-pink.webp)"></span> bringing a new spirit <span class="chip" style="background-image:url(media/w-lasers.webp)"></span> to the world of event production.</h2>
+  <div class="say__text">
     <p>We are people who want to do it better, more precisely, more of the moment.</p>
     <p>With rich experience and a genuine will, we lead every process in a healthier, more pleasant and more professional way, all the way to the perfect result.</p>
   </div>
 </section>
 
-</main>
+<section class="acts" id="work" aria-label="What we produce">
 
-<div class="prog" aria-hidden="true"><i></i></div>
+  <article class="act act--wide" id="c-evening" style="background-image:url(media/bg-evening.jpg)">
+    <div class="act__in">
+      <div class="act__media">
+        <div class="win"><video class="film" muted loop playsinline preload="none" poster="media/film/evening.jpg" data-src="media/film/evening.mp4" aria-label="Crowd at an evening event produced by ALMA"></video></div>
+        <img class="ph ph--a ph--tall" src="media/evening-tiger-wall.webp" width="800" height="1200" loading="lazy" alt="Artist painting a red tiger on a wall at a MESS event">
+        <img class="ph ph--b" src="media/evening-fire-stage.webp" width="1400" height="933" loading="lazy" alt="Crowd in front of a stage with bursts of fire at night">
+      </div>
+      <div class="act__text">
+        <h3>Evening events</h3>
+        <p>Tailor-made concept events in a variety of locations, with full accompaniment and unique content built especially for you.</p>
+      </div>
+    </div>
+  </article>
+
+  <article class="act act--tall" id="c-conferences" style="background-image:url(media/bg-conferences.jpg)">
+    <div class="act__in">
+      <div class="act__media">
+        <div class="win"><video class="film" muted loop playsinline preload="none" poster="media/film/conf.jpg" data-src="media/film/conf.mp4" aria-label="Audience at a conference produced by ALMA"></video></div>
+        <img class="ph ph--a" src="media/conf-hall.webp" width="1400" height="934" loading="lazy" alt="Full auditorium facing a wide stage screen at the Evolve to AI conference">
+        <img class="ph ph--b" src="media/conf-crowd.webp" width="800" height="534" loading="lazy" alt="Conference guests gathering in a hall under hanging banners">
+      </div>
+      <div class="act__text">
+        <h3>Conferences</h3>
+        <p>Complex conferences with several parallel content tracks, combining creative and technical production at the highest level.</p>
+      </div>
+    </div>
+  </article>
+
+  <article class="act act--wide" id="c-retreats" style="background-image:url(media/bg-retreats.jpg)">
+    <div class="act__in">
+      <div class="act__media">
+        <div class="win win--show">
+          <img src="media/retreat-sound.webp" width="1400" height="788" loading="lazy" alt="Evening sound session in a round wooden hall">
+          <img src="media/retreat-yoga.webp" width="800" height="450" loading="lazy" alt="Yoga class in a round wooden hall">
+          <img src="media/retreat-pool.webp" width="1000" height="326" loading="lazy" alt="Pool lined with white cabanas and flags">
+        </div>
+        <img class="ph ph--a ph--tall" src="media/retreat-desert-table.webp" width="800" height="1067" loading="lazy" alt="Long table set for a meal under a shade structure in the desert">
+      </div>
+      <div class="act__text">
+        <h3>Retreats</h3>
+        <p>Indulgent, one-of-a-kind company retreats designed around the employee at the end of the line, with full accompaniment from choosing the destination to the content of every day.</p>
+      </div>
+    </div>
+  </article>
+
+  <article class="act act--wide" id="c-launches" style="background-image:url(media/bg-launches.jpg)">
+    <div class="act__in">
+      <div class="act__media">
+        <div class="win"><video class="film" muted loop playsinline preload="none" poster="media/film/launch.jpg" data-src="media/film/launch.mp4" aria-label="Guests at the Avène Soleil Retreat launch"></video></div>
+        <img class="ph ph--a ph--tall" src="media/launch-bread.webp" width="800" height="1200" loading="lazy" alt="Table of breads and fruit at a launch event">
+        <img class="ph ph--b" src="media/launch-shelves.webp" width="800" height="533" loading="lazy" alt="Shelves of potted plants and wooden crates at a launch set">
+      </div>
+      <div class="act__text">
+        <h3>Launches</h3>
+        <p>Cracking marketing moves and product launches at marketing and sales events that leave a mark.</p>
+      </div>
+    </div>
+  </article>
+
+  <article class="act act--wide" id="c-exhibitions" style="background-image:url(media/bg-exhibitions.jpg)">
+    <div class="act__in">
+      <div class="act__media">
+        <div class="win win--still"><img src="media/expo-hall.webp" width="1400" height="791" loading="lazy" alt="Exhibition hall with printed walls and information stands"></div>
+      </div>
+      <div class="act__text">
+        <h3>Exhibitions</h3>
+        <p>Production of temporary and permanent exhibitions, including infrastructure, construction, design and execution, as well as ongoing operation.</p>
+      </div>
+    </div>
+  </article>
+
+  <article class="act act--tall" id="c-abroad" style="background-image:url(media/bg-abroad.jpg)">
+    <div class="act__in">
+      <div class="act__media">
+        <div class="win"><video class="film" muted loop playsinline preload="none" poster="media/film/abroad.jpg" data-src="media/film/abroad.mp4" aria-label="Party in a snowy ski resort produced by ALMA"></video></div>
+        <img class="ph ph--a" src="media/abroad-resort.webp" width="800" height="1422" loading="lazy" alt="Ski resort village under snowy mountains">
+        <img class="ph ph--b" src="media/abroad-dj.webp" width="800" height="1422" loading="lazy" alt="DJ playing outdoors in the snow">
+      </div>
+      <div class="act__text">
+        <h3>Events abroad</h3>
+        <p>Executive and employee events in a variety of destinations, tailored to your needs.</p>
+      </div>
+    </div>
+  </article>
+
+</section>
+
+<section class="wall" aria-label="More moments from ALMA's events">
+  <div class="wall__row" data-dir="-1"><div class="wall__track">
+    <img src="media/w-lasers.webp" width="960" height="640" loading="lazy" alt="Laser beams over a festival crowd at dusk">
+    <img src="media/w-signpost.webp" width="427" height="640" loading="lazy" alt="Signpost at a MESS event">
+    <img src="media/w-gm-crowd.webp" width="960" height="640" loading="lazy" alt="Large audience cheering in a decorated hall">
+    <img src="media/w-stage.webp" width="959" height="640" loading="lazy" alt="Speaker on a conference stage under a wide screen">
+    <img src="media/w-arcade.webp" width="960" height="640" loading="lazy" alt="Guests playing arcade games at the Orca Purim event">
+    <img src="media/w-buffet.webp" width="427" height="640" loading="lazy" alt="Buffet table in a garden at a launch event">
+    <img src="media/w-cowboy.webp" width="960" height="640" loading="lazy" alt="Performer in a cowboy hat in stage smoke">
+    <img src="media/w-atrium.webp" width="959" height="640" loading="lazy" alt="Conference atrium dressed with banners">
+    <img src="media/w-remitly-crowd.webp" width="960" height="640" loading="lazy" alt="Evening party under pink lights at the Remitly event">
+    <img src="media/w-upwind.webp" width="959" height="640" loading="lazy" alt="Branded booth at a conference">
+    <img src="media/w-bw-crowd.webp" width="960" height="640" loading="lazy" alt="Crowd with raised hands, black and white">
+  </div></div>
+  <div class="wall__row" data-dir="1"><div class="wall__track">
+    <img src="media/w-dj.webp" width="960" height="640" loading="lazy" alt="DJ performing under pink light">
+    <img src="media/w-agentic.webp" width="959" height="640" loading="lazy" alt="Conference hall with a wide printed banner">
+    <img src="media/w-orca-game.webp" width="960" height="640" loading="lazy" alt="Arcade wall at the Orca Purim event">
+    <img src="media/w-remitly-tall.webp" width="427" height="640" loading="lazy" alt="Lounge corner at the Remitly Spot the Summer event">
+    <img src="media/w-forest-stage.webp" width="960" height="640" loading="lazy" alt="Stage lights between trees at night">
+    <img src="media/w-flags.webp" width="959" height="640" loading="lazy" alt="Conference flags against palm trees">
+    <img src="media/w-singer-pink.webp" width="960" height="640" loading="lazy" alt="Singer on stage in pink light">
+    <img src="media/w-panel.webp" width="960" height="640" loading="lazy" alt="Panel discussion on a conference stage">
+    <img src="media/w-remitly-wall.webp" width="960" height="640" loading="lazy" alt="Remitly Spot the Summer wall with framed animal portraits">
+    <img src="media/w-banners.webp" width="959" height="640" loading="lazy" alt="Conference banners hanging in a glass hall">
+    <img src="media/w-spotlight.webp" width="960" height="640" loading="lazy" alt="Guest caught in a spotlight at a night event">
+  </div></div>
+</section>
+
+</main>
 
 <footer class="end" id="contact">
   <div class="end__main">
@@ -124,6 +195,8 @@
   </div>
 </footer>
 
-<script src="assets/alma-17.js?v=1" defer></script>
+<script src="assets/gsap.min.js" defer></script>
+<script src="assets/ScrollTrigger.min.js" defer></script>
+<script src="assets/alma-18.js?v=1" defer></script>
 </body>
 </html>

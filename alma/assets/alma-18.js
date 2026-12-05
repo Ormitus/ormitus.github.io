@@ -1,0 +1,167 @@
+(() => {
+  // form -> WhatsApp with the three fields (no server yet; never fakes a "sent")
+  const form = document.getElementById('brief');
+  if (form) form.addEventListener('submit', e => {
+    e.preventDefault();
+    const f = new FormData(form);
+    const name = (f.get('name') || '').trim(), phone = (f.get('phone') || '').trim();
+    if (!name || !phone) { (name ? form.phone : form.name).focus(); return; }
+    const lines = [`שם: ${name}`, f.get('email') ? `אימייל: ${f.get('email')}` : '', `טלפון: ${phone}`].filter(Boolean);
+    window.open(`https://wa.me/972525392032?text=${encodeURIComponent(lines.join('\n'))}`, '_blank', 'noopener');
+  });
+})();
+
+(() => {
+  const root = document.documentElement;
+  const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
+  const saver = !!(navigator.connection && navigator.connection.saveData);
+  const films = [...document.querySelectorAll('video.film')];
+  const btn = document.querySelector('.motion');
+  let paused = calm;
+
+  // films: a still first, the file only when its scene is near, playing only while on screen
+  const src = v => v.dataset.src || (matchMedia('(max-aspect-ratio: 3/4)').matches ? v.dataset.tall : v.dataset.wide);
+  const play = v => { if (paused || saver) return; if (!v.src) v.src = src(v); const p = v.play(); if (p) p.catch(() => {}); };
+  films.forEach(v => v.addEventListener('playing', () => v.classList.add('on')));
+  if ('IntersectionObserver' in window) {
+    const io = new IntersectionObserver(es => es.forEach(e => { e.target._seen = e.isIntersecting; e.isIntersecting ? play(e.target) : e.target.pause(); }), { rootMargin: '10% 0px' });
+    films.forEach(v => io.observe(v));
+  }
+  if (btn) {
+    if (calm || saver) btn.hidden = true;
+    btn.addEventListener('click', () => {
+      paused = !paused;
+      btn.setAttribute('aria-pressed', paused);
+      btn.setAttribute('aria-label', paused ? 'Play motion' : 'Pause motion');
+      films.forEach(v => paused ? v.pause() : v._seen && play(v));
+      root.classList.toggle('held', paused);
+    });
+  }
+
+  // header belongs to the opening; it steps aside for the scenes
+  const top = document.querySelector('.top'), hero = document.getElementById('top');
+  const head = () => top.classList.toggle('off', scrollY > hero.offsetHeight * .55);
+
+  // chapter list: shows while the scenes hold the stage, marks the current one, jumps on click
+  const stage = document.querySelector('.acts'), scenes = [...document.querySelectorAll('.act')];
+  const index = document.querySelector('.index'), links = index ? [...index.querySelectorAll('a')] : [];
+  const sceneY = i => {
+    const gap = scenes[1] ? parseFloat(getComputedStyle(scenes[1]).marginTop) : 0;
+    return stage.getBoundingClientRect().top + scrollY + i * (scenes[0].offsetHeight + gap);
+  };
+  links.forEach((a, i) => a.addEventListener('click', e => { e.preventDefault(); scrollTo({ top: sceneY(i) + 2, behavior: calm ? 'auto' : 'smooth' }); }));
+  let current = -1;
+  const mark = () => {
+    if (!index) return;
+    const r = stage.getBoundingClientRect();
+    index.classList.toggle('on', r.top <= 1 && r.bottom > innerHeight * .8);
+    let n = 0;
+    scenes.forEach((a, i) => { if (a.getBoundingClientRect().top <= innerHeight * .5) n = i; });
+    if (n === current) return;
+    current = n;
+    links.forEach((a, i) => i === n ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current'));
+  };
+  const onScroll = () => { head(); mark(); };
+  addEventListener('scroll', onScroll, { passive: true }); onScroll();
+
+  if (calm || !window.gsap || !window.ScrollTrigger) { root.classList.remove('anim'); return; }
+  gsap.registerPlugin(ScrollTrigger);
+  window.__alma = true; // tells the inline fallback the motion layer is alive
+  const out = 'expo.out', io2 = 'expo.inOut';
+
+  // opening: logo, the window opens, the line rises
+  const tl = gsap.timeline({ defaults: { ease: out } });
+  tl.from('.intro img', { opacity: 0, scale: .92, duration: .7 })
+    .to('.intro img', { opacity: 0, scale: 1.06, duration: .5, ease: 'power2.in' }, '+=.35')
+    .to('.hero__frame', { clipPath: 'inset(0% 0% 0% 0% round 0px)', duration: 1.5, ease: io2 }, '-=.25')
+    .from('.hero__frame picture, .hero__frame video', { scale: 1.25, duration: 1.9, ease: io2 }, '<')
+    .to('.hero__h .ln > span', { y: 0, duration: 1.1, stagger: .09 }, '-=.75')
+    .add(() => root.classList.add('ready'), '<')
+    .to('.hero__tag, .motion', { opacity: 1, duration: .8, ease: 'power2.out' }, '-=.6')
+    .set('.intro', { display: 'none' });
+
+  // leaving the opening: the reel recedes into a card
+  gsap.to('.hero__frame', { scale: .9, borderRadius: 28, opacity: .35, ease: 'none', scrollTrigger: { trigger: hero, start: 'top top', end: 'bottom top', scrub: true } });
+  gsap.to('.hero__h', { yPercent: -40, ease: 'none', scrollTrigger: { trigger: hero, start: 'top top', end: 'bottom top', scrub: true } });
+
+  // the statement fills in word by word
+  const say = document.getElementById('say');
+  if (say) {
+    say.setAttribute('aria-label', say.textContent.replace(/\s+/g, ' ').trim());
+    const words = [];
+    [...say.childNodes].forEach(n => {
+      if (n.nodeType !== 3) { words.push(n); return; }
+      n.textContent.split(/\s+/).filter(Boolean).forEach(w => { const el = document.createElement('span'); el.textContent = w; words.push(el); });
+    });
+    say.textContent = '';
+    words.forEach((el, i) => { el.setAttribute('aria-hidden', 'true'); say.append(i ? ' ' : '', el); });
+    gsap.fromTo(words, { opacity: .16 }, { opacity: 1, ease: 'none', stagger: .5, scrollTrigger: { trigger: say, start: 'top 82%', end: 'bottom 45%', scrub: .4 } });
+    gsap.from('.say__text p', { opacity: 0, y: 28, duration: 1, ease: out, stagger: .12, scrollTrigger: { trigger: '.say__text', start: 'top 86%' } });
+  }
+
+  // acts: each arrives with its own small parallax, and sinks back as the next one covers it
+  const acts = gsap.utils.toArray('.act');
+  acts.forEach((act, i) => {
+    const st = { trigger: act, start: 'top bottom', end: 'top top', scrub: true };
+    const win = act.querySelector('.win');
+    gsap.from(win, { clipPath: 'inset(14% 10% 14% 10% round 32px)', ease: 'none', scrollTrigger: st });
+    gsap.from(win.children, { scale: 1.3, ease: 'none', scrollTrigger: st });
+    act.querySelectorAll('.ph').forEach((ph, k) => gsap.from(ph, { y: k ? 220 : 130, ease: 'none', scrollTrigger: st }));
+    // while the scene holds, the photos keep drifting so nothing sits still
+    const hold = { trigger: act, start: 'top top', end: '+=45%', scrub: true };
+    act.querySelectorAll('.ph').forEach((ph, k) => gsap.to(ph, { yPercent: k ? -26 : -14, ease: 'none', scrollTrigger: hold }));
+    // the name rises out of a mask once the scene is on stage
+    const h = act.querySelector('h3'), p = act.querySelector('.act__text p');
+    const line = document.createElement('span'), inner = document.createElement('span');
+    line.className = 'ln'; inner.textContent = h.textContent; h.textContent = ''; line.append(inner); h.append(line);
+    gsap.set(inner, { yPercent: 112 }); gsap.set(p, { opacity: 0, y: 18 });
+    gsap.timeline({ scrollTrigger: { trigger: act, start: 'top 42%', toggleActions: 'play none none reverse' } })
+      .to(inner, { yPercent: 0, duration: 1.05, ease: out })
+      .to(p, { opacity: 1, y: 0, duration: .8, ease: out }, '-=.75');
+    // depth: the photos lean against the pointer
+    if (matchMedia('(hover:hover) and (pointer:fine)').matches) {
+      const lean = [...act.querySelectorAll('.ph')].map((ph, k) => ({ to: gsap.quickTo(ph, 'x', { duration: .9, ease: 'power3.out' }), amt: k ? -44 : 28 }));
+      act.addEventListener('pointermove', e => { const nx = e.clientX / innerWidth - .5; lean.forEach(l => l.to(nx * l.amt)); });
+    }
+    const next = acts[i + 1];
+    if (next) {
+      const cover = { trigger: next, start: 'top bottom', end: 'top top', scrub: true };
+      gsap.to(act.querySelector('.act__in'), { scale: .93, yPercent: -3, ease: 'none', scrollTrigger: cover });
+      gsap.to(act, { '--shade': .6, ease: 'none', scrollTrigger: cover });
+    }
+  });
+
+  // the wall drifts on its own and leans into the scroll
+  const rows = gsap.utils.toArray('.wall__row').map(row => {
+    const track = row.firstElementChild;
+    track.append(...[...track.children].map(n => { const c = n.cloneNode(true); c.alt = ''; c.setAttribute('aria-hidden', 'true'); return c; }));
+    return { track, dir: +row.dataset.dir || -1, x: 0, half: 0 };
+  });
+  const measure = () => rows.forEach(r => { r.half = r.track.scrollWidth / 2; });
+  let wallOn = false, last = scrollY, vel = 0;
+  new IntersectionObserver(es => { wallOn = es[0].isIntersecting; }, { rootMargin: '20% 0px' }).observe(document.querySelector('.wall'));
+  gsap.ticker.add((t, dt) => {
+    const y = scrollY; vel += ((y - last) - vel) * .12; last = y;
+    if (!wallOn || paused) return;
+    rows.forEach(r => {
+      if (!r.half) return;
+      r.x += r.dir * (dt * .035 + vel * .55);
+      r.x = ((r.x % r.half) - r.half) % r.half;
+      const skew = Math.max(-7, Math.min(7, vel * -.22 * r.dir));
+      r.track.style.transform = `translate3d(${r.x.toFixed(1)}px,0,0) skewX(${skew.toFixed(2)}deg)`;
+    });
+  });
+
+  // the WhatsApp button leans toward the pointer
+  const pill = document.querySelector('.pill');
+  if (pill && matchMedia('(hover:hover) and (pointer:fine)').matches) {
+    const qx = gsap.quickTo(pill, 'x', { duration: .5, ease: 'power3.out' }), qy = gsap.quickTo(pill, 'y', { duration: .5, ease: 'power3.out' });
+    pill.addEventListener('pointermove', e => { const r = pill.getBoundingClientRect(); qx((e.clientX - r.left - r.width / 2) * .3); qy((e.clientY - r.top - r.height / 2) * .4); });
+    pill.addEventListener('pointerleave', () => { qx(0); qy(0); });
+  }
+  gsap.from('.end__logo', { yPercent: 30, opacity: 0, ease: 'none', scrollTrigger: { trigger: '.end__logo', start: 'top bottom', end: 'bottom bottom', scrub: true } });
+
+  addEventListener('load', () => { measure(); ScrollTrigger.refresh(); });
+  addEventListener('resize', measure);
+  measure();
+})();
