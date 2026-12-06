@@ -64,7 +64,12 @@
   // a scene is live from the moment it enters until the next one has covered it; only live scenes play
   const live = () => scenes.forEach((a, i) => {
     const r = a.getBoundingClientRect(), nx = scenes[i + 1];
-    const on = r.top < innerHeight && r.bottom > 0 && (!nx || nx.getBoundingClientRect().top > 1);
+    const open = !nx || nx.getBoundingClientRect().top > 1;
+    const on = r.top < innerHeight && r.bottom > 0 && open;
+    // a scene that is fully covered, or still far below, is not drawn at all: six full-screen scenes with films and
+    // photo rows kept on the graphics card at once made the browser drop pieces of the one on top
+    const drawn = open && r.top < innerHeight * 1.6 && r.bottom > 0;
+    if (drawn !== a._drawn) { a._drawn = drawn; a.classList.toggle('off', !drawn); }
     if (on === a._live) return;
     a._live = on;
     a.querySelectorAll('video.film').forEach(v => { v._seen = on; on ? play(v) : v.pause(); });

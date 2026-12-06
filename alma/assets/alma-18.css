@@ -73,7 +73,8 @@ button{font:inherit;color:inherit}
 .act{position:sticky;top:0;height:100vh;height:100lvh;overflow:hidden;background:#0a0a0a center/cover no-repeat;border-radius:var(--r) var(--r) 0 0;box-shadow:0 -24px 80px rgba(0,0,0,.6)}
 .act::after{content:"";position:absolute;inset:0;background:#000;opacity:var(--shade,0);pointer-events:none}
 /* one grid for every scene: name and line on top, the films under them, then every photo of the category */
-.act__in{--g:clamp(8px,1vw,14px);position:relative;height:100svh;padding:clamp(72px,10.5svh,108px) var(--m) clamp(18px,3svh,30px);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;gap:clamp(14px,2.4svh,24px) clamp(16px,3vw,48px);will-change:transform}
+.act__in{--g:clamp(8px,1vw,14px);position:relative;height:100svh;padding:clamp(72px,10.5svh,108px) var(--m) clamp(18px,3svh,30px);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;gap:clamp(14px,2.4svh,24px) clamp(16px,3vw,48px)}
+.act.off .act__in{visibility:hidden}
 .act h3{grid-column:1;align-self:end;font-size:clamp(40px,5.7vw,88px);font-weight:500;line-height:.9;letter-spacing:-.05em;text-transform:uppercase;white-space:nowrap;text-shadow:0 2px 40px rgba(0,0,0,.35)}
 .act__p{grid-column:2;align-self:end;max-width:31em;font-size:clamp(16px,1.25vw,19px);font-weight:300;line-height:1.45;text-wrap:pretty}
 .stage{grid-column:1/-1;display:flex;gap:var(--g);min-height:0}
@@ -86,7 +87,7 @@ button{font:inherit;color:inherit}
 .trio{flex:3}
 .trio + .win--side{flex:1}
 .strip{grid-column:1/-1;height:clamp(84px,16.5svh,176px);margin:0 calc(var(--m)*-1);overflow:hidden}
-.strip__track{display:flex;gap:var(--g);width:max-content;height:100%;will-change:transform}
+.strip__track{display:flex;gap:var(--g);width:max-content;height:100%}
 .strip img{height:100%;width:auto;border-radius:calc(var(--r)*.45);background:#151515}
 html:not(.anim) .strip{overflow-x:auto;scrollbar-width:none}
 .win--show img{opacity:0;animation:show 15s infinite}
@@ -196,9 +197,9 @@ html:not(.anim) .wall__row{overflow-x:auto;scrollbar-width:none}
   .anim .strip img:hover,.anim .wall__row img:hover{opacity:1;scale:1 !important}
   .anim .end__logo{translate:calc(var(--px,0)*-14px) 0 !important;transition:translate 1.4s var(--ease)}
   /* a lens that trails the pointer: grows over pictures, tightens over links, dips on press */
-  .anim .cur{display:block;position:fixed;left:0;top:0;z-index:70;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:#fff;mix-blend-mode:difference;pointer-events:none;opacity:0;transition:opacity .3s ease,scale .45s var(--ease)}
+  .anim .cur{display:block;position:fixed;left:0;top:0;z-index:70;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:#fff;box-shadow:0 0 0 1px rgba(5,5,5,.25);pointer-events:none;opacity:0;transition:opacity .3s ease,scale .45s var(--ease),background-color .3s ease}
   .anim .cur.on{opacity:1}
-  .anim .cur.big{scale:5.5 !important}
+  .anim .cur.big{scale:5.5 !important;background:rgba(255,255,255,.22);box-shadow:0 0 0 .2px #fff}
   .anim .cur.pin{scale:2.6 !important}
   .anim .cur.down{scale:.6 !important}
   .anim .cur.big.down{scale:4.4 !important}
