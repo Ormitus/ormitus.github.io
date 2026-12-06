@@ -74,6 +74,7 @@
 
   if (calm || !window.gsap || !window.ScrollTrigger) { root.classList.remove('anim'); return; }
   gsap.registerPlugin(ScrollTrigger);
+  ScrollTrigger.config({ ignoreMobileResize: true });
   window.__alma = true; // tells the inline fallback the motion layer is alive
   const out = 'expo.out', io2 = 'expo.inOut';
 
@@ -87,6 +88,9 @@
     .add(() => root.classList.add('ready'), '<')
     .to('.hero__tag, .motion', { opacity: 1, duration: .8, ease: 'power2.out' }, '-=.6')
     .set('.intro', { display: 'none' });
+  // opened or reloaded further down the page: the opening is already behind, so it does not play over the content
+  const skip = () => { if (tl.progress() < 1 && scrollY > innerHeight * .4) tl.progress(1); };
+  skip(); addEventListener('scroll', skip, { passive: true }); addEventListener('load', skip);
 
   // leaving the opening: the reel recedes into a card
   gsap.to('.hero__frame', { scale: .9, borderRadius: 28, opacity: .35, ease: 'none', scrollTrigger: { trigger: hero, start: 'top top', end: 'bottom top', scrub: true } });
@@ -118,11 +122,19 @@
     // the name rises out of a mask once the scene is on stage
     const h = act.querySelector('h3'), p = act.querySelector('.act__p');
     const line = document.createElement('span'), inner = document.createElement('span');
-    line.className = 'ln'; inner.textContent = h.textContent; h.textContent = ''; line.append(inner); h.append(line);
-    gsap.set(inner, { yPercent: 112 }); gsap.set(p, { opacity: 0, y: 18 });
+    // letter by letter; words stay whole so a long name still wraps between words
+    const name = h.textContent.trim(), chars = [];
+    h.setAttribute('aria-label', name); inner.setAttribute('aria-hidden', 'true');
+    name.split(/\s+/).forEach((w, k) => {
+      const word = document.createElement('span'); word.className = 'hd';
+      [...w].forEach(c => { const el = document.createElement('span'); el.textContent = c; word.append(el); chars.push(el); });
+      inner.append(k ? ' ' : '', word);
+    });
+    line.className = 'ln'; h.textContent = ''; line.append(inner); h.append(line);
+    gsap.set(chars, { yPercent: 112 }); gsap.set(p, { opacity: 0, y: 18 });
     gsap.timeline({ scrollTrigger: { trigger: act, start: 'top 88%', toggleActions: 'play none none reverse' } })
-      .to(inner, { yPercent: 0, duration: 1.05, ease: out })
-      .to(p, { opacity: 1, y: 0, duration: .8, ease: out }, '-=.75');
+      .to(chars, { yPercent: 0, duration: .9, ease: out, stagger: .022 })
+      .to(p, { opacity: 1, y: 0, duration: .8, ease: out }, '-=.8');
     const next = acts[i + 1];
     if (next) {
       const cover = { trigger: next, start: 'top bottom', end: 'top top', scrub: true };
@@ -138,7 +150,10 @@
     // short sets repeat until one pass is wider than the screen, then once more for the loop
     const n = Math.max(1, Math.ceil(innerWidth * 1.15 / (track.scrollWidth || innerWidth)));
     for (let k = 1; k < n * 2; k++) copy();
-    return { track, act, slow: act ? .6 : 1, lean: act ? 0 : 1, dir: +row.dataset.dir || -1, x: 0, half: 0, on: false };
+    const r = { track, act, slow: act ? .6 : 1, lean: act ? .3 : 1, dir: +row.dataset.dir || -1, x: 0, half: 0, on: false, k: 1, hover: false };
+    row.addEventListener('pointerenter', e => { r.hover = e.pointerType === 'mouse'; });
+    row.addEventListener('pointerleave', () => { r.hover = false; });
+    return r;
   });
   const measure = () => rows.forEach(r => { r.half = (r.track.scrollWidth + (parseFloat(getComputedStyle(r.track).columnGap) || 0)) / 2; });
   let last = scrollY, vel = 0;
@@ -149,9 +164,10 @@
     if (paused) return;
     rows.forEach(r => {
       if (!r.half || !(r.act ? r.act._live : r.on)) return;
-      r.x += r.dir * (dt * .035 * r.slow + vel * .55 * r.lean);
+      r.k += ((r.hover ? .1 : 1) - r.k) * .07; // eases down under the pointer, back up when it leaves
+      r.x += r.dir * (dt * .035 * r.slow * r.k + vel * .55 * r.lean);
       r.x = ((r.x % r.half) - r.half) % r.half;
-      const skew = r.lean ? Math.max(-7, Math.min(7, vel * -.22 * r.dir)) : 0;
+      const skew = !r.act ? Math.max(-7, Math.min(7, vel * -.22 * r.dir)) : 0;
       r.track.style.transform = `translate3d(${r.x.toFixed(1)}px,0,0) skewX(${skew.toFixed(2)}deg)`;
     });
   });
@@ -163,9 +179,36 @@
     pill.addEventListener('pointermove', e => { const r = pill.getBoundingClientRect(); qx((e.clientX - r.left - r.width / 2) * .3); qy((e.clientY - r.top - r.height / 2) * .4); });
     pill.addEventListener('pointerleave', () => { qx(0); qy(0); });
   }
+  // pointer depth: pictures, the opening and each scene's name shift a little with the pointer; a lens trails it
+  if (matchMedia('(hover:hover) and (pointer:fine)').matches) {
+    const follow = (el, x, y) => {
+      el.addEventListener('pointermove', e => {
+        const r = el.getBoundingClientRect();
+        el.style.setProperty(x, ((e.clientX - r.left) / r.width - .5).toFixed(3));
+        if (y) el.style.setProperty(y, ((e.clientY - r.top) / r.height - .5).toFixed(3));
+      });
+      el.addEventListener('pointerleave', () => { el.style.setProperty(x, 0); if (y) el.style.setProperty(y, 0); });
+    };
+    document.querySelectorAll('.win').forEach(w => follow(w, '--px', '--py'));
+    follow(hero, '--px', '--py');
+    acts.forEach(a => follow(a, '--ax'));
+    const end = document.querySelector('.end'); if (end) follow(end, '--px');
+    const cur = document.createElement('div'); cur.className = 'cur'; cur.setAttribute('aria-hidden', 'true'); document.body.append(cur);
+    const cx = gsap.quickTo(cur, 'x', { duration: .35, ease: 'power3.out' }), cy = gsap.quickTo(cur, 'y', { duration: .35, ease: 'power3.out' });
+    addEventListener('pointermove', e => {
+      cx(e.clientX); cy(e.clientY);
+      const t = e.target.closest ? e.target : document.body;
+      cur.classList.add('on');
+      cur.classList.toggle('big', !!t.closest('.win, .strip img, .wall__track img, .chip'));
+      cur.classList.toggle('pin', !!t.closest('a, button, input'));
+    }, { passive: true });
+    addEventListener('pointerdown', () => cur.classList.add('down'));
+    addEventListener('pointerup', () => cur.classList.remove('down'));
+    document.documentElement.addEventListener('pointerleave', () => cur.classList.remove('on'));
+  }
   gsap.from('.end__logo', { yPercent: 30, opacity: 0, ease: 'none', scrollTrigger: { trigger: '.end__logo', start: 'top bottom', end: 'bottom bottom', scrub: true } });
 
   addEventListener('load', () => { measure(); ScrollTrigger.refresh(); });
-  addEventListener('resize', measure);
+  addEventListener('resize', () => { measure(); onScroll(); });
   measure();
 })();

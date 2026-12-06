@@ -70,10 +70,10 @@ button{font:inherit;color:inherit}
 .index a[aria-current]::after{transform:scaleX(1)}
 @media (hover:hover) and (pointer:fine){.index a:hover{opacity:1}}
 @media (prefers-reduced-motion:reduce){.index,.index a::after{transition:none}}
-.act{position:sticky;top:0;height:100svh;min-height:600px;overflow:hidden;background:#0a0a0a center/cover no-repeat;border-radius:var(--r) var(--r) 0 0;box-shadow:0 -24px 80px rgba(0,0,0,.6)}
+.act{position:sticky;top:0;height:100vh;height:100lvh;overflow:hidden;background:#0a0a0a center/cover no-repeat;border-radius:var(--r) var(--r) 0 0;box-shadow:0 -24px 80px rgba(0,0,0,.6)}
 .act::after{content:"";position:absolute;inset:0;background:#000;opacity:var(--shade,0);pointer-events:none}
 /* one grid for every scene: name and line on top, the films under them, then every photo of the category */
-.act__in{--g:clamp(8px,1vw,14px);position:relative;height:100%;padding:clamp(72px,10.5svh,108px) var(--m) clamp(18px,3svh,30px);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;gap:clamp(14px,2.4svh,24px) clamp(16px,3vw,48px);will-change:transform}
+.act__in{--g:clamp(8px,1vw,14px);position:relative;height:100svh;padding:clamp(72px,10.5svh,108px) var(--m) clamp(18px,3svh,30px);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;gap:clamp(14px,2.4svh,24px) clamp(16px,3vw,48px);will-change:transform}
 .act h3{grid-column:1;align-self:end;font-size:clamp(40px,5.7vw,88px);font-weight:500;line-height:.9;letter-spacing:-.05em;text-transform:uppercase;white-space:nowrap;text-shadow:0 2px 40px rgba(0,0,0,.35)}
 .act__p{grid-column:2;align-self:end;max-width:31em;font-size:clamp(16px,1.25vw,19px);font-weight:300;line-height:1.45;text-wrap:pretty}
 .stage{grid-column:1/-1;display:flex;gap:var(--g);min-height:0}
@@ -90,12 +90,13 @@ button{font:inherit;color:inherit}
 .strip img{height:100%;width:auto;border-radius:calc(var(--r)*.45);background:#151515}
 html:not(.anim) .strip{overflow-x:auto;scrollbar-width:none}
 .win--show img{opacity:0;animation:show 15s infinite}
-.win--show img:nth-child(1){opacity:1;animation-delay:0s}
-.win--show img:nth-child(2){animation-delay:5s}
-.win--show img:nth-child(3){animation-delay:10s}
+.win--show img:nth-child(1){opacity:1;animation-delay:-1s}
+.win--show img:nth-child(2){animation-delay:4s}
+.win--show img:nth-child(3){animation-delay:9s}
 .win--show2 img{animation-name:show2;animation-duration:10s}
-@keyframes show{0%{opacity:0;transform:scale(1.02)}6%,33%{opacity:1}40%,100%{opacity:0;transform:scale(1.1)}}
-@keyframes show2{0%{opacity:0;transform:scale(1.02)}8%,50%{opacity:1}60%,100%{opacity:0;transform:scale(1.1)}}
+/* the outgoing picture stays solid until the next one has covered it, so two never show through each other */
+@keyframes show{0%{opacity:0;transform:scale(1.02)}6%,40%{opacity:1}46%,100%{opacity:0;transform:scale(1.1)}}
+@keyframes show2{0%{opacity:0;transform:scale(1.02)}8%,59%{opacity:1}67%,100%{opacity:0;transform:scale(1.1)}}
 .held .win--show img,.held .win--still img{animation-play-state:paused}
 .win--still img{animation:pan 18s ease-in-out infinite alternate}
 @keyframes pan{from{transform:scale(1.04) translateX(-1.5%)}to{transform:scale(1.14) translateX(1.5%)}}
@@ -141,4 +142,64 @@ html:not(.anim) .wall__row{overflow-x:auto;scrollbar-width:none}
   .strip{grid-row:4;height:clamp(64px,11.5svh,104px)}
   .end__main{grid-template-columns:1fr}
   .end__foot{flex-direction:column;align-items:flex-start}
+}
+/* too short to hold a scene on one screen (phone on its side, a squeezed window): scenes stop pinning and simply follow each other */
+@media (max-height:520px){
+  .acts::after{display:none}
+  .act + .act{margin-top:0}
+  .act{position:relative;height:auto}
+  .act__in{height:auto;grid-template-rows:auto;padding-top:64px;padding-bottom:28px}
+  .stage{height:max(260px,78svh)}
+  .strip{height:96px}
+}
+@media (max-height:520px) and (max-width:899px){
+  .stage{height:auto}
+  .win--main,.trio{height:max(240px,80svh)}
+  .win--side,.trio + .win--side{height:200px}
+}
+
+/* micro layer: every pointer move, hover, press and focus gets a small answer. Uses the separate scale / translate
+   properties so nothing here fights the scroll tweens, which own transform; !important because GSAP writes them inline as none. */
+.hd{display:inline-block;white-space:nowrap}
+.hd > span{display:inline-block}
+.form label{position:relative}
+.form label::after{content:"";position:absolute;left:0;right:0;bottom:0;height:2px;background:#050505;transform:scaleX(0);transform-origin:left;transition:transform .5s var(--ease)}
+.form label:focus-within::after{transform:scaleX(1)}
+.form input:focus{box-shadow:none}
+.form label{transition:opacity .25s ease}
+.form:focus-within label:not(:focus-within){opacity:.45}
+.end .form button{background:linear-gradient(#050505,#050505) no-repeat 50% 100%/100% 0;transition:background-size .45s var(--ease),color .25s ease,scale .16s ease-out}
+.end .form button:active,.pill:active{transform:none;scale:.96 !important}
+.pill{transition:background-color .2s ease,scale .16s ease-out}
+.cur{display:none}
+@media (hover:hover) and (pointer:fine){
+  .end .form button:hover{background-size:100% 100%;color:#fff}
+  .index a:hover::after{transform:scaleX(1)}
+  .top__logo img{transition:scale .5s var(--ease)}
+  .top__logo:hover img{scale:1.06 !important}
+  .chip{transition:scale .5s var(--ease),rotate .5s var(--ease)}
+  .chip:hover{scale:1.22 !important;rotate:-4deg}
+  .end__foot a{position:relative}
+  .end__foot a::after{content:"";position:absolute;left:0;right:0;bottom:-3px;height:1px;background:currentColor;transform:scaleX(0);transform-origin:right;transition:transform .4s var(--ease)}
+  .end__foot a:hover{opacity:1}
+  .end__foot a:hover::after{transform:scaleX(1);transform-origin:left}
+  /* pictures lean toward the pointer and come a step closer */
+  .anim .win > *{translate:calc(var(--px,0)*-16px) calc(var(--py,0)*-12px) !important;transition:scale .9s var(--ease),translate .6s var(--ease)}
+  .anim .win:hover > *{scale:1.07 !important}
+  .anim .hero__frame img,.anim .hero__frame video{scale:1.05 !important;translate:calc(var(--px,0)*-22px) calc(var(--py,0)*-14px) !important;transition:translate 1.2s var(--ease)}
+  .anim .hero__h{translate:calc(var(--px,0)*12px) calc(var(--py,0)*7px) !important;transition:translate 1.2s var(--ease)}
+  .anim .act h3,.anim .act__p{translate:calc(var(--ax,0)*10px) 0 !important;transition:translate 1s var(--ease)}
+  .anim .act__p{translate:calc(var(--ax,0)*-6px) 0 !important}
+  /* rows: the one under the pointer stays, its neighbours step back, and the row slows to be looked at */
+  .anim .strip img,.anim .wall__track img{transition:scale .5s var(--ease),opacity .4s ease}
+  .anim .strip:hover img,.anim .wall__row:hover img{opacity:.5;scale:.95 !important}
+  .anim .strip img:hover,.anim .wall__row img:hover{opacity:1;scale:1 !important}
+  .anim .end__logo{translate:calc(var(--px,0)*-14px) 0 !important;transition:translate 1.4s var(--ease)}
+  /* a lens that trails the pointer: grows over pictures, tightens over links, dips on press */
+  .anim .cur{display:block;position:fixed;left:0;top:0;z-index:70;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:#fff;mix-blend-mode:difference;pointer-events:none;opacity:0;transition:opacity .3s ease,scale .45s var(--ease)}
+  .anim .cur.on{opacity:1}
+  .anim .cur.big{scale:5.5 !important}
+  .anim .cur.pin{scale:2.6 !important}
+  .anim .cur.down{scale:.6 !important}
+  .anim .cur.big.down{scale:4.4 !important}
 }
