@@ -111,18 +111,16 @@
   const acts = gsap.utils.toArray('.act');
   acts.forEach((act, i) => {
     const st = { trigger: act, start: 'top bottom', end: 'top top', scrub: true };
-    act.querySelectorAll('.win').forEach((win, k) => {
-      gsap.fromTo(win, { clipPath: 'inset(16% 9% 16% 9% round 32px)', y: 60 + k * 50 }, { clipPath: 'inset(0% 0% 0% 0% round 0px)', y: 0, ease: 'none', scrollTrigger: st });
-      gsap.from(win.children, { scale: 1.3, ease: 'none', scrollTrigger: st });
-    });
+    // the card sliding in is the transition; inside it the pictures only settle, so nothing can sit half-open
+    act.querySelectorAll('.win').forEach(win => gsap.from(win.children, { scale: 1.18, ease: 'none', scrollTrigger: st }));
     const band = act.querySelector('.strip');
-    if (band) gsap.from(band, { yPercent: 60, opacity: 0, ease: 'none', scrollTrigger: st });
+    if (band) gsap.from(band, { yPercent: 30, ease: 'none', scrollTrigger: st });
     // the name rises out of a mask once the scene is on stage
     const h = act.querySelector('h3'), p = act.querySelector('.act__p');
     const line = document.createElement('span'), inner = document.createElement('span');
     line.className = 'ln'; inner.textContent = h.textContent; h.textContent = ''; line.append(inner); h.append(line);
     gsap.set(inner, { yPercent: 112 }); gsap.set(p, { opacity: 0, y: 18 });
-    gsap.timeline({ scrollTrigger: { trigger: act, start: 'top 42%', toggleActions: 'play none none reverse' } })
+    gsap.timeline({ scrollTrigger: { trigger: act, start: 'top 88%', toggleActions: 'play none none reverse' } })
       .to(inner, { yPercent: 0, duration: 1.05, ease: out })
       .to(p, { opacity: 1, y: 0, duration: .8, ease: out }, '-=.75');
     const next = acts[i + 1];
