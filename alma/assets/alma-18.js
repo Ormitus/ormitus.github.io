@@ -25,7 +25,7 @@
   films.forEach(v => v.addEventListener('playing', () => v.classList.add('on')));
   if ('IntersectionObserver' in window) {
     const io = new IntersectionObserver(es => es.forEach(e => { e.target._seen = e.isIntersecting; e.isIntersecting ? play(e.target) : e.target.pause(); }), { rootMargin: '10% 0px' });
-    films.forEach(v => io.observe(v));
+    films.filter(v => !v.closest('.act')).forEach(v => io.observe(v));
   }
   if (btn) {
     if (calm || saver) btn.hidden = true;
@@ -61,7 +61,15 @@
     current = n;
     links.forEach((a, i) => i === n ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current'));
   };
-  const onScroll = () => { head(); mark(); };
+  // a scene is live from the moment it enters until the next one has covered it; only live scenes play
+  const live = () => scenes.forEach((a, i) => {
+    const r = a.getBoundingClientRect(), nx = scenes[i + 1];
+    const on = r.top < innerHeight && r.bottom > 0 && (!nx || nx.getBoundingClientRect().top > 1);
+    if (on === a._live) return;
+    a._live = on;
+    a.querySelectorAll('video.film').forEach(v => { v._seen = on; on ? play(v) : v.pause(); });
+  });
+  const onScroll = () => { head(); mark(); live(); };
   addEventListener('scroll', onScroll, { passive: true }); onScroll();
 
   if (calm || !window.gsap || !window.ScrollTrigger) { root.classList.remove('anim'); return; }
@@ -96,33 +104,27 @@
     say.textContent = '';
     words.forEach((el, i) => { el.setAttribute('aria-hidden', 'true'); say.append(i ? ' ' : '', el); });
     gsap.fromTo(words, { opacity: .16 }, { opacity: 1, ease: 'none', stagger: .5, scrollTrigger: { trigger: say, start: 'top 82%', end: 'bottom 45%', scrub: .4 } });
-    gsap.from('.say__text p', { opacity: 0, y: 28, duration: 1, ease: out, stagger: .12, scrollTrigger: { trigger: '.say__text', start: 'top 86%' } });
+    gsap.from('.say__text', { opacity: 0, y: 28, duration: 1, ease: out, scrollTrigger: { trigger: '.say__text', start: 'top 88%' } });
   }
 
   // acts: each arrives with its own small parallax, and sinks back as the next one covers it
   const acts = gsap.utils.toArray('.act');
   acts.forEach((act, i) => {
     const st = { trigger: act, start: 'top bottom', end: 'top top', scrub: true };
-    const win = act.querySelector('.win');
-    gsap.from(win, { clipPath: 'inset(14% 10% 14% 10% round 32px)', ease: 'none', scrollTrigger: st });
-    gsap.from(win.children, { scale: 1.3, ease: 'none', scrollTrigger: st });
-    act.querySelectorAll('.ph').forEach((ph, k) => gsap.from(ph, { y: k ? 220 : 130, ease: 'none', scrollTrigger: st }));
-    // while the scene holds, the photos keep drifting so nothing sits still
-    const hold = { trigger: act, start: 'top top', end: '+=45%', scrub: true };
-    act.querySelectorAll('.ph').forEach((ph, k) => gsap.to(ph, { yPercent: k ? -26 : -14, ease: 'none', scrollTrigger: hold }));
+    act.querySelectorAll('.win').forEach((win, k) => {
+      gsap.fromTo(win, { clipPath: 'inset(16% 9% 16% 9% round 32px)', y: 60 + k * 50 }, { clipPath: 'inset(0% 0% 0% 0% round 0px)', y: 0, ease: 'none', scrollTrigger: st });
+      gsap.from(win.children, { scale: 1.3, ease: 'none', scrollTrigger: st });
+    });
+    const band = act.querySelector('.strip');
+    if (band) gsap.from(band, { yPercent: 60, opacity: 0, ease: 'none', scrollTrigger: st });
     // the name rises out of a mask once the scene is on stage
-    const h = act.querySelector('h3'), p = act.querySelector('.act__text p');
+    const h = act.querySelector('h3'), p = act.querySelector('.act__p');
     const line = document.createElement('span'), inner = document.createElement('span');
     line.className = 'ln'; inner.textContent = h.textContent; h.textContent = ''; line.append(inner); h.append(line);
     gsap.set(inner, { yPercent: 112 }); gsap.set(p, { opacity: 0, y: 18 });
     gsap.timeline({ scrollTrigger: { trigger: act, start: 'top 42%', toggleActions: 'play none none reverse' } })
       .to(inner, { yPercent: 0, duration: 1.05, ease: out })
       .to(p, { opacity: 1, y: 0, duration: .8, ease: out }, '-=.75');
-    // depth: the photos lean against the pointer
-    if (matchMedia('(hover:hover) and (pointer:fine)').matches) {
-      const lean = [...act.querySelectorAll('.ph')].map((ph, k) => ({ to: gsap.quickTo(ph, 'x', { duration: .9, ease: 'power3.out' }), amt: k ? -44 : 28 }));
-      act.addEventListener('pointermove', e => { const nx = e.clientX / innerWidth - .5; lean.forEach(l => l.to(nx * l.amt)); });
-    }
     const next = acts[i + 1];
     if (next) {
       const cover = { trigger: next, start: 'top bottom', end: 'top top', scrub: true };
@@ -131,23 +133,27 @@
     }
   });
 
-  // the wall drifts on its own and leans into the scroll
-  const rows = gsap.utils.toArray('.wall__row').map(row => {
-    const track = row.firstElementChild;
-    track.append(...[...track.children].map(n => { const c = n.cloneNode(true); c.alt = ''; c.setAttribute('aria-hidden', 'true'); return c; }));
-    return { track, dir: +row.dataset.dir || -1, x: 0, half: 0 };
+  // the wall and the scene strips drift on their own and lean into the scroll
+  const rows = gsap.utils.toArray('.wall__row, .strip').map(row => {
+    const track = row.firstElementChild, set = [...track.children], act = row.closest('.act');
+    const copy = () => track.append(...set.map(n => { const c = n.cloneNode(true); c.alt = ''; c.setAttribute('aria-hidden', 'true'); return c; }));
+    // short sets repeat until one pass is wider than the screen, then once more for the loop
+    const n = Math.max(1, Math.ceil(innerWidth * 1.15 / (track.scrollWidth || innerWidth)));
+    for (let k = 1; k < n * 2; k++) copy();
+    return { track, act, slow: act ? .6 : 1, lean: act ? 0 : 1, dir: +row.dataset.dir || -1, x: 0, half: 0, on: false };
   });
-  const measure = () => rows.forEach(r => { r.half = r.track.scrollWidth / 2; });
-  let wallOn = false, last = scrollY, vel = 0;
-  new IntersectionObserver(es => { wallOn = es[0].isIntersecting; }, { rootMargin: '20% 0px' }).observe(document.querySelector('.wall'));
+  const measure = () => rows.forEach(r => { r.half = (r.track.scrollWidth + (parseFloat(getComputedStyle(r.track).columnGap) || 0)) / 2; });
+  let last = scrollY, vel = 0;
+  const wall = rows.filter(r => !r.act);
+  new IntersectionObserver(es => { wall.forEach(r => { r.on = es[0].isIntersecting; }); }, { rootMargin: '20% 0px' }).observe(document.querySelector('.wall'));
   gsap.ticker.add((t, dt) => {
     const y = scrollY; vel += ((y - last) - vel) * .12; last = y;
-    if (!wallOn || paused) return;
+    if (paused) return;
     rows.forEach(r => {
-      if (!r.half) return;
-      r.x += r.dir * (dt * .035 + vel * .55);
+      if (!r.half || !(r.act ? r.act._live : r.on)) return;
+      r.x += r.dir * (dt * .035 * r.slow + vel * .55 * r.lean);
       r.x = ((r.x % r.half) - r.half) % r.half;
-      const skew = Math.max(-7, Math.min(7, vel * -.22 * r.dir));
+      const skew = r.lean ? Math.max(-7, Math.min(7, vel * -.22 * r.dir)) : 0;
       r.track.style.transform = `translate3d(${r.x.toFixed(1)}px,0,0) skewX(${skew.toFixed(2)}deg)`;
     });
   });
