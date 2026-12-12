@@ -1,0 +1,402 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pluto Security / Marketing Designer home assignment / Ori Mor</title>
+<meta name="description" content="Marketing Designer home assignment for Pluto Security by Ori Mor: a careers page concept and souvenirs from Planet Pluto. A design concept, not an official Pluto Security page.">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&family=Unbounded:wght@700;900&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#1A1A1A;--hot:#FA673A;--bg:#141414;--chrome:rgba(255,255,255,.86)}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);overflow:hidden;font-family:Poppins,"Helvetica Neue",Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-rendering:geometricPrecision}
+#stage{position:fixed;inset:0;touch-action:pan-y}
+.slide{position:absolute;left:0;top:0;width:1920px;height:1080px;overflow:hidden;transform-origin:0 0;opacity:0;visibility:hidden;transition:opacity .22s ease,visibility 0s linear .22s;user-select:none;-webkit-user-select:none}
+.slide.on{opacity:1;visibility:visible;transition:opacity .22s ease,visibility 0s}
+.slide>*{position:absolute}
+.layer{left:0;top:0;width:1920px;height:1080px;pointer-events:none}
+.t{margin:0;white-space:pre-wrap;font-kerning:normal;text-decoration:none}
+.t.nw{white-space:pre}
+.u{font-family:Unbounded,"Arial Black",sans-serif}
+.p{font-family:Poppins,"Helvetica Neue",Arial,sans-serif}
+.w400{font-weight:400}.w500{font-weight:500}.w600{font-weight:600}.w700{font-weight:700}.w900{font-weight:900}
+.up{text-transform:uppercase}
+.ul{text-decoration:underline;text-decoration-thickness:from-font;text-underline-offset:.14em}
+.para{display:block}.para:last-child{margin-bottom:0!important}
+a.t,a.hit{cursor:pointer}
+a.hit{border-radius:999px}
+a.hit:focus-visible,a.t:focus-visible{outline:3px solid var(--hot);outline-offset:6px}
+#bar{position:fixed;right:20px;bottom:18px;display:flex;align-items:center;gap:6px;opacity:0;transition:opacity .25s ease;z-index:5;font-family:Poppins,sans-serif}
+body.awake #bar,#bar:focus-within{opacity:1}
+#bar button{all:unset;cursor:pointer;width:38px;height:38px;display:grid;place-items:center;border-radius:8px;background:rgba(26,26,26,.86);color:#fff}
+#bar button:hover{background:var(--hot)}
+#bar button:focus-visible{outline:2px solid var(--hot);outline-offset:2px}
+#bar svg{width:16px;height:16px;fill:currentColor}
+#count{color:var(--chrome);font-size:13px;min-width:68px;text-align:center;font-variant-numeric:tabular-nums;background:rgba(26,26,26,.86);height:38px;line-height:38px;border-radius:8px;padding:0 10px}
+#grid{position:fixed;inset:0;z-index:10;background:rgba(20,20,20,.97);overflow:auto;padding:28px;display:none;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));grid-auto-rows:max-content;gap:14px;align-content:start}
+#grid.open{display:grid}
+#grid button{all:unset;cursor:pointer;position:relative;aspect-ratio:16/9;overflow:hidden;border-radius:6px;outline:2px solid transparent;outline-offset:2px;background:#FDF2D4}
+#grid button:hover,#grid button:focus-visible{outline-color:var(--hot)}
+#grid button.cur{outline-color:#fff}
+#grid .mini{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;pointer-events:none;opacity:1;visibility:visible;transition:none}
+#grid span{position:absolute;left:6px;bottom:6px;font:11px Poppins,sans-serif;color:#fff;background:rgba(26,26,26,.85);padding:2px 5px;border-radius:3px}
+#hint{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);color:var(--chrome);font:13px Poppins,sans-serif;background:rgba(26,26,26,.86);padding:9px 14px;border-radius:8px;z-index:6;transition:opacity .4s ease;pointer-events:none;white-space:nowrap}
+#hint.gone{opacity:0}
+@media (max-width:640px){#hint{white-space:normal;width:calc(100% - 32px);text-align:center}}
+@media (prefers-reduced-motion:reduce){.slide{transition:none}}
+</style>
+</head>
+<body>
+<main id="stage">
+<section class="slide" id="s01" aria-label="Slide 1: cover" style="background:#ffb89f">
+<img class="layer" alt="" data-src="layers/01.webp?v=14365" width="1920" height="1080">
+<div class="t p w600 nw" style="left:120px;top:54px;font-size:14px;color:#1a1a1a;line-height:18.2px">Pluto Security</div>
+<div class="t p w400 nw" style="left:120px;top:76px;font-size:14px;color:#1a1a1a;line-height:18.2px;opacity:0.65">Marketing Designer home assignment</div>
+<div class="t p w400 nw" style="left:120px;top:1004px;font-size:14px;color:#1a1a1a;line-height:18.2px;opacity:0.65">No. 01</div>
+</section>
+<section class="slide" id="s02" aria-label="Slide 2: contents" style="background:#fdf2d4">
+<img class="layer" alt="" data-src="layers/02.webp?v=14365" width="1920" height="1080">
+<div class="t p w600 nw" style="left:120px;top:54px;font-size:14px;color:#1a1a1a;line-height:18.2px">Pluto Security</div>
+<div class="t p w400 nw" style="left:120px;top:1004px;font-size:14px;color:#1a1a1a;line-height:18.2px;opacity:0.65">No. 02</div>
+<div class="t u w700" style="left:210px;top:120px;font-size:54px;color:#1a1a1a;line-height:75.6px;letter-spacing:-0.03em;width:1300px">01 The brief</div>
+<div class="t u w700" style="left:210px;top:242px;font-size:54px;color:#1a1a1a;line-height:75.6px;letter-spacing:-0.03em;width:1300px">02 Research</div>
+<div class="t u w700" style="left:210px;top:364px;font-size:54px;color:#1a1a1a;line-height:75.6px;letter-spacing:-0.03em;width:1300px">03 The idea</div>
+<div class="t u w700" style="left:210px;top:486px;font-size:54px;color:#1a1a1a;line-height:75.6px;letter-spacing:-0.03em;width:1300px">04 Careers page</div>
+<div class="t u w700" style="left:210px;top:608px;font-size:54px;color:#1a1a1a;line-height:75.6px;letter-spacing:-0.03em;width:1300px">05 Souvenirs</div>
+</section>
+<section class="slide" id="s03" aria-label="Slide 3: The brief" style="background:#fdf2d4">
+<img class="layer" alt="" data-src="layers/03.webp?v=14365" width="1920" height="1080">
+<div class="t p w600 nw" style="left:120px;top:54px;font-size:14px;color:#1a1a1a;line-height:18.2px">Pluto Security</div>
+<div class="t p w400 nw" style="left:120px;top:76px;font-size:14px;color:#1a1a1a;line-height:18.2px;opacity:0.65">01 The brief</div>
+<div class="t p w400 nw" style="left:120px;top:1004px;font-size:14px;color:#1a1a1a;line-height:18.2px;opacity:0.65">No. 03</div>
+<div class="t u w700" style="left:120px;top:128px;font-size:40px;color:#1a1a1a;line-height:44.8px;letter-spacing:-0.02em;width:470px">The brief</div>
+<div class="t p w500" style="left:644px;top:120px;font-size:34px;color:#1a1a1a;line-height:41.5px;letter-spacing:-0.01em;width:1156px">One page for pluto.security.
+One piece of the brand in the real world.</div>
+<div class="t p w600" style="left:644px;top:286px;font-size:28px;color:#1a1a1a;line-height:37.8px;width:540px">Part 1, required</div>
+<div class="t p w400" style="left:644px;top:338px;font-size:20px;color:#1a1a1a;line-height:27px;opacity:0.75;width:540px">Design one page for the site.</div>
+<div class="t p w600 nw" style="left:668px;top:395px;font-size:20px;color:#1a1a1a;line-height:30px">A  Careers / about   ← my pick</div>
+<div class="t p w400 nw" style="left:668px;top:471px;font-size:20px;color:#1a1a1a;line-height:30px;opacity:0.7">B  Product page</div>
+<div class="t p w400 nw" style="left:668px;top:547px;font-size:20px;color:#1a1a1a;line-height:30px;opacity:0.7">C  Resources</div>
+<div class="t p w600" style="left:1244px;top:286px;font-size:28px;color:#1a1a1a;line-height:37.8px;width:540px">Part 2, choose one</div>
+<div class="t p w400" style="left:1244px;top:338px;font-size:20px;color:#1a1a1a;line-height:27px;opacity:0.75;width:540px">Merch, or a small event stand concept.</div>
+<div class="t p w400 nw" style="left:1268px;top:395px;font-size:20px;color:#1a1a1a;line-height:30px;opacity:0.7">LinkedIn visual from a blog post</div>
+<div class="t p w600 nw" style="left:644px;top:640px;font-size:14px;color:#1a1a1a;line-height:21px;letter-spacing:0.08em">THE TOOLKIT I WAS GIVEN</div>
+<div class="t p w600 nw" style="left:644px;top:760px;font-size:12px;color:#1a1a1a;line-height:15.6px">Cream</div>
+<div class="t p w400 nw" style="left:644px;top:777px;font-size:10px;color:#1a1a1a;line-height:13px;opacity:0.8">#FDF2D4</div>
+<div class="t p w600 nw" style="left:736px;top:760px;font-size:12px;color:#1a1a1a;line-height:15.6px">Coral</div>
+<div class="t p w400 nw" style="left:736px;top:777px;font-size:10px;color:#1a1a1a;line-height:13px;opacity:0.8">#FFB89F</div>
+<div class="t p w600 nw" style="left:828px;top:760px;font-size:12px;color:#1a1a1a;line-height:15.6px">Yellow</div>
+<div class="t p w400 nw" style="left:828px;top:777px;font-size:10px;color:#1a1a1a;line-height:13px;opacity:0.8">#FFFF78</div>
+<div class="t p w600 nw" style="left:920px;top:760px;font-size:12px;color:#1a1a1a;line-height:15.6px">Red-orange</div>
+<div class="t p w400 nw" style="left:920px;top:777px;font-size:10px;color:#1a1a1a;line-height:13px;opacity:0.8">#FA673A</div>
+<div class="t p w600 nw" style="left:1012px;top:760px;font-size:12px;color:#1a1a1a;line-height:15.6px">White</div>
+<div class="t p w400 nw" style="left:1012px;top:777px;font-size:10px;color:#1a1a1a;line-height:13px;opacity:0.8">#FFFFFF</div>
+<div class="t p w600 nw" style="left:1104px;top:760px;font-size:12px;color:#1a1a1a;line-height:15.6px">Ink</div>
+<div class="t p w400 nw" style="left:1104px;top:777px;font-size:10px;color:#1a1a1a;line-height:13px">#1A1A1A</div>
+<div class="t u w900 nw" style="left:644px;top:830px;font-size:38px;color:#1a1a1a;line-height:41.8px;letter-spacing:-0.04em">Unbounded</div>
+<div class="t p w500 nw" style="left:960px;top:830px;font-size:38px;color:#1a1a1a;line-height:41.8px;letter-spacing:-0.02em">Poppins</div>
+<div class="t p w600 nw" style="left:1244px;top:640px;font-size:14px;color:#1a1a1a;line-height:21px;letter-spacing:0.08em">VOICE AND MOOD</div>
+<div class="t u w900" style="left:1244px;top:670px;font-size:40px;color:#1a1a1a;line-height:40px;letter-spacing:-0.04em;width:540px">Enable,
+don’t block</div>
+<div class="t p w500" style="left:1244px;top:764px;font-size:18px;color:#1a1a1a;line-height:23.4px;width:540px">Authoritative, bold, empowering, expert. Never fear-based.</div>
+</section>
+<section class="slide" id="s04" aria-label="Slide 4: The homepage" style="background:#fdf2d4">
+<img class="layer" alt="" data-src="layers/04.webp?v=14365" width="1920" height="1080">
+<div class="t p w600 nw" style="left:120px;top:54px;font-size:14px;color:#1a1a1a;line-height:18.2px">Pluto Security</div>
+<div class="t p w400 nw" style="left:120px;top:76px;font-size:14px;color:#1a1a1a;line-height:18.2px;opacity:0.65">02 Research</div>
+<div class="t p w400 nw" style="left:120px;top:1004px;font-size:14px;color:#1a1a1a;line-height:18.2px;opacity:0.65">No. 04</div>
+<div class="t u w700" style="left:120px;top:128px;font-size:40px;color:#1a1a1a;line-height:44.8px;letter-spacing:-0.02em;width:470px">The homepage,
+top to bottom</div>
+<div class="t p w400" style="left:120px;top:250px;font-size:20px;color:#1a1a1a;line-height:26px;opacity:0.8;width:440px">The first north-star example in the brief. The story is already there: problem, rescue, platform, proof, ask.</div>
+</section>
+<section class="slide" id="s05" aria-label="Slide 5: Plutonium" style="background:#fdf2d4">
+<img class="layer" alt="" data-src="layers/05.webp?v=14365" width="1920" height="1080">
+<div class="t p w600 nw" style="left:120px;top:54px;font-size:14px;color:#1a1a1a;line-height:18.2px">Pluto Security</div>
+<div class="t p w400 nw" style="left:120px;top:76px;font-size:14px;color:#1a1a1a;line-height:18.2px;opacity:0.65">02 Research</div>
+<div class="t p w400 nw" style="left:120px;top:1004px;font-size:14px;color:#1a1a1a;line-height:18.2px;opacity:0.65">No. 05</div>
+<div class="t u w700" style="left:120px;top:128px;font-size:40px;color:#1a1a1a;line-height:44.8px;letter-spacing:-0.02em;width:470px">Plutonium:
+the same
+system, calmer</div>
+<div class="t p w400" style="left:120px;top:320px;font-size:20px;color:#1a1a1a;line-height:26px;opacity:0.8;width:440px">The second north-star example. More cream, tighter cards, the same outlines and pills. It shows how the brand behaves when it has to explain a product.</div>
+</section>
+<section class="slide" id="s06" aria-label="Slide 6: The idea" style="background:#ffff78">
+<img class="layer" alt="" data-src="layers/06.webp?v=14365" width="1920" height="1080">
+<div class="t p w600 nw" style="left:120px;top:54px;font-size:14px;color:#1a1a1a;line-height:18.2px">Pluto Security</div>
+<div class="t p w400 nw" style="left:120px;top:76px;font-size:14px;color:#1a1a1a;line-height:18.2px;opacity:0.65">03 The idea</div>
+<div class="t p w400 nw" style="left:120px;top:1004px;font-size:14px;color:#1a1a1a;line-height:18.2px;opacity:0.65">No. 06</div>
+<div class="t u w700" style="left:120px;top:128px;font-size:40px;color:#1a1a1a;line-height:44.8px;letter-spacing:-0.02em;width:470px">The idea</div>
+<div class="t p w500" style="left:644px;top:130px;font-size:34px;color:#1a1a1a;line-height:44.2px;width:1156px">Pluto’s careers headline: “Build the next era of security”.</div>
+<div class="t u w900" style="left:636px;top:214px;font-size:230px;color:#1a1a1a;line-height:220.8px;letter-spacing:-0.05em;width:1215px">Next era</div>
+<div class="t p w500" style="left:644px;top:501px;font-size:34px;color:#1a1a1a;line-height:42.5px;width:1156px">So the page takes you there: one flight, from the launch pad to a new planet.</div>
+</section>
+<section class="slide" id="s07" aria-label="Slide 7: Careers today" style="background:#fdf2d4">
+<img class="layer" alt="" data-src="layers/07.webp?v=14365" width="1920" height="1080">
+<div class="t p w600 nw" style="left:120px;top:54px;font-size:14px;color:#1a1a1a;line-height:18.2px">Pluto Security</div>
+<div class="t p w400 nw" style="left:120px;top:76px;font-size:14px;color:#1a1a1a;line-height:18.2px;opacity:0.65">04 Careers page</div>
+<div class="t p w400 nw" style="left:120px;top:1004px;font-size:14px;color:#1a1a1a;line-height:18.2px;opacity:0.65">No. 07</div>
+</section>
+<section class="slide" id="s08" aria-label="Slide 8: The flight" style="background:#fdf2d4">
+<img class="layer" alt="" data-src="layers/08.webp?v=14365" width="1920" height="1080">
+<div class="t p w600 nw" style="left:120px;top:54px;font-size:14px;color:#1a1a1a;line-height:18.2px">Pluto Security</div>
+<div class="t p w400 nw" style="left:120px;top:76px;font-size:14px;color:#1a1a1a;line-height:18.2px;opacity:0.65">04 Careers page</div>
+<div class="t p w400 nw" style="left:120px;top:1004px;font-size:14px;color:#1a1a1a;line-height:18.2px;opacity:0.65">No. 08</div>
+<div class="t u w700" style="left:120px;top:128px;font-size:40px;color:#1a1a1a;line-height:44.8px;letter-spacing:-0.02em;width:470px">One page,
+one flight</div>
+<div class="t p w400" style="left:120px;top:246px;font-size:20px;color:#1a1a1a;line-height:26px;opacity:0.8;width:440px">Pluto’s own careers words stay. The page around them becomes a trip: the monkey launches at the top and plants the flag at the bottom.</div>
+<div class="t p w400 nw" style="left:644px;top:762px;font-size:14px;color:#1a1a1a;line-height:21px">01  Launch</div>
+<div class="t p w400 nw" style="left:879px;top:762px;font-size:14px;color:#1a1a1a;line-height:21px">02  Clouds</div>
+<div class="t p w400 nw" style="left:1114px;top:762px;font-size:14px;color:#1a1a1a;line-height:21px">03  Leaving the atmosphere</div>
+<div class="t p w400 nw" style="left:1349px;top:762px;font-size:14px;color:#1a1a1a;line-height:21px">04  Space</div>
+<div class="t p w400 nw" style="left:1584px;top:762px;font-size:14px;color:#1a1a1a;line-height:21px">05  Landing</div>
+</section>
+<section class="slide" id="s09" aria-label="Slide 9: Three drawings" style="background:#fdf2d4">
+<img class="layer" alt="" data-src="layers/09.webp?v=14365" width="1920" height="1080">
+<div class="t p w600 nw" style="left:120px;top:54px;font-size:14px;color:#1a1a1a;line-height:18.2px">Pluto Security</div>
+<div class="t p w400 nw" style="left:120px;top:76px;font-size:14px;color:#1a1a1a;line-height:18.2px;opacity:0.65">04 Careers page</div>
+<div class="t p w400 nw" style="left:120px;top:1004px;font-size:14px;color:#1a1a1a;line-height:18.2px;opacity:0.65">No. 09</div>
+<div class="t u w700" style="left:120px;top:128px;font-size:40px;color:#1a1a1a;line-height:44.8px;letter-spacing:-0.02em;width:470px">Three values,
+three drawings</div>
+<div class="t p w400" style="left:120px;top:246px;font-size:20px;color:#1a1a1a;line-height:26px;opacity:0.8;width:440px">Pluto’s three values</div>
+<div class="t u w700" style="left:644px;top:440px;font-size:24px;color:#1a1a1a;line-height:30px;letter-spacing:-0.03em;width:372px">See the bigger picture</div>
+<div class="t p w400" style="left:644px;top:484px;font-size:20px;color:#1a1a1a;line-height:28px;width:350px">The frame starts tight on one planet, then widens until the whole system is in view.</div>
+<div class="t u w700" style="left:1036px;top:440px;font-size:24px;color:#1a1a1a;line-height:30px;letter-spacing:-0.03em;width:372px">Think beyond the surface</div>
+<div class="t p w400" style="left:1036px;top:484px;font-size:20px;color:#1a1a1a;line-height:28px;width:350px">One flat line is the surface. The line that connects the dots is drawn underneath it.</div>
+<div class="t u w700" style="left:1428px;top:440px;font-size:24px;color:#1a1a1a;line-height:30px;letter-spacing:-0.03em;width:372px">Make things happen</div>
+<div class="t p w400" style="left:1428px;top:484px;font-size:20px;color:#1a1a1a;line-height:28px;width:350px">A switch is flipped on, and the arrow takes off.</div>
+</section>
+<section class="slide" id="s10" aria-label="Slide 10: Wireframe" style="background:#fdf2d4">
+<img class="layer" alt="" data-src="layers/10.webp?v=14365" width="1920" height="1080">
+<div class="t p w600 nw" style="left:120px;top:54px;font-size:14px;color:#1a1a1a;line-height:18.2px">Pluto Security</div>
+<div class="t p w400 nw" style="left:120px;top:76px;font-size:14px;color:#1a1a1a;line-height:18.2px;opacity:0.65">04 Careers page</div>
+<div class="t p w400 nw" style="left:120px;top:1004px;font-size:14px;color:#1a1a1a;line-height:18.2px;opacity:0.65">No. 10</div>
+<div class="t u w700" style="left:120px;top:128px;font-size:40px;color:#1a1a1a;line-height:44.8px;letter-spacing:-0.02em;width:470px">Wireframe</div>
+</section>
+<section class="slide" id="s11" aria-label="Slide 11: See it live" style="background:#fdf2d4">
+<img class="layer" alt="" data-src="layers/11.webp?v=14365" width="1920" height="1080">
+<div class="t p w600 nw" style="left:120px;top:54px;font-size:14px;color:#1a1a1a;line-height:18.2px">Pluto Security</div>
+<div class="t p w400 nw" style="left:120px;top:76px;font-size:14px;color:#1a1a1a;line-height:18.2px;opacity:0.65">04 Careers page</div>
+<div class="t p w400 nw" style="left:120px;top:1004px;font-size:14px;color:#1a1a1a;line-height:18.2px;opacity:0.65">No. 11</div>
+<div class="t u w700" style="left:120px;top:128px;font-size:40px;color:#1a1a1a;line-height:44.8px;letter-spacing:-0.02em;width:470px">See it
+live</div>
+<div class="t p w400" style="left:120px;top:246px;font-size:20px;color:#1a1a1a;line-height:26px;opacity:0.8;width:440px">The careers page is a scroll journey, so it is shown live, not in screenshots.</div>
+<div class="t u w700 nw" style="left:644px;top:330px;font-size:96px;color:#1a1a1a;line-height:99.8px;letter-spacing:-0.04em">The careers
+page, live</div>
+<a class="hit" href="https://ormitus.com/plutosite/" target="_blank" rel="noopener" aria-label="OPEN THE CAREERS PAGE" style="left:644px;top:586px;width:394px;height:81px"></a><a tabindex="-1" class="t p w600 nw ul" href="https://ormitus.com/plutosite/" target="_blank" rel="noopener" style="left:688px;top:610px;font-size:22px;color:#ffffff;line-height:33px;letter-spacing:0.08em">OPEN THE CAREERS PAGE</a>
+</section>
+<section class="slide" id="s12" aria-label="Slide 12: Souvenirs opener" style="background:#1a1a1a">
+<img class="layer" alt="" data-src="layers/12.webp?v=14365" width="1920" height="1080">
+<div class="t p w600 nw" style="left:120px;top:54px;font-size:14px;color:#fdf2d4;line-height:18.2px">Pluto Security</div>
+<div class="t p w400 nw" style="left:120px;top:76px;font-size:14px;color:#fdf2d4;line-height:18.2px">05 Souvenirs</div>
+<div class="t p w400 nw" style="left:120px;top:1004px;font-size:14px;color:#fdf2d4;line-height:18.2px">No. 12</div>
+<div class="t u w700" style="left:120px;top:128px;font-size:40px;color:#fdf2d4;line-height:44.8px;letter-spacing:-0.02em;width:470px">Part 2</div>
+<div class="t u w900" style="left:104px;top:209px;font-size:230px;color:#ffff78;line-height:220.8px;letter-spacing:-0.05em;width:1156px">Planet
+Pluto</div>
+</section>
+<section class="slide" id="s13" aria-label="Slide 13: Souvenirs, the idea" style="background:#ffb89f">
+<div class="t p w600 nw" style="left:120px;top:54px;font-size:14px;color:#1a1a1a;line-height:18.2px">Pluto Security</div>
+<div class="t p w400 nw" style="left:120px;top:76px;font-size:14px;color:#1a1a1a;line-height:18.2px">05 Souvenirs</div>
+<div class="t p w400 nw" style="left:120px;top:1004px;font-size:14px;color:#1a1a1a;line-height:18.2px">No. 13</div>
+<div class="t u w700" style="left:120px;top:128px;font-size:40px;color:#1a1a1a;line-height:44.8px;letter-spacing:-0.02em;width:470px">The idea</div>
+<div class="t p w500" style="left:644px;top:130px;font-size:34px;color:#1a1a1a;line-height:44.2px;width:1156px">Conference swag gets left in the hotel room. A souvenir gets kept.</div>
+<div class="t u w900" style="left:636px;top:262px;font-size:150px;color:#1a1a1a;line-height:144px;letter-spacing:-0.05em;width:1156px">Souvenirs
+from Pluto</div>
+<div class="t p w600 nw" style="left:120px;top:250px;font-size:16px;color:#1a1a1a;line-height:24px">Why souvenirs</div>
+<div class="t p w400" style="left:120px;top:282px;font-size:18px;color:#1a1a1a;line-height:27px;width:440px"><span class="para" style="margin-bottom:6px">The careers page is one flight that ends with a landing on a new planet. A souvenir is what you bring back from a place you have been, so the merch is the proof of that trip.</span><span class="para" style="margin-bottom:6px">At the stand, each visitor picks the one thing they want to take home.</span></div>
+</section>
+<section class="slide" id="s14" aria-label="Slide 14: Snow globe" style="background:#fdf2d4">
+<img class="layer" alt="" data-src="layers/14.webp?v=14365" width="1920" height="1080">
+<div class="t p w600 nw" style="left:120px;top:54px;font-size:14px;color:#1a1a1a;line-height:18.2px">Pluto Security</div>
+<div class="t p w400 nw" style="left:120px;top:76px;font-size:14px;color:#1a1a1a;line-height:18.2px">05 Souvenirs</div>
+<div class="t p w400 nw" style="left:120px;top:1004px;font-size:14px;color:#1a1a1a;line-height:18.2px">No. 14</div>
+<div class="t u w700" style="left:120px;top:128px;font-size:40px;color:#1a1a1a;line-height:44.8px;letter-spacing:-0.02em;width:470px">The snow
+globe</div>
+<div class="t p w400" style="left:120px;top:250px;font-size:22px;color:#1a1a1a;line-height:30.8px;width:440px">The landing scene from the careers page, on your desk. Shake it and the stars come down.</div>
+<div class="t p w400 nw" style="left:120px;top:958px;font-size:16px;color:#1a1a1a;line-height:24px">01  The graphic</div>
+<div class="t p w400 nw" style="left:644px;top:958px;font-size:16px;color:#1a1a1a;line-height:24px">02  In the real world</div>
+<div class="t p w400 nw" style="left:1500px;top:958px;font-size:16px;color:#1a1a1a;line-height:24px">03  The parts</div>
+</section>
+<section class="slide" id="s15" aria-label="Slide 15: Postcards" style="background:#fdf2d4">
+<img class="layer" alt="" data-src="layers/15.webp?v=14365" width="1920" height="1080">
+<div class="t p w600 nw" style="left:120px;top:54px;font-size:14px;color:#1a1a1a;line-height:18.2px">Pluto Security</div>
+<div class="t p w400 nw" style="left:120px;top:76px;font-size:14px;color:#1a1a1a;line-height:18.2px">05 Souvenirs</div>
+<div class="t p w400 nw" style="left:120px;top:1004px;font-size:14px;color:#1a1a1a;line-height:18.2px">No. 15</div>
+<div class="t u w700" style="left:120px;top:128px;font-size:40px;color:#1a1a1a;line-height:44.8px;letter-spacing:-0.02em;width:470px">The
+postcards</div>
+<div class="t p w400" style="left:120px;top:250px;font-size:22px;color:#1a1a1a;line-height:30.8px;width:440px">Four views of the planet. The words on the front are Pluto’s own lines</div>
+<div class="t p w400 nw" style="left:644px;top:322px;font-size:16px;color:#1a1a1a;line-height:24px">01  The four cards</div>
+<div class="t p w400 nw" style="left:644px;top:820px;font-size:16px;color:#1a1a1a;line-height:24px">02  On a desk</div>
+<div class="t p w400 nw" style="left:1234px;top:820px;font-size:16px;color:#1a1a1a;line-height:24px">03  On the stand</div>
+</section>
+<section class="slide" id="s16" aria-label="Slide 16: Magnets" style="background:#fdf2d4">
+<img class="layer" alt="" data-src="layers/16.webp?v=14365" width="1920" height="1080">
+<div class="t p w600 nw" style="left:120px;top:54px;font-size:14px;color:#1a1a1a;line-height:18.2px">Pluto Security</div>
+<div class="t p w400 nw" style="left:120px;top:76px;font-size:14px;color:#1a1a1a;line-height:18.2px">05 Souvenirs</div>
+<div class="t p w400 nw" style="left:120px;top:1004px;font-size:14px;color:#1a1a1a;line-height:18.2px">No. 16</div>
+<div class="t u w700" style="left:120px;top:128px;font-size:40px;color:#1a1a1a;line-height:44.8px;letter-spacing:-0.02em;width:470px">The
+magnets</div>
+<div class="t p w400" style="left:120px;top:250px;font-size:22px;color:#1a1a1a;line-height:30.8px;width:440px">Pluto protects “every layer of the AI atmosphere: tools, supply chain, artifacts and runtime”. Each layer is one magnet, and the four lock around the planet.</div>
+<div class="t p w400 nw" style="left:120px;top:930px;font-size:16px;color:#1a1a1a;line-height:24px">01  The set, assembled</div>
+<div class="t p w400 nw" style="left:644px;top:760px;font-size:16px;color:#1a1a1a;line-height:24px">02  On a fridge</div>
+<div class="t p w400 nw" style="left:1690px;top:176px;font-size:14px;color:#1a1a1a;line-height:21px">01  Tools</div>
+<div class="t p w400 nw" style="left:1690px;top:316px;font-size:14px;color:#1a1a1a;line-height:21px">02  Supply chain</div>
+<div class="t p w400 nw" style="left:1690px;top:456px;font-size:14px;color:#1a1a1a;line-height:21px">03  Artifacts</div>
+<div class="t p w400 nw" style="left:1690px;top:596px;font-size:14px;color:#1a1a1a;line-height:21px">04  Runtime</div>
+<div class="t p w400 nw" style="left:1690px;top:736px;font-size:14px;color:#1a1a1a;line-height:21px">05  Planet</div>
+<div class="t p w400 nw" style="left:1690px;top:858px;font-size:14px;color:#1a1a1a;line-height:21px">06  Logo</div>
+<div class="t p w400 nw" style="left:1540px;top:930px;font-size:16px;color:#1a1a1a;line-height:24px">03  The six magnets</div>
+</section>
+<section class="slide" id="s17" aria-label="Slide 17: Tee" style="background:#fdf2d4">
+<img class="layer" alt="" data-src="layers/17.webp?v=14365" width="1920" height="1080">
+<div class="t p w600 nw" style="left:120px;top:54px;font-size:14px;color:#1a1a1a;line-height:18.2px">Pluto Security</div>
+<div class="t p w400 nw" style="left:120px;top:76px;font-size:14px;color:#1a1a1a;line-height:18.2px">05 Souvenirs</div>
+<div class="t p w400 nw" style="left:120px;top:1004px;font-size:14px;color:#1a1a1a;line-height:18.2px">No. 17</div>
+<div class="t u w700" style="left:120px;top:128px;font-size:40px;color:#1a1a1a;line-height:44.8px;letter-spacing:-0.02em;width:470px">The tee</div>
+<div class="t p w400" style="left:120px;top:250px;font-size:22px;color:#1a1a1a;line-height:30.8px;width:440px">A black oversized souvenir tee. A small Pluto emblem on the chest, a woven logo patch at the hem, and a compact print on the back: the monkey with one of Pluto’s own lines. Three options.</div>
+<div class="t p w400 nw" style="left:644px;top:425px;font-size:16px;color:#1a1a1a;line-height:24px">01  Front</div>
+<div class="t p w400 nw" style="left:949px;top:425px;font-size:16px;color:#1a1a1a;line-height:24px">02  Back, option 1</div>
+<div class="t p w400 nw" style="left:644px;top:721px;font-size:16px;color:#1a1a1a;line-height:24px">05  Front graphic</div>
+<div class="t p w400 nw" style="left:949px;top:721px;font-size:16px;color:#1a1a1a;line-height:24px">06  Back graphic, option 1</div>
+<div class="t p w400 nw" style="left:1254px;top:721px;font-size:16px;color:#1a1a1a;line-height:24px">07  Back graphic, option 2</div>
+<div class="t p w400 nw" style="left:1559px;top:721px;font-size:16px;color:#1a1a1a;line-height:24px">08  Back graphic, option 3</div>
+<div class="t p w400 nw" style="left:1254px;top:425px;font-size:16px;color:#1a1a1a;line-height:24px">03  Back, option 2</div>
+<div class="t p w400 nw" style="left:1559px;top:425px;font-size:16px;color:#1a1a1a;line-height:24px">04  Back, option 3</div>
+</section>
+<section class="slide" id="s18" aria-label="Slide 18: Candy dispenser" style="background:#fdf2d4">
+<img class="layer" alt="" data-src="layers/18.webp?v=14365" width="1920" height="1080">
+<div class="t p w600 nw" style="left:120px;top:54px;font-size:14px;color:#1a1a1a;line-height:18.2px">Pluto Security</div>
+<div class="t p w400 nw" style="left:120px;top:76px;font-size:14px;color:#1a1a1a;line-height:18.2px">05 Souvenirs</div>
+<div class="t p w400 nw" style="left:120px;top:1004px;font-size:14px;color:#1a1a1a;line-height:18.2px">No. 18</div>
+<div class="t u w700" style="left:120px;top:128px;font-size:40px;color:#1a1a1a;line-height:44.8px;letter-spacing:-0.02em;width:470px">The candy
+dispenser</div>
+<div class="t p w400 nw" style="left:644px;top:714px;font-size:16px;color:#1a1a1a;line-height:24px">01  In the real world</div>
+<div class="t p w400 nw" style="left:1444px;top:714px;font-size:16px;color:#1a1a1a;line-height:24px">02  The blister card, flat</div>
+<div class="t p w400 nw" style="left:644px;top:972px;font-size:16px;color:#1a1a1a;line-height:24px">03  The display box, flat</div>
+</section>
+<section class="slide" id="s19" aria-label="Slide 19: Passport cover" style="background:#fdf2d4">
+<img class="layer" alt="" data-src="layers/19.webp?v=14365" width="1920" height="1080">
+<div class="t p w600 nw" style="left:120px;top:54px;font-size:14px;color:#1a1a1a;line-height:18.2px">Pluto Security</div>
+<div class="t p w400 nw" style="left:120px;top:76px;font-size:14px;color:#1a1a1a;line-height:18.2px">05 Souvenirs</div>
+<div class="t p w400 nw" style="left:120px;top:1004px;font-size:14px;color:#1a1a1a;line-height:18.2px">No. 19</div>
+<div class="t u w700" style="left:120px;top:128px;font-size:40px;color:#1a1a1a;line-height:44.8px;letter-spacing:-0.02em;width:470px">The passport
+cover</div>
+<div class="t p w400" style="left:120px;top:250px;font-size:22px;color:#1a1a1a;line-height:30.8px;width:440px">A black passport cover. The front shows the monkey on the way out with a suitcase and a ticket, the back carries the Pluto logo. It is the one souvenir that goes on the next trip too.</div>
+<div class="t p w400 nw" style="left:644px;top:714px;font-size:16px;color:#1a1a1a;line-height:24px">01  In the real world</div>
+<div class="t p w400 nw" style="left:1444px;top:394px;font-size:16px;color:#1a1a1a;line-height:24px">02  The cover, flat: back and front</div>
+<div class="t u w900 nw up" style="left:1712px;top:314px;font-size:11px;color:#ffff78;line-height:13.6px;transform:translateX(-50%);text-align:center">The journey
+to Pluto begins</div>
+<div class="t u w700 nw" style="left:1484.8px;top:324px;font-size:12px;color:#ffff78;line-height:15px;letter-spacing:0.18em">PASSPORT</div>
+</section>
+<section class="slide" id="s20" aria-label="Slide 20: Stand" style="background:#fdf2d4">
+<img class="layer" alt="" data-src="layers/20.webp?v=14365" width="1920" height="1080">
+<div class="t p w600 nw" style="left:120px;top:54px;font-size:14px;color:#1a1a1a;line-height:18.2px">Pluto Security</div>
+<div class="t p w400 nw" style="left:120px;top:76px;font-size:14px;color:#1a1a1a;line-height:18.2px">05 Souvenirs</div>
+<div class="t p w400 nw" style="left:120px;top:1004px;font-size:14px;color:#1a1a1a;line-height:18.2px">No. 20</div>
+<div class="t u w700" style="left:120px;top:128px;font-size:40px;color:#1a1a1a;line-height:44.8px;letter-spacing:-0.02em;width:470px">The stand</div>
+<div class="t p w400" style="left:120px;top:250px;font-size:22px;color:#1a1a1a;line-height:30.8px;width:440px">A stand in black and white, like space. The logo and the souvenirs are the only colour, so they are what visitors see first.</div>
+<div class="t p w400 nw" style="left:644px;top:714px;font-size:16px;color:#1a1a1a;line-height:24px">01  At an event</div>
+<div class="t p w400 nw" style="left:1444px;top:364px;font-size:16px;color:#1a1a1a;line-height:24px">02  The logo</div>
+</section>
+<section class="slide" id="s21" aria-label="Slide 21: thanks" style="background:#fa673a">
+<div class="t p w600 nw" style="left:120px;top:54px;font-size:14px;color:#1a1a1a;line-height:18.2px">Pluto Security</div>
+<div class="t p w400 nw" style="left:120px;top:1004px;font-size:14px;color:#1a1a1a;line-height:18.2px;opacity:0.65">No. 21</div>
+<div class="t u w900" style="left:112px;top:360px;font-size:220px;color:#1a1a1a;line-height:220px;letter-spacing:-0.05em;width:1700px">Thank you</div>
+<div class="t p w500" style="left:120px;top:640px;font-size:30px;color:#1a1a1a;line-height:39px;width:900px">Ori Mor   ormitus.com</div>
+</section>
+</main>
+<div id="bar" role="toolbar" aria-label="Presentation controls">
+  <button id="prev" aria-label="Previous slide"><svg viewBox="0 0 16 16"><path d="M10 2 4 8l6 6 1.4-1.4L6.8 8l4.6-4.6z"/></svg></button>
+  <div id="count">01 / 21</div>
+  <button id="next" aria-label="Next slide"><svg viewBox="0 0 16 16"><path d="M6 2 4.6 3.4 9.2 8l-4.6 4.6L6 14l6-6z"/></svg></button>
+  <button id="gridBtn" aria-label="All slides"><svg viewBox="0 0 16 16"><path d="M1 1h6v6H1zm8 0h6v6H9zM1 9h6v6H1zm8 0h6v6H9z"/></svg></button>
+  <button id="fsBtn" aria-label="Full screen"><svg viewBox="0 0 16 16"><path d="M1 1h5v2H3v3H1zm9 0h5v5h-2V3h-3zM1 10h2v3h3v2H1zm12 0h2v5h-5v-2h3z"/></svg></button>
+</div>
+<div id="grid" role="dialog" aria-label="All slides"></div>
+<div id="hint">Use the arrow keys, or click the right side to go on. G shows all slides.</div>
+<script>const VER='14365';
+(() => {
+  const slides = [...document.querySelectorAll('#stage .slide')], N = slides.length;
+  const pad = n => String(n).padStart(2, '0');
+  const stage = document.getElementById('stage'), grid = document.getElementById('grid');
+  let cur = 0;
+  const load = i => { const s = slides[i]; if (!s) return; s.querySelectorAll('img[data-src]').forEach(im => { im.src = im.dataset.src; im.removeAttribute('data-src'); }); };
+  const fit = () => {
+    const k = Math.min(innerWidth / 1920, innerHeight / 1080);
+    const x = (innerWidth - 1920 * k) / 2, y = (innerHeight - 1080 * k) / 2;
+    slides.forEach(s => s.style.transform = `translate(${x}px,${y}px) scale(${k})`);
+  };
+  const go = (i, push = true) => {
+    i = Math.max(0, Math.min(N - 1, i));
+    slides[cur].classList.remove('on');
+    cur = i;
+    for (let k = cur - 1; k <= cur + 2; k++) load(k);
+    slides[cur].classList.add('on');
+    document.getElementById('count').textContent = `${pad(cur + 1)} / ${N}`;
+    if (push) history.replaceState(null, '', `#${cur + 1}`);
+    grid.querySelectorAll('button').forEach((b, k) => b.classList.toggle('cur', k === cur));
+  };
+
+  // overview: the same slides, drawn small
+  let built = false;
+  const buildGrid = () => {
+    built = true;
+    slides.forEach((s, i) => {
+      const b = document.createElement('button');
+      b.setAttribute('aria-label', `Go to slide ${i + 1}`);
+      const m = s.cloneNode(true);
+      m.removeAttribute('id'); m.className = 'slide mini'; m.style.transform = ''; m.setAttribute('aria-hidden', 'true');
+      m.querySelectorAll('img.layer').forEach(im => { im.src = `layers/t/${pad(i + 1)}.webp?v=${VER}`; im.removeAttribute('data-src'); im.loading = 'lazy'; });
+      m.querySelectorAll('a').forEach(a => { a.removeAttribute('href'); a.tabIndex = -1; });
+      b.appendChild(m);
+      const sp = document.createElement('span'); sp.textContent = pad(i + 1); b.appendChild(sp);
+      b.onclick = () => { toggleGrid(false); go(i); };
+      grid.appendChild(b);
+    });
+  };
+  const sizeGrid = () => grid.querySelectorAll('button').forEach(b => { b.firstChild.style.transform = `scale(${b.clientWidth / 1920})`; });
+  const toggleGrid = open => {
+    if (open && !built) buildGrid();
+    grid.classList.toggle('open', open);
+    if (open) { sizeGrid(); grid.querySelectorAll('button').forEach((b, k) => b.classList.toggle('cur', k === cur)); const c = grid.children[cur]; c.focus(); c.scrollIntoView({ block: 'center' }); }
+  };
+
+  const fs = () => { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen && document.documentElement.requestFullscreen(); };
+  document.getElementById('prev').onclick = () => go(cur - 1);
+  document.getElementById('next').onclick = () => go(cur + 1);
+  document.getElementById('gridBtn').onclick = () => toggleGrid(!grid.classList.contains('open'));
+  document.getElementById('fsBtn').onclick = fs;
+
+  addEventListener('keydown', e => {
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    const k = e.key;
+    if (grid.classList.contains('open')) { if (k === 'Escape' || k === 'g' || k === 'G') toggleGrid(false); return; }
+    if (['ArrowRight', 'ArrowDown', 'PageDown', ' ', 'Enter'].includes(k)) { if ((k === 'Enter' || k === ' ') && ['A', 'BUTTON'].includes(document.activeElement.tagName)) return; e.preventDefault(); go(cur + 1); }
+    else if (['ArrowLeft', 'ArrowUp', 'PageUp'].includes(k)) { e.preventDefault(); go(cur - 1); }
+    else if (k === 'Home') go(0); else if (k === 'End') go(N - 1);
+    else if (k === 'f' || k === 'F') fs();
+    else if (k === 'g' || k === 'G') toggleGrid(true);
+  });
+  stage.addEventListener('click', e => {
+    if (e.target.closest('a')) return;
+    (e.clientX > innerWidth / 3) ? go(cur + 1) : go(cur - 1);
+  });
+  let tx = null;
+  stage.addEventListener('touchstart', e => { tx = e.touches[0].clientX; }, { passive: true });
+  stage.addEventListener('touchend', e => { if (tx === null) return; const dx = e.changedTouches[0].clientX - tx; if (Math.abs(dx) > 40) go(cur + (dx < 0 ? 1 : -1)); tx = null; });
+
+  let idle;
+  const wake = () => { document.body.classList.add('awake'); clearTimeout(idle); idle = setTimeout(() => document.body.classList.remove('awake'), 2200); };
+  addEventListener('mousemove', wake); addEventListener('keydown', wake); addEventListener('touchstart', wake, { passive: true });
+  setTimeout(() => document.getElementById('hint').classList.add('gone'), 4500);
+
+  addEventListener('resize', () => { fit(); if (grid.classList.contains('open')) sizeGrid(); });
+  addEventListener('hashchange', () => { const n = parseInt(location.hash.slice(1)); if (n && n - 1 !== cur) go(n - 1, false); });
+  fit();
+  cur = Math.max(0, Math.min(N - 1, (parseInt(location.hash.slice(1)) || 1) - 1));
+  go(cur, false);
+})();
+</script>
+</body>
+</html>
