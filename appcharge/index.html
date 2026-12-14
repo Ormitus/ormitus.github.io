@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Appcharge / Senior Marketing Designer home assignment / Ori Mor</title>
+<meta name="description" content="Senior Marketing Designer home assignment for Appcharge by Ori Mor: three concepts, a six-conference LinkedIn system and a year-in-review post. A design concept, not an official Appcharge page.">
+<meta name="robots" content="noindex">
+<style>
+:root{--bg:#161616;--chrome:rgba(255,255,255,.82)}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);overflow:hidden;font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+#stage{position:fixed;inset:0;touch-action:pan-y}
+.slide{position:absolute;left:0;top:0;width:1920px;height:1080px;overflow:hidden;transform-origin:0 0;opacity:0;visibility:hidden;transition:opacity .2s ease,visibility 0s linear .2s;user-select:none;-webkit-user-select:none;background:#272727}
+.slide.on{opacity:1;visibility:visible;transition:opacity .2s ease,visibility 0s}
+.slide img{position:absolute;left:0;top:0;width:1920px;height:1080px;display:block;-webkit-user-drag:none}
+.slide video{position:absolute;left:1264px;top:150px;width:576px;height:720px;object-fit:cover;background:#272727}
+.hit{position:fixed;top:0;bottom:56px;width:50%;z-index:2;border:0;background:none;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#prev{left:0;cursor:w-resize}#next{right:0;cursor:e-resize}
+#bar{position:fixed;left:0;right:0;bottom:0;height:56px;z-index:3;display:flex;align-items:center;justify-content:space-between;padding:0 20px;color:var(--chrome);font-size:13px;letter-spacing:.02em;font-variant-numeric:tabular-nums}
+#bar button{appearance:none;border:1px solid rgba(255,255,255,.28);background:none;color:inherit;font:inherit;height:32px;min-width:44px;padding:0 12px;border-radius:16px;cursor:pointer;transition:background-color .15s ease,transform .1s ease}
+#bar button:active{transform:scale(.97)}
+#bar button:focus-visible,.hit:focus-visible{outline:2px solid #fff;outline-offset:2px}
+@media (hover:hover){#bar button:hover{background:rgba(255,255,255,.12)}}
+#nav{display:flex;gap:8px;align-items:center}
+#count{min-width:64px;text-align:center}
+#prog{position:fixed;left:0;bottom:56px;height:2px;background:#fff;opacity:.5;z-index:3;transition:width .2s ease}
+#label{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;margin-right:12px}
+@media (max-width:640px){#label,#fs{display:none}#bar{justify-content:center}}
+@media (prefers-reduced-motion:reduce){.slide,.slide.on,#prog{transition:none}}
+</style>
+</head>
+<body>
+<main id="stage" aria-live="polite"></main>
+<button class="hit" id="prev" aria-label="Previous slide"></button>
+<button class="hit" id="next" aria-label="Next slide"></button>
+<div id="prog"></div>
+<div id="bar">
+  <span id="label">Appcharge · Home assignment · Ori Mor</span>
+  <span id="nav"><button id="bp" aria-label="Previous slide">←</button><span id="count"></span><button id="bn" aria-label="Next slide">→</button><button id="fs" aria-label="Toggle full screen">Full screen</button></span>
+</div>
+<script>
+(function(){
+  var TITLES=["Cover","Contents","The brief","Brand toolkit","What exists today","Three concepts","From sketch to post","The system: six conferences","Nordic Game, Malmö","GDC, San Francisco","Pocket Gamer Connects, London","PGC / SBC Summit, Barcelona","Slush, Helsinki","GameOn, Singapore","Year in review","Thank you"];
+  var VIDEO={9:1,10:1,11:1,12:1,13:1,14:1,15:1};
+  var N=TITLES.length, stage=document.getElementById('stage'), slides=[], cur=-1;
+  function pad(n){return (n<10?'0':'')+n}
+  for(var i=1;i<=N;i++){
+    var s=document.createElement('section'); s.className='slide'; s.setAttribute('aria-label','Slide '+i+': '+TITLES[i-1]);
+    var im=document.createElement('img'); im.alt='Slide '+i+': '+TITLES[i-1]; im.decoding='async'; im.dataset.src='slides/s'+pad(i)+'.webp'; s.appendChild(im);
+    if(VIDEO[i]){var v=document.createElement('video'); v.muted=true; v.loop=true; v.playsInline=true; v.preload='none'; v.dataset.src='media/m'+pad(i)+'.mp4'; v.setAttribute('aria-label','Animated version of the post'); s.appendChild(v);}
+    stage.appendChild(s); slides.push(s);
+  }
+  function load(i){var s=slides[i]; if(!s) return; var im=s.querySelector('img'); if(im&&!im.src) im.src=im.dataset.src;}
+  function fit(){var H=window.innerHeight-56, W=window.innerWidth, k=Math.min(W/1920,H/1080), x=(W-1920*k)/2, y=(H-1080*k)/2;
+    for(var i=0;i<N;i++) slides[i].style.transform='translate('+x+'px,'+y+'px) scale('+k+')';}
+  function go(i,push){ i=Math.max(0,Math.min(N-1,i)); if(i===cur) return;
+    if(cur>=0){slides[cur].classList.remove('on'); var ov=slides[cur].querySelector('video'); if(ov) ov.pause();}
+    cur=i; load(i); load(i+1); load(i-1); slides[i].classList.add('on');
+    var v=slides[i].querySelector('video'); if(v){ if(!v.src) v.src=v.dataset.src; v.currentTime=0; var p=v.play(); if(p&&p.catch) p.catch(function(){}); }
+    document.getElementById('count').textContent=pad(i+1)+' / '+pad(N);
+    document.getElementById('prog').style.width=((i+1)/N*100)+'%';
+    if(push!==false) history.replaceState(null,'','#'+(i+1));
+  }
+  function next(){go(cur+1)} function prev(){go(cur-1)}
+  ['next','bn'].forEach(function(id){document.getElementById(id).addEventListener('click',next)});
+  ['prev','bp'].forEach(function(id){document.getElementById(id).addEventListener('click',prev)});
+  document.getElementById('fs').addEventListener('click',function(){var d=document; if(d.fullscreenElement) d.exitFullscreen(); else if(d.documentElement.requestFullscreen) d.documentElement.requestFullscreen();});
+  window.addEventListener('keydown',function(e){ if(e.metaKey||e.ctrlKey||e.altKey) return;
+    if(e.key==='ArrowRight'||e.key==='PageDown'||e.key===' '){e.preventDefault();next()}
+    else if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();prev()}
+    else if(e.key==='Home'){go(0)} else if(e.key==='End'){go(N-1)} });
+  var tx=null; stage.addEventListener('touchstart',function(e){tx=e.touches[0].clientX},{passive:true});
+  document.addEventListener('touchend',function(e){ if(tx===null) return; var dx=e.changedTouches[0].clientX-tx; tx=null; if(Math.abs(dx)>50){ if(dx<0) next(); else prev(); } },{passive:true});
+  window.addEventListener('resize',fit); window.addEventListener('hashchange',function(){var h=parseInt(location.hash.slice(1),10); if(h) go(h-1,false);});
+  fit(); go((parseInt(location.hash.slice(1),10)||1)-1,false);
+})();
+</script>
+</body>
+</html>
