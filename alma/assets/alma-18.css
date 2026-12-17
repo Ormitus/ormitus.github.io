@@ -76,6 +76,7 @@ button{font:inherit;color:inherit}
 .act__in{--g:clamp(8px,1vw,14px);position:relative;height:100svh;padding:clamp(72px,10.5svh,108px) var(--m) clamp(18px,3svh,30px);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;gap:clamp(14px,2.4svh,24px) clamp(16px,3vw,48px)}
 .act.off .act__in{visibility:hidden}
 .act h3{grid-column:1;align-self:end;font-size:clamp(40px,5.7vw,88px);font-weight:500;line-height:.9;letter-spacing:-.05em;text-transform:uppercase;white-space:nowrap;text-shadow:0 2px 40px rgba(0,0,0,.35)}
+.act h3.long{white-space:normal;text-wrap:balance}
 .act__p{grid-column:2;align-self:end;max-width:31em;font-size:clamp(16px,1.25vw,19px);font-weight:300;line-height:1.45;text-wrap:pretty}
 .stage{grid-column:1/-1;display:flex;gap:var(--g);min-height:0}
 .win{position:relative;overflow:hidden;border-radius:var(--r);background:#111;box-shadow:0 30px 90px rgba(0,0,0,.45)}
