@@ -1,0 +1,602 @@
+diff --git a/esp32/components/muse/muse_call.c b/esp32/components/muse/muse_call.c
+index 94e5948..286d874 100644
+--- a/esp32/components/muse/muse_call.c
++++ b/esp32/components/muse/muse_call.c
+@@ -810,10 +810,10 @@ static void draw_icon(lv_layer_t *layer, muse_icon_t icon, int cx, int cy)
+ 
+ /* The bar as the video overlay redraws it each frame, so both look the same. */
+ #define COLOR_BAR_TRACK 0x3a3355
+-#define COLOR_BAR_FILL 0x2fbf71
+-#define COLOR_BUTTON 0x2e2552
++#define COLOR_BAR_FILL 0x687834
++#define COLOR_BUTTON 0x2c341e
+ #define COLOR_END 0xe0393b
+-#define COLOR_HINT_TEXT 0xf2efff
++#define COLOR_HINT_TEXT 0xe2dbc0
+ 
+ #define HINT_TEXT_DEFAULT "Hold to talk " LV_SYMBOL_BULLET " tap for controls"
+ #define END_TEXT "End call"
+@@ -1962,14 +1962,14 @@ void muse_call_build(lv_obj_t *face, int top, bool small)
+     lv_obj_set_size(s_banner_box, LV_SIZE_CONTENT, LV_SIZE_CONTENT);
+     lv_obj_set_style_radius(s_banner_box, LV_RADIUS_CIRCLE, 0);
+     lv_obj_set_style_bg_opa(s_banner_box, LV_OPA_COVER, 0);
+-    lv_obj_set_style_bg_color(s_banner_box, lv_color_hex(0x1a1530), 0);
++    lv_obj_set_style_bg_color(s_banner_box, lv_color_hex(0x161a0e), 0);
+     lv_obj_set_style_pad_hor(s_banner_box, small ? 10 : 22, 0);
+     lv_obj_set_style_pad_ver(s_banner_box, small ? 4 : 10, 0);
+     lv_obj_remove_flag(s_banner_box, LV_OBJ_FLAG_SCROLLABLE | LV_OBJ_FLAG_CLICKABLE);
+     lv_obj_center(s_banner_box);
+     s_banner_lbl = lv_label_create(s_banner_box);
+     lv_obj_set_style_text_font(s_banner_lbl, small ? &lv_font_montserrat_14 : &lv_font_montserrat_20, 0);
+-    lv_obj_set_style_text_color(s_banner_lbl, lv_color_hex(0xf2efff), 0);
++    lv_obj_set_style_text_color(s_banner_lbl, lv_color_hex(0xe2dbc0), 0);
+     /* The long ones (the setup line) wrap, centered, inside the round panel's middle. */
+     lv_obj_set_width(s_banner_lbl, LV_SIZE_CONTENT);
+     lv_obj_set_style_max_width(s_banner_lbl, muse_board->width * 7 / 10, 0);
+@@ -1999,7 +1999,7 @@ void muse_call_build(lv_obj_t *face, int top, bool small)
+     lv_obj_add_flag(s_calling_face, LV_OBJ_FLAG_HIDDEN);
+     s_calling_lbl = lv_label_create(s_calling);
+     lv_obj_set_style_text_font(s_calling_lbl, calling_font(small), 0);
+-    lv_obj_set_style_text_color(s_calling_lbl, lv_color_hex(0xf2efff), 0);   /* the text color */
++    lv_obj_set_style_text_color(s_calling_lbl, lv_color_hex(0xe2dbc0), 0);   /* the text color */
+     lv_label_set_text(s_calling_lbl, "Calling…");
+     /* The failure reasons are longer than "Calling…": wrap them, centered,
+      * inside the round panel's middle. */
+diff --git a/esp32/components/muse/muse_home.c b/esp32/components/muse/muse_home.c
+index 39ec974..5742870 100644
+--- a/esp32/components/muse/muse_home.c
++++ b/esp32/components/muse/muse_home.c
+@@ -52,19 +52,22 @@
+ #endif
+ 
+ /* Palette. */
+-#define COLOR_TEXT 0xf2efff
+-#define COLOR_DIM 0x8b84a8
+-#define COLOR_CARD 0x1a1530
+-#define COLOR_OK 0x6ff0bf
+-#define COLOR_CALL 0x2fbf71
+-#define COLOR_CALL_PRESSED 0x249a5a
++#define COLOR_TEXT 0xe2dbc0
++#define COLOR_DIM 0xa0966a
++#define COLOR_CARD 0x161a0e
++#define COLOR_OK 0xa9c24e
++#define COLOR_CALL 0x687834
++#define COLOR_CALL_PRESSED 0x55632a
+ #define COLOR_CALL_OFF 0x232328
+ #define COLOR_CALL_OFF_ICON 0x6b6b73
+-#define COLOR_SPEAKER 0x2e2552
++#define COLOR_SPEAKER 0x2c341e
+ #define COLOR_MUTED 0x8e2426
+-#define COLOR_BATTERY 0xc8c8c8
++#define COLOR_BATTERY 0xe2dbc0
++#define COLOR_TAC_TICK 0x687834      /* the bezel ticks and corner brackets */
++#define COLOR_TAC_MAJOR 0xa0966a
++#define COLOR_TAC_LABEL 0xa0966a
+ #define COLOR_BATTERY_LOW 0xe53935
+-#define COLOR_ACCENT 0xa77dff
++#define COLOR_ACCENT 0xe8aa28
+ 
+ #define CALL_HOLD_MS 600        /* a long press starts (or ends) a Live call */
+ #define TALK_HOLD_MS 250        /* the hold threshold, as muse_voice.c's */
+@@ -669,7 +672,7 @@ static void build_slider(void)
+     lv_obj_set_height(s_slider, 12);
+     lv_obj_align(s_slider, LV_ALIGN_BOTTOM_MID, 0, -(int)lroundf(22 * k));
+     lv_slider_set_range(s_slider, 0, 100);
+-    lv_obj_set_style_bg_color(s_slider, lv_color_hex(0x2a2345), LV_PART_MAIN);
++    lv_obj_set_style_bg_color(s_slider, lv_color_hex(0x2a3119), LV_PART_MAIN);
+     lv_obj_set_style_bg_color(s_slider, lv_color_hex(COLOR_ACCENT), LV_PART_INDICATOR);
+     lv_obj_set_style_bg_color(s_slider, lv_color_hex(COLOR_TEXT), LV_PART_KNOB);
+     lv_obj_set_ext_click_area(s_slider, 16);
+@@ -848,6 +851,121 @@ static lv_obj_t *button_disc(lv_obj_t *p, int x, int y, int d, uint32_t color)
+ 
+ static void bench_build(const muse_home_geom_t *g, int lock_top);
+ 
++/* ---------------------------------------------------------------------------
++ * The field look: compass ticks inside the rim, corner brackets around Muse,
++ * a unit tag and a state word under them. Lines only, drawn with the home.
++ * ------------------------------------------------------------------------- */
++#define TAC_TICKS 60
++static int16_t s_tac_tick[TAC_TICKS][4];   /* x0, y0, x1, y1 from the panel's top left */
++static int s_tac_nticks;
++static int s_tac_box[4];                   /* the brackets' box: x0, y0, x1, y1 */
++static int s_tac_arm, s_tac_w;
++static lv_obj_t *s_tac_state;
++static int s_tac_state_shown = -1;
++
++static void tac_line(lv_layer_t *layer, const lv_area_t *o, int x0, int y0, int x1, int y1, uint32_t rgb, int w)
++{
++    lv_area_t box = { o->x1 + LV_MIN(x0, x1) - w, o->y1 + LV_MIN(y0, y1) - w,
++                      o->x1 + LV_MAX(x0, x1) + w, o->y1 + LV_MAX(y0, y1) + w };
++    lv_area_t hit;
++    if (!lv_area_intersect(&hit, &box, &layer->_clip_area)) {
++        return;   /* most redraws are Muse's own box: nothing of ours in it */
++    }
++    lv_draw_line_dsc_t d;
++    lv_draw_line_dsc_init(&d);
++    d.color = lv_color_hex(rgb);
++    d.width = w;
++    d.p1.x = o->x1 + x0;
++    d.p1.y = o->y1 + y0;
++    d.p2.x = o->x1 + x1;
++    d.p2.y = o->y1 + y1;
++    lv_draw_line(layer, &d);
++}
++
++static void on_tac_draw(lv_event_t *e)
++{
++    lv_layer_t *layer = lv_event_get_layer(e);
++    lv_area_t o;
++    lv_obj_get_coords(lv_event_get_target(e), &o);
++    for (int i = 0; i < s_tac_nticks; i++) {
++        const int16_t *t = s_tac_tick[i];
++        bool major = i % 5 == 0;
++        tac_line(layer, &o, t[0], t[1], t[2], t[3], major ? COLOR_TAC_MAJOR : COLOR_TAC_TICK, major ? s_tac_w + 1 : s_tac_w);
++    }
++    int x0 = s_tac_box[0], y0 = s_tac_box[1], x1 = s_tac_box[2], y1 = s_tac_box[3], a = s_tac_arm;
++    const int c[4][2] = { { x0, y0 }, { x1, y0 }, { x0, y1 }, { x1, y1 } };
++    for (int i = 0; i < 4; i++) {
++        int sx = i & 1 ? -1 : 1, sy = i & 2 ? -1 : 1;
++        tac_line(layer, &o, c[i][0], c[i][1], c[i][0] + sx * a, c[i][1], COLOR_TAC_MAJOR, s_tac_w);
++        tac_line(layer, &o, c[i][0], c[i][1], c[i][0], c[i][1] + sy * a, COLOR_TAC_MAJOR, s_tac_w);
++    }
++}
++
++static lv_obj_t *tac_label(lv_obj_t *parent, const char *text, lv_align_t align, int x, int y)
++{
++    lv_obj_t *l = lv_label_create(parent);
++    lv_obj_set_style_text_font(l, LV_FONT_DEFAULT, 0);
++    lv_obj_set_style_text_color(l, lv_color_hex(COLOR_TAC_LABEL), 0);
++    lv_obj_set_style_text_letter_space(l, 1, 0);
++    lv_obj_remove_flag(l, LV_OBJ_FLAG_CLICKABLE);
++    lv_label_set_text(l, text);
++    lv_obj_align(l, align, x, y);
++    return l;
++}
++
++static void tac_build(lv_obj_t *root, const muse_home_geom_t *g)
++{
++    float k = g->short_side / 466.0f;
++    s_tac_w = k < 0.8f ? 1 : 2;
++    s_tac_arm = (int)lroundf(18 * k);
++    s_tac_nticks = 0;
++    if (muse_board->round) {
++        /* Inside the mic ring; none at 12 o'clock, where the top row sits. */
++        float r1 = g->short_side / 2.0f - g->ring - 2 * k;
++        for (int i = 0; i < TAC_TICKS; i++) {
++            float r0 = r1 - (i % 5 == 0 ? 10 : 5) * k;
++            float a = (float)i * 6.2831853f / TAC_TICKS;
++            float sn = sinf(a), cs = -cosf(a);
++            int16_t *t = s_tac_tick[s_tac_nticks++];
++            t[0] = (int16_t)lroundf(s_w / 2.0f + r0 * sn);
++            t[1] = (int16_t)lroundf(s_h / 2.0f + r0 * cs);
++            t[2] = (int16_t)lroundf(s_w / 2.0f + r1 * sn);
++            t[3] = (int16_t)lroundf(s_h / 2.0f + r1 * cs);
++            if (i == 0) s_tac_nticks--;
++        }
++    }
++    /* The brackets hug the hold disc, clear of Speaker and Call either side. */
++    int half = g->hold_d / 2 - (int)lroundf(2 * k);
++    int cy = s_h / 2 + g->muse_y + (int)lroundf(10 * k);   /* Muse's ink sits low in its canvas */
++    s_tac_box[0] = s_w / 2 - half;
++    s_tac_box[1] = cy - half;
++    s_tac_box[2] = s_w / 2 + half;
++    s_tac_box[3] = cy + half;
++    lv_obj_add_event_cb(root, on_tac_draw, LV_EVENT_DRAW_MAIN, NULL);
++    int below = s_tac_box[3] + (int)lroundf(4 * k);
++    int inset = (int)lroundf(10 * k);   /* clear of the ticks down there */
++    tac_label(root, "K9-01", LV_ALIGN_TOP_LEFT, s_tac_box[0] + inset, below);
++    s_tac_state = tac_label(root, "", LV_ALIGN_TOP_RIGHT, -(s_w - s_tac_box[2]) - inset, below);
++    s_tac_state_shown = -1;
++}
++
++static void tac_tick(void)
++{
++    static const char *const WORD[MUSE_MODE_COUNT] = {
++        [MUSE_MODE_BOOT] = "BOOT", [MUSE_MODE_IDLE] = "READY", [MUSE_MODE_LISTENING] = "LISTEN",
++        [MUSE_MODE_THINKING] = "THINK", [MUSE_MODE_SPEAKING] = "SPEAK", [MUSE_MODE_ERROR] = "FAULT",
++        [MUSE_MODE_OFF] = "OFF",
++    };
++    int mode = (int)muse_state_mode(NULL);
++    if (!s_tac_state || mode == s_tac_state_shown || mode < 0 || mode >= MUSE_MODE_COUNT) {
++        return;
++    }
++    s_tac_state_shown = mode;
++    lv_label_set_text(s_tac_state, WORD[mode]);
++    lv_obj_set_style_text_color(s_tac_state, lv_color_hex(mode == MUSE_MODE_ERROR ? COLOR_BATTERY_LOW :
++                                                          mode == MUSE_MODE_IDLE ? COLOR_TAC_LABEL : COLOR_ACCENT), 0);
++}
++
+ void muse_home_build(lv_obj_t *face, const muse_home_geom_t *g)
+ {
+     s_g = *g;
+@@ -865,6 +983,7 @@ void muse_home_build(lv_obj_t *face, const muse_home_geom_t *g)
+     lv_obj_add_event_cb(s_root, on_home_tap, LV_EVENT_SHORT_CLICKED, NULL);
+ 
+     build_top_row(s_root);
++    tac_build(s_root, g);
+ 
+     /* The time and the date placed by their ink: the digits' top at time_top,
+      * the capitals' at date_top, in the panel's type set. */
+@@ -1138,6 +1257,7 @@ static void fit_label(lv_obj_t *l, const char *text, int caps_top)
+ 
+ void muse_home_tick(const muse_home_state_t *st)
+ {
++    tac_tick();
+     if (!s_root) {
+         return;
+     }
+@@ -1192,10 +1312,14 @@ void muse_home_tick(const muse_home_state_t *st)
+         color = COLOR_TEXT;
+     } else {
+         if (synced) {
+-            strftime(date, sizeof(date), "%a %b %e", &tm);
+-            /* "%e" pads single days with a space: "Oct  8" -> "Oct 8". */
++            /* Field style: "FRI 30 OCT". */
++            strftime(date, sizeof(date), "%a %e %b", &tm);
++            /* "%e" pads single days with a space: "Fri  8 Oct" -> "Fri 8 Oct". */
+             char *dbl = strstr(date, "  ");
+             if (dbl) memmove(dbl, dbl + 1, strlen(dbl));
++            for (char *c = date; *c; c++) {
++                if (*c >= 'a' && *c <= 'z') *c -= 'a' - 'A';
++            }
+         }
+         line = date;
+     }
+diff --git a/esp32/components/muse/muse_keypad.c b/esp32/components/muse/muse_keypad.c
+index 1838ab1..6c5130f 100644
+--- a/esp32/components/muse/muse_keypad.c
++++ b/esp32/components/muse/muse_keypad.c
+@@ -20,10 +20,10 @@
+ #include <ctype.h>
+ #include <string.h>
+ 
+-#define COLOR_TEXT 0xf2efff
+-#define COLOR_CARD 0x1a1530
+-#define COLOR_CARD_PRESSED 0x2e2552
+-#define COLOR_ACCENT 0xa77dff
++#define COLOR_TEXT 0xe2dbc0
++#define COLOR_CARD 0x161a0e
++#define COLOR_CARD_PRESSED 0x2c341e
++#define COLOR_ACCENT 0xe8aa28
+ 
+ #define TAP_MS 1000    /* a second tap on the same key within this steps to its next character */
+ #define HOLD_MS 600    /* holding a letter key this long types its digit */
+diff --git a/esp32/components/muse/muse_latest_reply.c b/esp32/components/muse/muse_latest_reply.c
+index 5632343..f630a46 100644
+--- a/esp32/components/muse/muse_latest_reply.c
++++ b/esp32/components/muse/muse_latest_reply.c
+@@ -141,7 +141,7 @@ static void new_reply_cb(lv_event_t *event)
+     lv_obj_set_width(s_label, 308);
+     lv_label_set_long_mode(s_label, LV_LABEL_LONG_WRAP);
+     lv_obj_set_style_text_font(s_label, s_font_for(s_display), 0);
+-    muse_theme_set_style_text_color(s_label, lv_color_hex(0xd8d2ff), 0);
++    muse_theme_set_style_text_color(s_label, lv_color_hex(0xd6cfae), 0);
+     lv_obj_set_style_text_line_space(s_label, 6, 0);
+     lv_obj_set_style_text_align(s_label, LV_TEXT_ALIGN_LEFT, 0);
+     lv_obj_remove_flag(s_label, LV_OBJ_FLAG_CLICKABLE);
+@@ -175,7 +175,7 @@ void muse_latest_reply_build(lv_obj_t *tileview, muse_latest_reply_font_t font_f
+     lv_obj_t *title = lv_label_create(s_tile);
+     lv_label_set_text(title, muse_lang_menu("LATEST REPLY"));
+     lv_obj_set_style_text_font(title, muse_lang_label_font(lv_label_get_text(title), &lv_font_unscii_16), 0);
+-    muse_theme_set_style_text_color(title, lv_color_hex(0x8b84a8), 0);
++    muse_theme_set_style_text_color(title, lv_color_hex(0xa0966a), 0);
+     lv_obj_align(title, LV_ALIGN_TOP_MID, 0, 55);
+ 
+     s_scroll = lv_obj_create(s_tile);
+@@ -186,7 +186,7 @@ void muse_latest_reply_build(lv_obj_t *tileview, muse_latest_reply_font_t font_f
+     lv_obj_set_scrollbar_mode(s_scroll, LV_SCROLLBAR_MODE_ACTIVE);
+     lv_obj_remove_flag(s_scroll, LV_OBJ_FLAG_SCROLL_ELASTIC);
+     lv_obj_set_style_pad_all(s_scroll, 4, 0);
+-    muse_theme_set_style_bg_color(s_scroll, lv_color_hex(0x8b84a8), LV_PART_SCROLLBAR);
++    muse_theme_set_style_bg_color(s_scroll, lv_color_hex(0xa0966a), LV_PART_SCROLLBAR);
+     lv_obj_set_style_bg_opa(s_scroll, LV_OPA_COVER, LV_PART_SCROLLBAR);
+     lv_obj_set_style_width(s_scroll, 2, LV_PART_SCROLLBAR);
+ 
+@@ -194,7 +194,7 @@ void muse_latest_reply_build(lv_obj_t *tileview, muse_latest_reply_font_t font_f
+     lv_obj_set_width(s_label, 308);
+     lv_label_set_long_mode(s_label, LV_LABEL_LONG_WRAP);
+     lv_obj_set_style_text_font(s_label, s_font_for(muse_lang_menu("No reply yet")), 0);
+-    muse_theme_set_style_text_color(s_label, lv_color_hex(0xd8d2ff), 0);
++    muse_theme_set_style_text_color(s_label, lv_color_hex(0xd6cfae), 0);
+     lv_obj_set_style_text_line_space(s_label, 6, 0);
+     lv_obj_set_style_text_align(s_label, LV_TEXT_ALIGN_LEFT, 0);
+     lv_label_set_text(s_label, muse_lang_menu("No reply yet"));
+@@ -204,7 +204,7 @@ void muse_latest_reply_build(lv_obj_t *tileview, muse_latest_reply_font_t font_f
+     s_new = lv_button_create(s_tile);
+     lv_obj_set_size(s_new, 190, 42);
+     lv_obj_align(s_new, LV_ALIGN_TOP_MID, 0, 372);
+-    muse_theme_set_style_bg_color(s_new, lv_color_hex(0xa77dff), 0);
++    muse_theme_set_style_bg_color(s_new, lv_color_hex(0xe8aa28), 0);
+     lv_obj_set_style_radius(s_new, 21, 0);
+     lv_obj_set_style_shadow_width(s_new, 0, 0);
+     lv_obj_t *new_label = lv_label_create(s_new);
+diff --git a/esp32/components/muse/muse_menu.c b/esp32/components/muse/muse_menu.c
+index 617d528..ea0fdb7 100644
+--- a/esp32/components/muse/muse_menu.c
++++ b/esp32/components/muse/muse_menu.c
+@@ -51,11 +51,11 @@
+ 
+ static const char *TAG = "muse_menu";
+ 
+-#define COLOR_TEXT 0xf2efff
+-#define COLOR_DIM 0x8b84a8
+-#define COLOR_ACCENT 0xa77dff
+-#define COLOR_SELECTED 0x2e2552
+-#define COLOR_RULE 0x2a2345
++#define COLOR_TEXT 0xe2dbc0
++#define COLOR_DIM 0xa0966a
++#define COLOR_ACCENT 0xe8aa28
++#define COLOR_SELECTED 0x2c341e
++#define COLOR_RULE 0x2a3119
+ #define COLOR_DANGER 0xff5c5c
+ 
+ /* 128 px screens want a smaller face than the 14 px every board has. */
+diff --git a/esp32/components/muse/muse_mic_ring.h b/esp32/components/muse/muse_mic_ring.h
+index 7873ab3..e9d16f0 100644
+--- a/esp32/components/muse/muse_mic_ring.h
++++ b/esp32/components/muse/muse_mic_ring.h
+@@ -42,8 +42,8 @@
+ extern "C" {
+ #endif
+ 
+-#define MUSE_MIC_RING_RGB 0xE53935u    /* #E53935 */
+-#define MUSE_MIC_RING_RGB565 0xE1C7u   /* the same in RGB565 */
++#define MUSE_MIC_RING_RGB 0xE8AA28u    /* amber */
++#define MUSE_MIC_RING_RGB565 0xED45u   /* the same in RGB565 */
+ 
+ /* A rectangular panel's visible corner radius (muse_board_t.corner_px; the
+  * bench console's >ring.corner=N tunes it on a board): the ring's inner edge
+diff --git a/esp32/components/muse/muse_options_ui.c b/esp32/components/muse/muse_options_ui.c
+index 50869a1..a11c37a 100644
+--- a/esp32/components/muse/muse_options_ui.c
++++ b/esp32/components/muse/muse_options_ui.c
+@@ -82,7 +82,7 @@ static lv_obj_t *label(lv_obj_t *parent, const char *text)
+     lv_obj_set_width(obj, lv_pct(100));
+     lv_label_set_long_mode(obj, LV_LABEL_LONG_MODE_WRAP);
+     lv_obj_set_style_text_font(obj, s_font, 0);
+-    muse_theme_set_style_text_color(obj, lv_color_hex(0xf0edf8), 0);
++    muse_theme_set_style_text_color(obj, lv_color_hex(0xe2dbc0), 0);
+     return obj;
+ }
+ 
+@@ -129,7 +129,7 @@ void muse_options_ui_start(int width, int height, bool round, const lv_font_t *f
+     }
+     lv_obj_set_size(s_panel, panel_w, panel_h);
+     lv_obj_center(s_panel);
+-    muse_theme_set_style_bg_color(s_panel, lv_color_hex(0x1a1530), 0);
++    muse_theme_set_style_bg_color(s_panel, lv_color_hex(0x161a0e), 0);
+     lv_obj_set_style_border_width(s_panel, 1, 0);
+     muse_theme_set_style_border_color(s_panel, lv_color_hex(0x8c6ed4), 0);
+     lv_obj_set_style_radius(s_panel, 18, 0);
+diff --git a/esp32/components/muse/muse_passcode_ui.c b/esp32/components/muse/muse_passcode_ui.c
+index 8ecda3f..ea6be72 100644
+--- a/esp32/components/muse/muse_passcode_ui.c
++++ b/esp32/components/muse/muse_passcode_ui.c
+@@ -49,11 +49,11 @@
+ static const char *TAG = "muse_pass";
+ 
+ /* The passcode screens' colors. */
+-#define COLOR_TEXT 0xf2efff
+-#define COLOR_DIM 0x8b84a8
+-#define COLOR_CARD 0x1a1530
+-#define COLOR_FOCUS 0x2e2552
+-#define COLOR_ACCENT 0xa77dff
++#define COLOR_TEXT 0xe2dbc0
++#define COLOR_DIM 0xa0966a
++#define COLOR_CARD 0x161a0e
++#define COLOR_FOCUS 0x2c341e
++#define COLOR_ACCENT 0xe8aa28
+ #define COLOR_DANGER 0xff5c5c
+ #define COLOR_KEY_TEXT_ON 0x14102a   /* the digit on the accent-filled key under the finger */
+ #define TRAIL_OPA 150                /* the trail, of 255 (59 %) */
+diff --git a/esp32/components/muse/muse_settings_ui.c b/esp32/components/muse/muse_settings_ui.c
+index cec14f6..82ec303 100644
+--- a/esp32/components/muse/muse_settings_ui.c
++++ b/esp32/components/muse/muse_settings_ui.c
+@@ -213,12 +213,12 @@ static void scale_geometry(void)
+     s_bt_onoff = s_menu_factor > 1.0 && (nc.x > room || nc.x > s_value_w);
+ }
+ 
+-#define COLOR_TEXT 0xf2efff
+-#define COLOR_DIM 0x8b84a8
+-#define COLOR_CARD 0x1a1530
+-#define COLOR_CARD_PRESSED 0x2e2552
+-#define COLOR_ACCENT 0xa77dff
+-#define COLOR_OK 0x6ff0bf
++#define COLOR_TEXT 0xe2dbc0
++#define COLOR_DIM 0xa0966a
++#define COLOR_CARD 0x161a0e
++#define COLOR_CARD_PRESSED 0x2c341e
++#define COLOR_ACCENT 0xe8aa28
++#define COLOR_OK 0xa9c24e
+ #define COLOR_WARN 0xffb45c
+ #define COLOR_DANGER 0xff5c5c
+ 
+@@ -768,7 +768,7 @@ static lv_obj_t *switch_row(lv_obj_t *list, const char *text, bool on, lv_event_
+         wraps(t, 1);   /* its width: the flex grow's */
+         lv_obj_set_size(sw, 44, 24);
+     }
+-    muse_theme_set_style_bg_color(sw, lv_color_hex(0x3a3358), LV_PART_MAIN);
++    muse_theme_set_style_bg_color(sw, lv_color_hex(0x3c4628), LV_PART_MAIN);
+     muse_theme_set_style_bg_color(sw, lv_color_hex(COLOR_ACCENT), LV_PART_INDICATOR | LV_STATE_CHECKED);
+     if (on) {
+         lv_obj_add_state(sw, LV_STATE_CHECKED);
+@@ -821,7 +821,7 @@ static lv_obj_t *slider(lv_obj_t *list, const char *text, int lo, int hi, int va
+     lv_obj_align(s, LV_ALIGN_TOP_MID, 0, 40);
+     lv_slider_set_range(s, lo, hi);
+     lv_slider_set_value(s, value, LV_ANIM_OFF);
+-    muse_theme_set_style_bg_color(s, lv_color_hex(0x2a2345), LV_PART_MAIN);
++    muse_theme_set_style_bg_color(s, lv_color_hex(0x2a3119), LV_PART_MAIN);
+     muse_theme_set_style_bg_color(s, lv_color_hex(COLOR_ACCENT), LV_PART_INDICATOR);
+     muse_theme_set_style_bg_color(s, lv_color_hex(COLOR_TEXT), LV_PART_KNOB);
+     lv_obj_set_style_pad_all(s, 6, LV_PART_KNOB);
+@@ -1988,7 +1988,7 @@ static void build_sound_page(lv_obj_t *tile)
+     lv_obj_set_size(s_mic_bar, lv_pct(94), 10);
+     lv_obj_align(s_mic_bar, LV_ALIGN_TOP_MID, 0, 26);
+     lv_bar_set_range(s_mic_bar, 0, 60);   /* -70..-10 dBFS */
+-    muse_theme_set_style_bg_color(s_mic_bar, lv_color_hex(0x2a2345), LV_PART_MAIN);
++    muse_theme_set_style_bg_color(s_mic_bar, lv_color_hex(0x2a3119), LV_PART_MAIN);
+     lv_obj_set_style_anim_duration(s_mic_bar, 80, 0);
+     if (muse_board->epaper) {
+         lv_obj_add_flag(meter, LV_OBJ_FLAG_HIDDEN);
+@@ -2356,7 +2356,7 @@ static void build_pass_page(lv_obj_t *tile)
+     }
+     s_pass_sw = lv_switch_create(c);
+     lv_obj_set_size(s_pass_sw, 60, 32);
+-    lv_obj_set_style_bg_color(s_pass_sw, lv_color_hex(0x3a3358), LV_PART_MAIN);
++    lv_obj_set_style_bg_color(s_pass_sw, lv_color_hex(0x3c4628), LV_PART_MAIN);
+     lv_obj_set_style_bg_color(s_pass_sw, lv_color_hex(COLOR_ACCENT), LV_PART_INDICATOR | LV_STATE_CHECKED);
+     lv_obj_add_state(s_pass_sw, LV_STATE_CHECKED);
+     lv_obj_add_event_cb(s_pass_sw, on_pass_sw, LV_EVENT_VALUE_CHANGED, NULL);
+@@ -2777,7 +2777,7 @@ static lv_obj_t *step_button(lv_obj_t *parent, const char *sym, intptr_t d)
+     lv_obj_set_size(b, s_row_h - 12, s_row_h - 12);
+     lv_obj_set_style_radius(b, s_radius / 2 + 2, 0);
+     lv_obj_set_style_bg_opa(b, LV_OPA_COVER, 0);
+-    lv_obj_set_style_bg_color(b, lv_color_hex(0x3a3358), 0);
++    lv_obj_set_style_bg_color(b, lv_color_hex(0x3c4628), 0);
+     lv_obj_set_style_bg_color(b, lv_color_hex(COLOR_CARD_PRESSED), LV_STATE_PRESSED);
+     lv_obj_t *l = label(b, s_font_label, COLOR_TEXT, sym);
+     lv_obj_center(l);
+diff --git a/esp32/components/muse/muse_theme_policy.c b/esp32/components/muse/muse_theme_policy.c
+index d7c1235..832f6da 100644
+--- a/esp32/components/muse/muse_theme_policy.c
++++ b/esp32/components/muse/muse_theme_policy.c
+@@ -52,15 +52,15 @@ uint32_t muse_theme_map(const muse_theme_palette_t *p,uint32_t legacy,bool foreg
+     if(legacy==0)return foreground?(p->light?0xffffff:0):p->background;
+     /* Background tracks remain distinct without competing with labels. */
+     static const struct {uint32_t dark,light;bool surface;} colors[]={
+-        {0xf2efff,0x251e31,false},{0xf0edf8,0x251e31,false},{0xffffff,0x251e31,false},
+-        {0x8b84a8,0x62576e,false},{0xd8d2ff,0x3b2b55,false},
+-        {0xa77dff,0x6331a6,false},{0x6ff0bf,0x08734c,false},
++        {0xe2dbc0,0x251e31,false},{0xe2dbc0,0x251e31,false},{0xffffff,0x251e31,false},
++        {0xa0966a,0x62576e,false},{0xd6cfae,0x3b2b55,false},
++        {0xe8aa28,0x6331a6,false},{0xa9c24e,0x08734c,false},
+         {0xffb45c,0x8b4a04,false},{0xff5c5c,0xb52d32,false},
+-        {0x1a1530,0xf0edf7,true},{0x2e2552,0xded7ed,true},
+-        {0x140f22,0xe6e0ee,true},{0x1d1733,0xe0d9eb,true},
+-        {0x3a3358,0xafa5c2,true},{0x201a35,0xeee9f5,true},
+-        {0x3a3052,0xcac0da,true},{0x2a2345,0xd9d1e5,true},
+-        {0x171321,0xf3f0f8,true},{0x211a32,0xe5deef,true},
++        {0x161a0e,0xf0edf7,true},{0x2c341e,0xded7ed,true},
++        {0x0e1109,0xe6e0ee,true},{0x1a1f12,0xe0d9eb,true},
++        {0x3c4628,0xafa5c2,true},{0x181d10,0xeee9f5,true},
++        {0x3a4226,0xcac0da,true},{0x2a3119,0xd9d1e5,true},
++        {0x10130a,0xf3f0f8,true},{0x1c2113,0xe5deef,true},
+         {0x80bfff,0x165b9c,false},{0x64d4ff,0x006d8d,false},
+         {0xffd060,0x855400,false},{0x8b7845,0x73602c,false},
+     };
+diff --git a/esp32/components/muse/muse_turn_dot.h b/esp32/components/muse/muse_turn_dot.h
+index 19340c0..a8f886f 100644
+--- a/esp32/components/muse/muse_turn_dot.h
++++ b/esp32/components/muse/muse_turn_dot.h
+@@ -48,8 +48,8 @@
+ extern "C" {
+ #endif
+ 
+-#define MUSE_TURN_THINKING_RGB 0xE07BFFu     /* the thinking accent */
+-#define MUSE_TURN_RESPONDING_RGB 0x6FF0BFu   /* the speaking accent */
++#define MUSE_TURN_THINKING_RGB 0xC8B878u     /* the thinking accent */
++#define MUSE_TURN_RESPONDING_RGB 0xA9C24Eu   /* the speaking accent */
+ 
+ typedef enum {
+     MUSE_TURN_DOT_OFF = 0,
+diff --git a/esp32/components/muse/muse_ui.c b/esp32/components/muse/muse_ui.c
+index abfd824..1b56c3c 100644
+--- a/esp32/components/muse/muse_ui.c
++++ b/esp32/components/muse/muse_ui.c
+@@ -139,14 +139,14 @@ static const char *TAG = "muse_ui";
+ #define VOLUME_HINT_HOLD_MS 450
+ #define VOLUME_HINT_FADE_MS 250
+ 
+-#define COLOR_DIM 0x8b84a8
+-#define COLOR_CAPTION 0xd8d2ff
+-#define COLOR_RING_BG 0x140f22
+-#define COLOR_METER_OFF 0x1d1733
+-#define COLOR_ACCENT 0xa77dff
+-#define COLOR_DOT_OFF 0x464646   /* white on, #464646 off */
+-#define COLOR_DOT_ON 0xffffff
+-#define COLOR_LIT 0xf2efff
++#define COLOR_DIM 0xa0966a
++#define COLOR_CAPTION 0xd6cfae
++#define COLOR_RING_BG 0x0e1109
++#define COLOR_METER_OFF 0x1a1f12
++#define COLOR_ACCENT 0xe8aa28
++#define COLOR_DOT_OFF 0x3c4628   /* sand on, dark olive off */
++#define COLOR_DOT_ON 0xe2dbc0
++#define COLOR_LIT 0xe2dbc0
+ #define SETTINGS_TICK_S 0.25f
+ #define MENU_IDLE_CLOSE_MS 30000   /* an idle menu closes after 30 s */
+ #define STUCK_PRESS_MS 60000       /* a touch held this long stops counting as activity */
+@@ -2741,7 +2741,7 @@ static void build_volume_hint(void)
+     lv_obj_remove_style_all(s_volume_hint);
+     lv_obj_set_size(s_volume_hint, s_small ? 48 : 64,
+                     bar_height + lv_font_get_line_height(font) + pad * 3);
+-    muse_theme_set_style_bg_color(s_volume_hint, lv_color_hex(0x201a35), 0);
++    muse_theme_set_style_bg_color(s_volume_hint, lv_color_hex(0x181d10), 0);
+     lv_obj_set_style_bg_opa(s_volume_hint, LV_OPA_COVER, 0);
+     lv_obj_set_style_pad_all(s_volume_hint, pad, 0);
+     lv_obj_set_style_radius(s_volume_hint, 16, 0);
+@@ -2756,7 +2756,7 @@ static void build_volume_hint(void)
+     lv_obj_align(s_volume_bar, LV_ALIGN_BOTTOM_MID, 0, 0);
+     lv_bar_set_orientation(s_volume_bar, LV_BAR_ORIENTATION_VERTICAL);
+     lv_bar_set_range(s_volume_bar, 0, 100);
+-    muse_theme_set_style_bg_color(s_volume_bar, lv_color_hex(0x3a3052), LV_PART_MAIN);
++    muse_theme_set_style_bg_color(s_volume_bar, lv_color_hex(0x3a4226), LV_PART_MAIN);
+     muse_theme_set_style_bg_color(s_volume_bar, lv_color_hex(COLOR_ACCENT), LV_PART_INDICATOR);
+     lv_obj_set_style_radius(s_volume_bar, LV_RADIUS_CIRCLE, LV_PART_MAIN);
+     lv_obj_set_style_radius(s_volume_bar, LV_RADIUS_CIRCLE, LV_PART_INDICATOR);
+@@ -2785,7 +2785,7 @@ static void build_overlays(void)
+         lv_obj_t *d = lv_obj_create(scr);
+         lv_obj_remove_style_all(d);
+         lv_obj_set_size(d, dg.dot_d, dg.dot_d);
+-        lv_obj_set_style_radius(d, LV_RADIUS_CIRCLE, 0);
++        lv_obj_set_style_radius(d, 0, 0);   /* square: the field look */
+         lv_obj_set_style_bg_opa(d, LV_OPA_COVER, 0);
+         muse_theme_set_style_bg_color(d, lv_color_hex(COLOR_DOT_OFF), 0);
+         lv_obj_remove_flag(d, LV_OBJ_FLAG_CLICKABLE);
+@@ -2804,7 +2804,7 @@ static void build_overlays(void)
+     s_camera_hint = lv_btn_create(scr);
+     lv_obj_set_size(s_camera_hint, 244, 46);
+     lv_obj_align(s_camera_hint, LV_ALIGN_BOTTOM_MID, 0, -20);
+-    muse_theme_set_style_bg_color(s_camera_hint, lv_color_hex(0x201a35), 0);
++    muse_theme_set_style_bg_color(s_camera_hint, lv_color_hex(0x181d10), 0);
+     lv_obj_set_style_bg_opa(s_camera_hint, LV_OPA_90, 0);
+     muse_theme_set_style_border_color(s_camera_hint, lv_color_hex(COLOR_ACCENT), 0);
+     lv_obj_set_style_border_width(s_camera_hint, 2, 0);
+@@ -2856,7 +2856,7 @@ static void build_overlays(void)
+     lv_obj_set_style_pad_row(s_notify_card, s_small ? 6 : 14, 0);
+     lv_obj_set_style_radius(s_notify_card, s_small ? 10 : 24, 0);
+     lv_obj_set_style_bg_opa(s_notify_card, LV_OPA_COVER, 0);
+-    lv_obj_set_style_bg_color(s_notify_card, lv_color_hex(0x1a1530), 0);
++    lv_obj_set_style_bg_color(s_notify_card, lv_color_hex(0x161a0e), 0);
+     lv_obj_set_style_border_color(s_notify_card, lv_color_hex(COLOR_ACCENT), 0);
+     lv_obj_set_style_border_width(s_notify_card, 2, 0);
+     lv_obj_add_flag(s_notify_card, LV_OBJ_FLAG_CLICKABLE | LV_OBJ_FLAG_HIDDEN);
+@@ -2906,7 +2906,7 @@ static void build_overlays(void)
+     lv_obj_set_style_pad_row(s_pair, s_small ? 4 : 10, 0);
+     lv_obj_set_style_radius(s_pair, s_small ? 10 : 24, 0);
+     lv_obj_set_style_bg_opa(s_pair, LV_OPA_COVER, 0);
+-    muse_theme_set_style_bg_color(s_pair, lv_color_hex(0x1a1530), 0);
++    muse_theme_set_style_bg_color(s_pair, lv_color_hex(0x161a0e), 0);
+     muse_theme_set_style_border_color(s_pair, lv_color_hex(COLOR_ACCENT), 0);
+     lv_obj_set_style_border_width(s_pair, 2, 0);
+     lv_obj_remove_flag(s_pair, LV_OBJ_FLAG_SCROLLABLE);
+diff --git a/esp32/components/muse/muse_video.c b/esp32/components/muse/muse_video.c
+index b4d464e..8769214 100644
+--- a/esp32/components/muse/muse_video.c
++++ b/esp32/components/muse/muse_video.c
+@@ -3893,12 +3893,12 @@ static void build(void)
+     lv_obj_remove_flag(s_root, LV_OBJ_FLAG_SCROLLABLE | LV_OBJ_FLAG_CLICKABLE);
+     s_title = lv_label_create(s_root);
+     lv_obj_set_style_text_font(s_title, &lv_font_montserrat_20, 0);
+-    lv_obj_set_style_text_color(s_title, lv_color_hex(0xa77dff), 0);
++    lv_obj_set_style_text_color(s_title, lv_color_hex(0xe8aa28), 0);
+     lv_label_set_text(s_title, "PHONE CAMERA");
+     lv_obj_align(s_title, LV_ALIGN_CENTER, 0, -24);
+     s_caption = lv_label_create(s_root);
+     lv_obj_set_style_text_font(s_caption, &lv_font_montserrat_20, 0);
+-    lv_obj_set_style_text_color(s_caption, lv_color_hex(0xf2efff), 0);
++    lv_obj_set_style_text_color(s_caption, lv_color_hex(0xe2dbc0), 0);
+     lv_obj_set_style_text_align(s_caption, LV_TEXT_ALIGN_CENTER, 0);
+     lv_obj_set_width(s_caption, muse_board->width * 3 / 4);
+     lv_label_set_long_mode(s_caption, LV_LABEL_LONG_MODE_WRAP);
