@@ -3,6 +3,7 @@
 // them, drawing either look, recolouring, the exports. So only a change to the layout (the word, the carpet, the colours, the
 // proportions, the seed, the look) asks the engine; the carpet feel, the number of knots and the inks answer at once.
 // Layouts are kept (the last twelve), so going back to one is instant too.
+import { knitColours, drawKnit } from "./knit.js";
 import { prepare, readKnots, tie, drawFlat, drawKnots, flatSvg, knotSvg, tint, setChunk } from "./live.js";
 
 const $ = (id) => document.getElementById(id);
@@ -21,7 +22,7 @@ const T = {
   laying: ["פורש את השטיח", "Laying out the carpet"], knots: ["קשרים", "knots"], pieces: ["חלקים", "pieces"], seedw: ["זרע", "seed"], ready: ["מוכן", "Ready"], live: ["חי", "Live"], s: ["ש׳", "s"], ms: ["מ״ש", "ms"],
   svgk: ["SVG וקטורי: כל קשר צורה, כל דיו בשכבה משלה ב-Multiply", "Vector SVG: every knot a shape, each ink its own Multiply layer"], svgf: ["SVG וקטורי, כל דיו בשכבה משלה ב-Multiply", "Vector SVG, each ink its own Multiply layer"],
   writing: ["כותב SVG", "Writing SVG"], svgsaved: ["ה-SVG נשמר", "SVG saved"], drawing: ["מצייר PNG", "Drawing PNG"], pngsaved: ["ה-PNG נשמר", "PNG saved"], stopped: ["משהו נעצר", "Something stopped"],
-  pngw: ["רוחב ה-PNG", "PNG width"], riso: ["אפקט ריזו", "Riso effect"], back: ["חזרה לשטיח", "Back to the carpet"],
+  pngw: ["רוחב ה-PNG", "PNG width"], stitches: ["תפרים", "stitches"], pngonly: ["סרוג: PNG בלבד. כל תפר מצויר בשיידר", "Knit: PNG only. Every stitch is drawn by a shader"], riso: ["אפקט ריזו", "Riso effect"], back: ["חזרה לשטיח", "Back to the carpet"],
   risohint: ["השטיח החי עובר במכונת הריזו. כל שינוי בשטיח מודפס מחדש.", "The live carpet runs through the riso press. Every change to the carpet is printed again."], compose: ["קומפוזיטור", "Composer"], title: ["שטיחים", "CARPETS"], yes: ["כן", "Yes"], no: ["לא", "No"],
 };
 const t = (k) => (T[k] || [k, k])[LANG === "en" ? 1 : 0];
@@ -30,7 +31,7 @@ const isLatin = (c) => /[A-Z0-9]/.test(c);
 const WAYS_T = { classic: ["קלאסי", "Classic"], night: ["לילה", "Night"], garden: ["גן", "Garden"], wine: ["יין", "Wine"], sea: ["ים", "Sea"] };
 const WAY_HE = new Proxy({}, { get: (_, k) => (WAYS_T[k] ? L2(...WAYS_T[k]) : k) });
 const FMTS = [["post", "4:5"], ["story", "9:16"], ["a3", "A3"]];
-const LOOKS_T = [["knotted", "קשור", "Knotted"], ["print", "הדפס", "Print"]];
+const LOOKS_T = [["knotted", "קשור", "Knotted"], ["knit", "סרוג", "Knit"], ["print", "הדפס", "Print"]];
 const SHAPES_T = [["cut", "חתוך", "Cut"], ["round", "עגול", "Round"], ["square", "מרובע", "Square"]];
 const GUARDS_T = [["2", "כולם", "All"], ["1", "פחות", "Fewer"], ["0", "בלי", "None"]];
 const pick = (arr) => arr.map(([k, he, en]) => [k, L2(he, en)]);
@@ -42,13 +43,13 @@ const PART_HE = {
   corner: ["פינות", { quarter: "רבעי מדליון", spandrel: "משולשים", rosette: "רוזטות", none: "בלי" }],
   pendant: ["תליונים", { yes: "כן", no: "לא" }],
 };
-const PROP_EN = { border: "Border width", motif: "Motif size", letters: "Letter size", repeat: "Repeats", outline: "Outlines", dens: "The small word", abr: "Tone bands", lobes: "Lobes (0 as designed)", margin: "Paper margin", fringe: "Fringe", fillup: "Fill the field",
+const PROP_EN = { stitches: "Stitches across (knit)", halo: "Fuzz (knit)", strays: "Stray threads (knit)", border: "Border width", motif: "Motif size", letters: "Letter size", repeat: "Repeats", outline: "Outlines", dens: "The small word", abr: "Tone bands", lobes: "Lobes (0 as designed)", margin: "Paper margin", fringe: "Fringe", fillup: "Fill the field",
   knots: "Knots across", hand: "Hand", knot_gap: "Gap between knots", pile: "Pile shadow", wool_depth: "Wool colour", wear: "Wear", fade: "Fade" };
 const PART_EN = { border: "Border", ground: "Ground", centre: "Centre", field: "Field", corner: "Corners", pendant: "Pendants" };
 const PROPS = [["fillup", "מילוי השדה", 1, 2], ["border", "רוחב הגבול", 1, 2], ["motif", "גודל המוטיב", 1, 2], ["letters", "גודל האותיות", 1, 2], ["repeat", "חזרות", 1, 2], ["outline", "קווי מתאר", 1, 2],
   ["dens", "המילה הקטנה", 1, 2], ["abr", "פסי גוון", 1, 2], ["lobes", "אונות (0 כפי שעוצב)", 0, 0], ["margin", "שולי נייר", 26, 0], ["fringe", "פרנזים", 49, 0]];
 // the carpet feel. "layout": the engine lays the carpet out again (dyed wool changes the recipes); the rest is tied on the page
-const FEEL = [["knots", "קשרים לרוחב", 320, 0, 160, 600], ["hand", "יד", 0.5, 2, 0, 1], ["knot_gap", "רווח בין קשרים", 0.2, 2, 0, 0.45], ["pile", "צל ערמה", 0.2, 2, 0, 0.5],
+const FEEL = [["stitches", "תפרים לרוחב (סרוג)", 150, 0, 60, 320], ["halo", "שיער צמר (סרוג)", 0.5, 2, 0, 1], ["strays", "חוטים תועים (סרוג)", 0.3, 2, 0, 1], ["knots", "קשרים לרוחב", 320, 0, 160, 600], ["hand", "יד", 0.5, 2, 0, 1], ["knot_gap", "רווח בין קשרים", 0.2, 2, 0, 0.45], ["pile", "צל ערמה", 0.2, 2, 0, 0.5],
   ["wool_depth", "צבע צמר", 1, 2, 0, 1, "layout"], ["wear", "שחיקה", 0, 2, 0, 1], ["fade", "דהייה", 0, 2, 0, 1]];
 
 const state = {
@@ -56,7 +57,7 @@ const state = {
   props: Object.fromEntries(PROPS.map(([k, , d]) => [k, d])), feel: Object.fromEntries(FEEL.map(([k, , d]) => [k, d])), parts: {}, inks: {}, paper: "#F2EDE1",
 };
 let CAT = null, PATHS = null;
-let G = null, K = null, shownKey = "", wantKey = "";          // the carpet on the sheet (its geometry, and its knots when knotted)
+let KN = null; let G = null, K = null, shownKey = "", wantKey = "";          // the carpet on the sheet (its geometry, and its knots when knotted)
 const LAYOUTS = new Map();          // layout key -> prepared geometry, the last twelve
 let failedKey = "", inFlight = false, diceWanted = false, frame = 0, workingTimer = 0, lastMs = 0;
 
@@ -172,8 +173,8 @@ function once() {
   $("zoom").addEventListener("click", () => { const z = $("zoom").getAttribute("aria-pressed") !== "true"; $("zoom").setAttribute("aria-pressed", String(z)); place(); });
 }
 function feelOn() {
-  $("feel-group").classList.toggle("off", state.look !== "knotted"); $("feel-group").open = state.look === "knotted";
-  $("export-hint").textContent = t(state.look === "knotted" ? "svgk" : "svgf");
+  const woven = state.look !== "print"; $("feel-group").classList.toggle("off", !woven); $("feel-group").open = woven;
+  $("export-hint").textContent = state.look === "knit" ? t("pngonly") : t(state.look === "knotted" ? "svgk" : "svgf");
 }
 
 // ---------------------------------------------------------------- what the engine is asked: the layout only
@@ -185,9 +186,10 @@ function wordError(w) {
   return new Set([...w].map(isLatin)).size > 1 ? t("mix") : "";
 }
 function layoutRequest() {
-  const r = { carpet: state.carpet, word: state.word, shaped: state.shaped === "1", fmt: state.fmt, way: state.way, seed: state.seed, look: state.look, guards: +state.guards, ...state.props };
+  const look = state.look === "knit" ? "knotted" : state.look;          // knit is read from the same wool colours as knotted
+  const r = { carpet: state.carpet, word: state.word, shaped: state.shaped === "1", fmt: state.fmt, way: state.way, seed: state.seed, look, guards: +state.guards, ...state.props };
   r.lobes = Math.round(r.lobes);
-  if (state.look === "knotted") Object.assign(r, { knots: 320, wool_depth: state.feel.wool_depth });          // the layout knows only that it is knotted, not how finely
+  if (look === "knotted") Object.assign(r, { knots: 320, wool_depth: state.feel.wool_depth });          // the layout knows only that it is knotted, not how finely
   if (state.carpet === "compose") r.parts = { ...state.parts };
   return r;
 }
@@ -246,17 +248,27 @@ async function show(g, key) {
     if (!g.ties.has(nx)) g.ties.set(nx, call("tie_inputs", [{ nx, width: g.meta.width, height: g.meta.height, box: g.meta.box, fringe: g.meta.fringe, seed: g.meta.seed }]));
     const R = await g.ties.get(nx);
     if (wantKey !== key || knotsNow() !== nx) { update(); return; }          // something else is wanted by now
-    K = tie(g, g.reads.get(nx), R, feelNow());
-  } else K = null;
+    K = tie(g, g.reads.get(nx), R, feelNow()); KN = null;
+  } else if (state.look === "knit") {
+    const nx = Math.round(state.feel.stitches), ny = Math.round(nx * g.meta.height / g.meta.width);
+    if (!g.reads.has(nx)) g.reads.set(nx, readKnots(g, nx));
+    KN = knitColours(g, g.reads.get(nx), nx, ny, state.inks, state.paper); K = null;
+  } else { K = null; KN = null; }
   G = g; shownKey = key; drawStage(); lastMs = performance.now() - t0;
   const c_ = CAT.carpets.find((c) => c[0] === state.carpet); const name = LANG === "en" ? c_[1].split(" · ")[0] : c_[2];
-  const note = K ? `${K.meta.count.toLocaleString("en-US")} ${t("knots")} · ${K.nx}×${K.ny}` : `${G.meta.pieces.toLocaleString("en-US")} ${t("pieces")}`;
+  const note = K ? `${K.meta.count.toLocaleString("en-US")} ${t("knots")} · ${K.nx}×${K.ny}` : KN ? `${(KN.nx * KN.ny).toLocaleString("en-US")} ${t("stitches")} · ${KN.nx}×${KN.ny}` : `${G.meta.pieces.toLocaleString("en-US")} ${t("pieces")}`;
   $("facts").textContent = `${name} · ${state.word} · ${WAY_HE[state.way]} · ${t("seedw")} ${state.seed} · ${note}`;
   setStatus(fresh ? `${t("ready")} · ${(((G.layoutMs || 0) + lastMs) / 1000).toFixed(1)} ${t("s")}` : `${t("live")} · ${Math.max(1, Math.round(lastMs))} ${t("ms")}`, false);
-  $("export-svg").disabled = $("export-png").disabled = false;
+  $("export-png").disabled = false; $("export-svg").disabled = !!KN;
   if (fresh) settle();
 }
 function redraw() { if (G) drawStage(); }
+// the carpet on a canvas of w x h pixels, in whichever look is on
+function paint(ctx, w, h) {
+  const W = G.meta.width;
+  if (KN) drawKnit(ctx, w, h, KN, state.paper, { halo: state.feel.halo, strays: state.feel.strays, seed: state.seed + 1 });
+  else if (K) drawKnots(ctx, w / W, K, state.inks, state.paper); else drawFlat(ctx, w / W, G, state.inks, state.paper);
+}
 
 // ---------------------------------------------------------------- the riso press, on the same page
 // RISO PRESS (riso/index.html, the press of ormitus.com/risomitus) runs in a frame of this page. Its source is a canvas
@@ -268,7 +280,7 @@ async function risoFeed() {
   if (!risoOpen || !G || !risoReady) return;
   const W = G.meta.width, H = G.meta.height; risoSrc = risoSrc || document.createElement("canvas");
   const h = Math.round(RISO_W * H / W); if (risoSrc.width !== RISO_W || risoSrc.height !== h) { risoSrc.width = RISO_W; risoSrc.height = h; }
-  const ctx = risoSrc.getContext("2d"); if (K) drawKnots(ctx, RISO_W / W, K, state.inks, state.paper); else drawFlat(ctx, RISO_W / W, G, state.inks, state.paper);
+  paint(risoSrc.getContext("2d"), RISO_W, h);
   const bmp = await createImageBitmap(risoSrc);
   $("riso-frame").contentWindow.postMessage({ haim: "src", bmp, paper: state.paper, inks: ["pink", "yellow", "aqua", "blue"].map((k) => state.inks[k]) }, "*", [bmp]);
 }
@@ -291,8 +303,7 @@ function drawStage() {
   place();
   const dpr = Math.min(window.devicePixelRatio || 1, 2), w = Math.max(1, Math.min(4096, Math.round(r.width * dpr))), h = Math.round(w * H / W);
   if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
-  const ctx = cv.getContext("2d");
-  if (K) drawKnots(ctx, w / W, K, state.inks, state.paper); else drawFlat(ctx, w / W, G, state.inks, state.paper);
+  paint(cv.getContext("2d"), w, h);
   cv.hidden = false; $("riso").disabled = false; if (risoOpen) risoFeed();
 }
 function place() {
@@ -307,7 +318,7 @@ function place() {
 function settle() { const s = $("sheet"); s.classList.remove("settle"); void s.offsetWidth; s.classList.add("settle"); }
 
 // ---------------------------------------------------------------- export
-function fileName(ext) { return `${state.carpet}_${state.word}_${state.way}_${state.seed}${K ? "_knotted" : ""}.${ext}`; }
+function fileName(ext) { return `${state.carpet}_${state.word}_${state.way}_${state.seed}${K ? "_knotted" : KN ? "_knit" : ""}.${ext}`; }
 // on a Claude page a file is offered through the page's downloads capability (the viewer confirms); served locally, the browser saves it
 let DL = null; try { window.claude?.use?.("downloads").then((d) => { DL = d; }, () => {}); } catch {}
 function download(blob, name) {
@@ -322,8 +333,7 @@ function exportSvg() {
 }
 function exportPng() {
   const W = G.meta.width, H = G.meta.height, w = +$("png-width").value, cv = document.createElement("canvas"); cv.width = w; cv.height = Math.round(w * H / W);
-  setStatus(t("drawing"), true); const ctx = cv.getContext("2d");
-  if (K) drawKnots(ctx, w / W, K, state.inks, state.paper); else drawFlat(ctx, w / W, G, state.inks, state.paper);
+  setStatus(t("drawing"), true); paint(cv.getContext("2d"), cv.width, cv.height);
   cv.toBlob((b) => { download(b, fileName("png")); setStatus(t("pngsaved"), false); }, "image/png");
 }
 
@@ -336,6 +346,6 @@ const pathsReady = loadPaths();
 new ResizeObserver(() => place()).observe($("sheet-wrap")); place();          // the sheet has its place from the first moment, before the engine is ready
 window.haimDebug = {          // for the tests (test.html)
   call, state, update, setChunk, prepare, readKnots, tie, drawFlat, drawKnots, flatSvg, knotSvg, tint, exportSvgText, LAYOUTS,
-  risoShow, risoPress, get G() { return G; }, get K() { return K; }, get shownKey() { return shownKey; }, get lastMs() { return lastMs; }, get busy() { return inFlight || !!frame; },
+  risoShow, risoPress, get KN() { return KN; }, get G() { return G; }, get K() { return K; }, get shownKey() { return shownKey; }, get lastMs() { return lastMs; }, get busy() { return inFlight || !!frame; },
   get settled() { return !inFlight && !frame && shownKey === wantKey; },
 };
