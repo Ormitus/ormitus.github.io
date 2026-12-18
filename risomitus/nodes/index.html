@@ -28,6 +28,42 @@
   #rack{grid-row:2;grid-column:1/-1;max-height:44vh;overflow:auto;border-top:1px solid #8f8879;
     background:linear-gradient(180deg,#e6e1d6 0,#d7d1c4 30%,#c9c2b3 100%);box-shadow:inset 0 1px 0 #fffdf6}
 
+  /* seeing the print: the rack folds to one bar, full view hides everything but the sheet */
+  body.rackclosed #drums,body.rackclosed .addrow,body.rackclosed .rackbar .mods,body.rackclosed .rackbar .modlab{display:none}
+  body.rackclosed .rackbar{border-bottom:0;box-shadow:none}
+  #chips{display:none;gap:6px;flex-wrap:wrap;align-items:center;flex:1}
+  body.rackclosed #chips{display:flex}
+  .chip{display:inline-flex;align-items:center;gap:6px;padding:3px 10px 3px 6px;border-radius:14px;cursor:pointer;font-size:11px;
+    border:1px solid #8f8879;background:linear-gradient(180deg,#ebe6da,#d6cfc0);box-shadow:inset 0 1px 0 #fffdf6;color:#2b2721;direction:ltr}
+  .chip.muted{opacity:.45}
+  .chip .cyl{width:14px;height:18px;filter:none;display:inline-block}
+  .chip .cyl::after{inset:3px 0 1px}
+  .chip .cyl::before{height:5px}
+  html body.view{grid-template-columns:minmax(0,1fr)!important;grid-template-rows:minmax(0,1fr)!important}
+  html body.view #panel,html body.view #rack,html body.view #tabs,html body.view .tabs{display:none!important}
+  html body.view #stage{grid-column:1/-1!important;grid-row:1/-1!important}
+  #viewexit{display:none;position:absolute;top:14px;inset-inline-end:14px;z-index:6}
+  body.view #viewexit{display:block}
+  #viewbtn[aria-pressed=true]{box-shadow:inset 0 2px 3px #0005}
+  #hello{position:absolute;z-index:5;inset-inline:0;bottom:22px;margin:auto;width:min(420px,calc(100% - 40px));box-sizing:border-box;
+    padding:16px 18px;border-radius:10px;background:linear-gradient(180deg,#efebe1,#ddd7ca);border:1px solid #8f8879;
+    box-shadow:0 14px 40px #0006,inset 0 1px 0 #fffdf6;color:#2b2721}
+  #hello b{font-size:16px;font-weight:600}
+  #hello p{margin:4px 0 12px;font-size:13px;color:#4c463c}
+  #hello .row{display:flex;gap:8px}
+  #hello .go,#hello .go:hover{background-image:linear-gradient(180deg,#4f9a52 0,#357a38 100%)!important;color:#f2fbef!important;border-color:#1f4a22!important}
+  #hello[hidden],body.view #hello{display:none}
+  #dropveil{position:fixed;inset:0;z-index:40;display:none;place-items:center;background:#1a1814b3;backdrop-filter:blur(2px)}
+  #dropveil>div{display:flex;flex-direction:column;align-items:center;gap:6px;padding:34px 44px;border-radius:14px;color:#f2eee4;
+    border:2px dashed #e7e3da99;pointer-events:none}
+  #dropveil b{font-size:22px;font-weight:600}
+  #dropveil span{font-size:13px;color:#d4cec2}
+  #dropveil .busymsg{display:none;border-style:solid;border-color:transparent}
+  body.dragging #dropveil,body.busy #dropveil{display:grid}
+  body.busy #dropveil>div:first-child{display:none}
+  body.busy #dropveil .busymsg{display:flex}
+  .filebtn{grid-column:1/-1;display:block;text-align:center;cursor:pointer}
+
   /* inspector */
   #insp{margin-top:16px}
   #insp h2{margin:0 0 2px;font-size:17px;font-weight:400}
@@ -125,6 +161,7 @@
     #stage{grid-row:1!important;grid-column:1!important}
     #rack{grid-row:2;max-height:34dvh}
     #panel{grid-row:3!important;grid-column:1!important}
+    body.rackclosed{grid-template-rows:58dvh auto minmax(0,1fr)!important}
   }
 </style>
 <style>@font-face{
@@ -726,14 +763,21 @@ global.RISOKIT = {
 
 <div id="stage">
   <div id="stagemsg">מפעיל את המכונה…</div>
+  <div id="hello" hidden>
+    <b>מתחילים מתמונה</b>
+    <p>גררו לכאן תמונה, והיא תתפרק לתופי ריזו, כל אחד עם גריין רותח בלופ.</p>
+    <div class="row"><button class="b go" id="hellogo">בחירת תמונה</button><button class="b" id="hellox" aria-label="סגירה">לא עכשיו</button></div>
+  </div>
+  <button class="b" id="viewexit" title="Esc">יציאה ממסך מלא</button>
 </div>
+<div id="dropveil" aria-hidden="true"><div><b>שחררו את התמונה</b><span>היא תתפרק לתופים, עם גריין בלופ</span></div><div class="busymsg"><b>מפרק…</b><span>בוחר דיו ומפריד</span></div></div>
 
 <div id="panel">
  <div id="panelscroll">
   <div class="head">
     <h1>צמתים</h1>
     <p>לכל תוף מקור משלו — הם נפגשים רק על הדף</p>
-    <nav class="tabs" aria-label="Systems"><a href="../?v=9318d7d">ריזו<small>מכונת דפוס</small></a><a href="../gradient/?v=9318d7d">פטרנים<small>פטרנים מאותיות</small></a><a href="../objects/?v=9318d7d">אובייקטים<small>מילים כחפצים</small></a><a href="./" aria-current="page">צמתים<small>תוף ← מקור</small></a><a href="../carpets/?v=9318d7d">שטיחים<small>מילה כשטיח</small></a><a href="../grain/?v=9318d7d">גרעין<small>הדפס מגורען</small></a></nav><div class="build" title="Build version">18.12 14:47 · 9318d7d</div>
+    <nav class="tabs" aria-label="Systems"><a href="../?v=fbe5b6a">ריזו<small>מכונת דפוס</small></a><a href="../gradient/?v=fbe5b6a">פטרנים<small>פטרנים מאותיות</small></a><a href="../objects/?v=fbe5b6a">אובייקטים<small>מילים כחפצים</small></a><a href="./" aria-current="page">צמתים<small>תוף ← מקור</small></a><a href="../carpets/?v=fbe5b6a">שטיחים<small>מילה כשטיח</small></a><a href="../grain/?v=fbe5b6a">גרעין<small>הדפס מגורען</small></a></nav><div class="build" title="Build version">18.12 17:24 · fbe5b6a</div>
   </div>
   <div id="insp"></div>
   <div id="lamp" role="status"></div>
@@ -748,7 +792,9 @@ global.RISOKIT = {
 <section id="rack" aria-label="תופים">
   <div class="rackbar">
     <button class="b go" id="decomp" title="טוען תמונה ומפרק אותה לתופים, כל אחד עם גריין רותח">פרק תמונה</button>
-    <span class="lab">מודולטורים</span>
+    <button class="b" id="racktog" aria-expanded="false" aria-controls="drums">שרשראות</button>
+    <div id="chips" aria-label="תופים"></div>
+    <span class="lab modlab">מודולטורים</span>
     <div class="mods" id="mods"></div>
     <div class="transport">
       <span class="lcd" id="time">0.00</span>
@@ -760,6 +806,7 @@ global.RISOKIT = {
       <select id="paper" title="נייר"></select>
       <button class="b" id="machine" aria-pressed="false" title="פותח את לוח המכונה: רשת, פגמים, נייר">לוח המכונה</button>
       <button class="b" id="link" title="מעתיק קישור למתכון הזה">קישור</button>
+      <button class="b" id="viewbtn" aria-pressed="false" title="F">מסך מלא</button>
     </div>
   </div>
   <div id="drums"></div>
@@ -1250,12 +1297,12 @@ function buildInsp(){ const host=$("insp"); host.innerHTML="";
       const inp=r.querySelector("input,textarea"); inp.value=n.p[d.k]; inp.onfocus=()=>snap(); inp.oninput=e=>{ n.p[d.k]=e.target.value; refresh(true); }; }
     else if(d.type==="drum"){ r.innerHTML=`<label for="${id}">${d.label}</label><select id="${id}">${G.drums.map((dd,i)=>i===j?"":`<option value="${i}"${+n.p.drum===i?" selected":""}>תוף ${i+1} · ${dd.ink}</option>`).join("")}</select>`;
       r.querySelector("select").onchange=e=>{ snap(); n.p.drum=+e.target.value; refresh(true); }; }
-    else if(d.type==="imgfile"){ r.innerHTML=`<label for="${id}">${d.label}</label><input id="${id}" type="file" accept="image/*" style="grid-column:1/-1;font-size:11px">`
+    else if(d.type==="imgfile"){ r.innerHTML=`<label for="${id}">${d.label}</label><label class="b filebtn">${n.p.img&&IMGS[n.p.img]?"החלפת תמונה":"בחירת תמונה"}<input id="${id}" type="file" accept="image/*" hidden></label>`
         +`<span class="hint" style="grid-column:1/-1;margin:0">${n.p.img&&IMGS[n.p.img]?"מוחלפת בכל התופים שמפרידים אותה":"בחר תמונה"}</span>`;
       r.querySelector("input").onchange=async e=>{ const f=e.target.files[0]; if(!f) return; const {url}=await fileToSheet(f); snap();
         const old=n.p.img, id=addImg(url); G.drums.forEach(dd=>{ const s0=dd.chain[0]; if(s0.type==="sep"&&(s0===n||(old&&s0.p.img===old))) s0.p.img=id; });
         saveImgs(); refresh(); }; }
-    else if(d.type==="file"){ r.innerHTML=`<label for="${id}">${d.label}</label><input id="${id}" type="file" accept="${d.accept}" style="grid-column:1/-1;font-size:11px">`;
+    else if(d.type==="file"){ r.innerHTML=`<label for="${id}">${d.label}</label><label class="b filebtn">בחירת קובץ<input id="${id}" type="file" accept="${d.accept}" hidden></label>`;
       r.querySelector("input").onchange=e=>{ const f=e.target.files[0]; if(!f) return; const url=URL.createObjectURL(f);
         if(n.type==="video"){ const v=document.createElement("video"); v.muted=true; v.loop=true; v.playsInline=true; v.src=url; v._v=Date.now();
           v.oncanplay=()=>{ v.play().catch(()=>{}); refresh(true); }; media[n.id]=v; }
@@ -1317,7 +1364,7 @@ function liveInsp(){ if(sel.kind!=="node") return; const at=nodeById(sel.node); 
 
 /* ================================================================= loop */
 let dirty=true, thumbsDue=true, lastTick=0, lastThumb=0;
-function refresh(light){ dirty=true; thumbsDue=true; autosave(); if(!light){ buildRack(); buildInsp(); } }
+function refresh(light){ dirty=true; thumbsDue=true; autosave(); if(!light){ buildRack(); buildInsp(); buildChips(); hello(); } }
 const hasVideo=()=>G.drums.some(d=>d.chain.some(n=>n.type==="video"&&media[n.id]));
 function tick(now){
   if(playing){ const dt=lastTick?(now-lastTick)/1000:0; t=(t+dt)%G.loop; dirty=true; }
@@ -1355,7 +1402,9 @@ function chooseInks(cv,want){
   const top=byL.slice(0,Math.max(5,Math.round(N*.03))).map(x=>px[x[1]]);
   const avg=[0,1,2].map(ch=>top.reduce((a,c)=>a+c[ch],0)/top.length);
   const enc=v=>Math.round(255*(v<=.0031308?v*12.92:1.055*Math.pow(v,1/2.4)-.055));
-  const paperHex=RISOKIT.snapPaper("#"+avg.map(v=>enc(v).toString(16).padStart(2,"0")).join("")).hex;
+  // a strongly coloured "brightest" is an ink (black on orange), not a paper: then the light neutral stock
+  const s8=avg.map(enc);
+  const paperHex=RISOKIT.snapPaper((Math.max(...s8)-Math.min(...s8))/255>.4?"#f2ede1":"#"+s8.map(v=>v.toString(16).padStart(2,"0")).join("")).hex;
   const pap=[1,3,5].map(i=>lin1(parseInt(paperHex.slice(i,i+2),16)));
   // targets: optical density against that paper, on a fixed sample
   let seed=7; const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
@@ -1363,15 +1412,19 @@ function chooseInks(cv,want){
   const cand=INKS.map(([n,h])=>({n,A:absorb(h)}));
   const f=(c,a)=>-Math.log(Math.max(1e-4,1-c*a));
   const Ys=Y.slice(0,300);
-  // fluorescent and metallic drums are specials: a standard ink that does the same job wins the tie
+  // fluorescent and metallic drums are specials: a standard ink that does the same job wins the tie.
+  // MU charges every unit of ink coverage: three inks overprinted into a dark read as coloured dots
+  // on a real screen, so one Black has to beat yellow + pink + blue (measured: 0.1 picks the true inks
+  // on the 3-ink test sheet and Black + Apricot on a black-on-orange poster; 0.03 picked neither)
+  const MU=.1;
   const special=n=>/Fluorescent|Metallic/.test(n);
   const err=(set,YY)=>{ YY=YY||Y; let e=0; const n=set.length;
     for(const y of YY){ const c=new Float32Array(n); const r=[-y[0],-y[1],-y[2]];
       for(let it=0;it<10;it++) for(let k=0;k<n;k++){ const A=set[k].A, o=c[k];
         const d=[0,1,2].map(ch=>A[ch]/Math.max(1e-3,1-o*A[ch]));
-        let v=o-(r[0]*d[0]+r[1]*d[1]+r[2]*d[2]+.015)/Math.max(1e-4,d[0]*d[0]+d[1]*d[1]+d[2]*d[2]);
+        let v=o-(r[0]*d[0]+r[1]*d[1]+r[2]*d[2]+MU/2)/Math.max(1e-4,d[0]*d[0]+d[1]*d[1]+d[2]*d[2]);
         v=v<0?0:v>1?1:v; for(let ch=0;ch<3;ch++) r[ch]+=f(v,A[ch])-f(o,A[ch]); c[k]=v; }
-      e+=r[0]*r[0]+r[1]*r[1]+r[2]*r[2]; }
+      let cs=0; for(let k=0;k<n;k++) cs+=c[k]; e+=r[0]*r[0]+r[1]*r[1]+r[2]*r[2]+MU*cs; }
     return e/YY.length*(1+.04*set.filter(c=>special(c.n)).length); };
   // rank every candidate on 300 pixels, then decide among the best few on all 1,500
   const pick=(base,slot)=>{ const ranked=cand.filter(c=>!base.includes(c))
@@ -1386,19 +1439,28 @@ function chooseInks(cv,want){
     chosen.push(best); prev=be;
   }
   // swap pass: replace any chosen ink with any other while that lowers the error
-  for(let round=0;round<3;round++){ let better=false;
+  const swaps=()=>{ for(let round=0;round<3;round++){ let better=false;
     for(let i=0;i<chosen.length;i++){ const [e,c]=pick(chosen,i); if(e<prev-1e-7){ chosen[i]=c; prev=e; better=true; } }
-    if(!better) break; }
+    if(!better) break; } };
+  swaps();
+  // automatic: greedy can open with a wrong ink and need an extra drum to recover; once the swaps
+  // fixed the rest, drop any drum whose absence costs under 12%
+  if(!want) for(let go=true;go&&chosen.length>2;){ go=false; let best=null;
+    for(let i=0;i<chosen.length;i++){ const e=err(chosen.filter((_,k)=>k!==i)); if(!best||e<best[0]) best=[e,i]; }
+    if((best[0]-prev)/best[0]<.12){ chosen.splice(best[1],1); prev=best[0]; swaps(); go=true; } }
   chosen.sort((a,b)=>lumOfHex(inkHex(b.n))-lumOfHex(inkHex(a.n)));
   return {paper:paperHex, inks:chosen.map(c=>c.n), residual:prev};
 }
 const lumOfHex=h=>{ const c=[1,3,5].map(i=>lin1(parseInt(h.slice(i,i+2),16))); return .2126*c[0]+.7152*c[1]+.0722*c[2]; };
 let decompWant=0;
 const decompFile=document.createElement("input"); decompFile.type="file"; decompFile.accept="image/*"; decompFile.hidden=true; document.body.appendChild(decompFile);
-decompFile.onchange=async()=>{ const f=decompFile.files[0]; decompFile.value=""; if(!f) return;
-  $("decomp").textContent="מפרק…"; $("decomp").disabled=true; await new Promise(r=>setTimeout(r,30));
-  try{ const {url,cv}=await fileToSheet(f); decompose(url,cv,decompWant); }
-  finally{ $("decomp").textContent="פרק תמונה"; $("decomp").disabled=false; } };
+decompFile.onchange=()=>{ const f=decompFile.files[0]; decompFile.value=""; if(f) decompFromFile(f,decompWant); };
+async function decompFromFile(f,want){
+  if(!f||!/^image\//.test(f.type)) return;
+  $("decomp").textContent="מפרק…"; $("decomp").disabled=true; document.body.classList.add("busy");
+  await new Promise(r=>setTimeout(r,40));
+  try{ const {url,cv}=await fileToSheet(f); decompose(url,cv,want); }
+  finally{ $("decomp").textContent="פרק תמונה"; $("decomp").disabled=false; document.body.classList.remove("busy"); hello(); } }
 function decompose(url,cv,want){
   const a=chooseInks(cv,want); snap();
   const id=addImg(url);
@@ -1416,6 +1478,45 @@ $("decomp").onclick=e=>{ e.stopPropagation(); closeMenu(); const m=document.crea
     const b=document.createElement("button"); b.setAttribute("role","menuitem"); b.innerHTML=l+(sm?`<small>${sm}</small>`:"");
     b.onclick=()=>{ decompWant=k; closeMenu(); decompFile.click(); }; m.appendChild(b); });
   setTimeout(()=>place(m,$("decomp"))); };
+
+/* ================= seeing the print: folded rack, full view, drop a picture anywhere ================= */
+const RACKKEY=LS+".rack", HELLOKEY=LS+".hello";
+function setRack(open){ document.body.classList.toggle("rackclosed",!open);
+  $("racktog").setAttribute("aria-expanded",String(open)); $("racktog").textContent=open?"קפל שרשראות":"שרשראות";
+  try{ localStorage.setItem(RACKKEY,open?"1":"0"); }catch(e){} }
+$("racktog").onclick=()=>setRack(document.body.classList.contains("rackclosed"));
+setRack((()=>{ try{ return localStorage.getItem(RACKKEY)==="1"; }catch(e){ return false; } })());
+function buildChips(){ const host=$("chips"); host.innerHTML="";
+  G.drums.forEach((d,j)=>{ const b=document.createElement("button"); b.className="chip"+(printing(j)?"":" muted");
+    b.title="פותח את השרשרת של תוף "+(j+1);
+    b.innerHTML=`<i class="cyl" style="--ink:${inkHex(d.ink)}"></i><span>${d.ink}</span>`;
+    b.onclick=()=>{ sel={kind:"node",drum:j,node:d.chain[0].id}; setRack(true); buildRack(); buildInsp(); };
+    host.appendChild(b); }); }
+function setView(on){ document.body.classList.toggle("view",on); $("viewbtn").setAttribute("aria-pressed",String(on)); }
+$("viewbtn").onclick=()=>setView(!document.body.classList.contains("view"));
+$("viewexit").onclick=()=>setView(false);
+addEventListener("keydown",e=>{ const tg=e.target; if(tg.closest&&tg.closest("input,textarea,select,[contenteditable]")) return;
+  if(e.key==="Escape"&&document.body.classList.contains("view")) setView(false);
+  else if((e.key==="f"||e.key==="F")&&!e.metaKey&&!e.ctrlKey&&!e.altKey) setView(!document.body.classList.contains("view")); });
+/* the welcome card stays until the first picture is decomposed or it is closed */
+function hello(){ let gone=false; try{ gone=localStorage.getItem(HELLOKEY)==="1"; }catch(e){}
+  const hasPic=G.drums.some(d=>d.chain.some(n=>n.type==="sep"&&n.p.img&&IMGS[n.p.img]));
+  $("hello").hidden=gone||hasPic; }
+$("hellogo").onclick=()=>{ decompWant=0; decompFile.click(); };
+$("hellox").onclick=()=>{ try{ localStorage.setItem(HELLOKEY,"1"); }catch(e){} $("hello").hidden=true; };
+/* a file dragged from the desktop: one veil over the whole page (the press frame included,
+   so the press never takes the file as its own source) and the drop decomposes it */
+const isFiles=e=>e.dataTransfer&&[...e.dataTransfer.types].includes("Files");
+const veil=$("dropveil"); let veilT=0;
+const showVeil=e=>{ if(!isFiles(e)) return; e.preventDefault(); document.body.classList.add("dragging"); clearTimeout(veilT); };
+addEventListener("dragenter",showVeil); addEventListener("dragover",showVeil);
+veil.addEventListener("dragover",e=>{ e.preventDefault(); e.dataTransfer.dropEffect="copy"; clearTimeout(veilT); });
+veil.addEventListener("dragleave",()=>{ veilT=setTimeout(()=>document.body.classList.remove("dragging"),80); });
+addEventListener("drop",e=>{ if(!isFiles(e)) return; e.preventDefault(); document.body.classList.remove("dragging");
+  decompFromFile([...e.dataTransfer.files].find(f=>/^image\//.test(f.type)),0); });
+frame.addEventListener("load",()=>{ try{ const d=frame.contentDocument;
+  ["dragenter","dragover"].forEach(t=>d.addEventListener(t,showVeil,true)); }catch(e){} });
+buildChips(); hello();
 
 $("link").onclick=()=>{ const h="#"+btoa(unescape(encodeURIComponent(JSON.stringify(G)))); history.replaceState(null,"",h);
   try{ navigator.clipboard.writeText(location.href); $("link").textContent="הועתק"; setTimeout(()=>$("link").textContent="קישור",1400); }catch(e){} };
