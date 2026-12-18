@@ -14,45 +14,69 @@
     --ui:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Arial,sans-serif;
     --mono:ui-monospace,"SF Mono",Menlo,monospace}
   html,body{margin:0;height:100vh;height:100dvh;overflow:hidden}
-  body{display:grid;grid-template-columns:348px minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;
-    font:13px/1.45 var(--ui);color:var(--txt);background:#2b2721}
-  #stage{grid-row:1;grid-column:2;position:relative;min-width:0;min-height:0}
+  body{display:block;font:13px/1.45 var(--ui);color:var(--txt);background:#34312c;overscroll-behavior:none}
+  body:not(.unlocked) :is(#board,#toolbar,#dock,#zoombar,#hello,#viewexit){visibility:hidden}
+
+  /* ONE BOARD. Everything lives on a single surface that pans and zooms: every
+     drum is a chain of nodes, the chains run on wires into the press, and the
+     press is the biggest node on the board. The controls float over it. */
+  #board{position:fixed;inset:0;overflow:hidden;touch-action:none;
+    background-color:#34312c;background-image:radial-gradient(circle,#ffffff26 1.1px,transparent 1.5px);background-size:24px 24px}
+  #board.panning,#board.panning *{cursor:grabbing!important}
+  #world{position:absolute;left:0;top:0;transform-origin:0 0;display:flex;align-items:center;gap:240px;
+    padding:160px;width:max-content;will-change:transform}
+  #wires{position:absolute;left:0;top:0;overflow:visible;pointer-events:none;z-index:0}
+  #lanes{position:relative;z-index:1;display:flex;flex-direction:column;gap:22px}
+  #printnode{position:relative;z-index:1;flex:none;width:1000px;border-radius:16px;padding:12px;
+    background:linear-gradient(180deg,#3d3932,#24211d);border:1px solid #15130f;
+    box-shadow:0 40px 90px #00000099,inset 0 1px 0 #ffffff14}
+  .pnhead{display:flex;align-items:baseline;gap:12px;padding:6px 10px 14px;color:#ece8de}
+  .pnhead b{font-size:34px;font-weight:400}
+  .pnhead span{font-size:16px;color:#a8a092}
+  html body #stage{position:relative;box-sizing:border-box;height:1226px;border-radius:8px;overflow:hidden}
   #pressframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block;z-index:2;background:#8e8c86}
+  #shield{position:absolute;inset:0;z-index:4;cursor:grab}
+  body.machine #shield{display:none}
   #stagemsg{position:absolute;inset:0;display:grid;place-items:center;z-index:1;color:#e7e3da;font-size:12px}
-  #panel{grid-row:1;grid-column:1;min-height:0;display:flex;flex-direction:column}
+
+  /* the floating controls */
+  html body #panel{position:fixed;z-index:20;top:14px;inset-inline-start:14px;width:322px;max-height:calc(100dvh - 28px);
+    display:flex;flex-direction:column;border-radius:14px;overflow:hidden;border:1px solid #8f8879;
+    box-shadow:0 22px 60px #0000008c,inset 0 1px 0 #fffdf6}
+  html body #panel::after{display:none}
   #panelscroll{flex:1;min-height:0;overflow-y:auto;padding:16px 18px 20px}
   .head h1{margin:0;font-size:26px;font-weight:400}
   .head p{margin:3px 0 0;font-size:12px}
-  #dock{flex:none;display:grid;grid-template-columns:1fr 1.25fr 1.1fr;gap:6px;padding:10px 12px calc(10px + env(safe-area-inset-bottom))}
-  #dock button{padding:11px 6px;cursor:pointer;font-size:12px}
-  #rack{grid-row:2;grid-column:1/-1;max-height:44vh;overflow:auto;border-top:1px solid #8f8879;
-    background:linear-gradient(180deg,#e6e1d6 0,#d7d1c4 30%,#c9c2b3 100%);box-shadow:inset 0 1px 0 #fffdf6}
+  #toolbar{position:fixed;z-index:20;top:14px;inset-inline-start:350px;max-width:calc(100vw - 364px);box-sizing:border-box;
+    display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:8px 12px;border-radius:14px;border:1px solid #8f8879;
+    box-shadow:0 16px 44px #00000080,inset 0 1px 0 #fffdf6}
+  #dock{position:fixed;z-index:20;bottom:16px;left:calc((100vw - 336px) / 2);transform:translateX(-50%);
+    display:flex;gap:6px;padding:8px;border-radius:14px;border:1px solid #8f8879;
+    box-shadow:0 16px 44px #00000080,inset 0 1px 0 #fffdf6}
+  #dock button{padding:11px 18px;cursor:pointer;font-size:12.5px;white-space:nowrap}
+  #zoombar{position:fixed;z-index:20;bottom:16px;left:16px;display:flex;align-items:center;gap:4px;padding:6px;border-radius:12px;
+    background:#1f1d1ae6;border:1px solid #000;box-shadow:0 12px 30px #00000073;color:#e7e3da;direction:ltr}
+  #zoombar button{all:unset;cursor:pointer;min-width:30px;height:30px;padding:0 9px;box-sizing:border-box;border-radius:8px;
+    font:12px/30px var(--ui);text-align:center;color:#e7e3da}
+  #zoombar button:hover{background:#ffffff1a}
+  #zoombar button:focus-visible{outline:2px solid #a9f286}
+  #zoombar .lcd{min-width:46px}
+  #zoombar i{width:1px;height:18px;background:#ffffff26;margin:0 3px}
 
-  /* seeing the print: the rack folds to one bar, full view hides everything but the sheet */
-  body.rackclosed #drums,body.rackclosed .addrow,body.rackclosed .rackbar .mods,body.rackclosed .rackbar .modlab{display:none}
-  body.rackclosed .rackbar{border-bottom:0;box-shadow:none}
-  #chips{display:none;gap:6px;flex-wrap:wrap;align-items:center;flex:1}
-  body.rackclosed #chips{display:flex}
-  .chip{display:inline-flex;align-items:center;gap:6px;padding:3px 10px 3px 6px;border-radius:14px;cursor:pointer;font-size:11px;
-    border:1px solid #8f8879;background:linear-gradient(180deg,#ebe6da,#d6cfc0);box-shadow:inset 0 1px 0 #fffdf6;color:#2b2721;direction:ltr}
-  .chip.muted{opacity:.45}
-  .chip .cyl{width:14px;height:18px;filter:none;display:inline-block}
-  .chip .cyl::after{inset:3px 0 1px}
-  .chip .cyl::before{height:5px}
-  html body.view{grid-template-columns:minmax(0,1fr)!important;grid-template-rows:minmax(0,1fr)!important}
-  html body.view #panel,html body.view #rack,html body.view #tabs,html body.view .tabs{display:none!important}
-  html body.view #stage{grid-column:1/-1!important;grid-row:1/-1!important}
-  #viewexit{display:none;position:absolute;top:14px;inset-inline-end:14px;z-index:6}
+  /* full view: the board flies to the sheet and every control steps away */
+  html body.view :is(#panel,#toolbar,#dock,#zoombar,#hello){display:none!important}
+  #viewexit{display:none;position:fixed;top:14px;left:14px;z-index:30}
   body.view #viewexit{display:block}
   #viewbtn[aria-pressed=true]{box-shadow:inset 0 2px 3px #0005}
-  #hello{position:absolute;z-index:5;inset-inline:0;bottom:22px;margin:auto;width:min(420px,calc(100% - 40px));box-sizing:border-box;
-    padding:16px 18px;border-radius:10px;background:linear-gradient(180deg,#efebe1,#ddd7ca);border:1px solid #8f8879;
+  #hello{position:fixed;z-index:21;bottom:88px;left:calc((100vw - 336px) / 2);transform:translateX(-50%);
+    width:min(420px,calc(100vw - 40px));box-sizing:border-box;
+    padding:16px 18px;border-radius:12px;background:linear-gradient(180deg,#efebe1,#ddd7ca);border:1px solid #8f8879;
     box-shadow:0 14px 40px #0006,inset 0 1px 0 #fffdf6;color:#2b2721}
   #hello b{font-size:16px;font-weight:600}
   #hello p{margin:4px 0 12px;font-size:13px;color:#4c463c}
   #hello .row{display:flex;gap:8px}
   #hello .go,#hello .go:hover{background-image:linear-gradient(180deg,#4f9a52 0,#357a38 100%)!important;color:#f2fbef!important;border-color:#1f4a22!important}
-  #hello[hidden],body.view #hello{display:none}
+  #hello[hidden]{display:none}
   #dropveil{position:fixed;inset:0;z-index:40;display:none;place-items:center;background:#1a1814b3;backdrop-filter:blur(2px)}
   #dropveil>div{display:flex;flex-direction:column;align-items:center;gap:6px;padding:34px 44px;border-radius:14px;color:#f2eee4;
     border:2px dashed #e7e3da99;pointer-events:none}
@@ -91,22 +115,21 @@
   #lamp{display:none;margin-top:12px;padding:7px 10px;border-radius:5px;color:#fff5f1;font-size:12px;
     background:linear-gradient(180deg,#d4553f 0,#b8402f 100%);border:1px solid #7d2b20}
 
-  /* rack */
-  .rackbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:9px 14px;border-bottom:1px solid #8f8879;
-    box-shadow:0 1px 0 #fffdf6;position:sticky;top:0;z-index:5;background:linear-gradient(180deg,#e6e1d6 0,#d7d1c4 100%)}
-  .rackbar .lab{font-size:11px;color:var(--dim)}
-  .mods{display:flex;gap:7px;flex-wrap:wrap;flex:1;align-items:center}
+  /* toolbar */
+  #toolbar .lab{font-size:11px;color:var(--dim)}
+  .mods{display:flex;gap:7px;flex-wrap:wrap;align-items:center}
   .mod{display:flex;align-items:center;gap:7px;padding:4px 10px 4px 6px;border-radius:7px;cursor:grab;
     background:linear-gradient(180deg,#0f150d 0,#1b2418 100%);color:#a9f286;font-size:11px;border:1px solid #2b2721;
     box-shadow:inset 0 0 10px #7ee8541f,0 2px 3px #0000004d;user-select:none}
   .mod canvas{width:44px;height:18px;display:block}
   .mod.sel{outline:2px solid #b8402f;outline-offset:1px}
   .transport{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
-  .rackbar .go{background-image:linear-gradient(180deg,#4f9a52 0,#357a38 100%)!important;color:#f2fbef!important;border-color:#1f4a22!important;
+  #toolbar .go{background-image:linear-gradient(180deg,#4f9a52 0,#357a38 100%)!important;color:#f2fbef!important;border-color:#1f4a22!important;
     text-shadow:0 -1px 0 #00000059!important;box-shadow:inset 0 1px 0 #ffffff4d,inset 0 -1px 0 #0000002e,0 2px 3px #0000003d!important}
-  .rackbar .go:active{transform:translateY(1px)}
+  #toolbar .go:active{transform:translateY(1px)}
   .transport select{padding:5px 6px;font-size:12px}
-  .drumrow{display:flex;align-items:center;padding:10px 14px;border-bottom:1px solid #8f8879;box-shadow:0 1px 0 #fffdf6}
+  .drumrow{display:flex;align-items:center;gap:4px;padding:14px 16px;border-radius:14px;border:1px solid #8f8879;width:max-content;
+    background:linear-gradient(180deg,#e8e3d8 0,#d2cbbd 100%);box-shadow:0 18px 40px #00000066,inset 0 1px 0 #fffdf6}
   .drumrow.muted .chain{opacity:.38}
   .dhead{flex:none;width:118px;display:flex;align-items:center;gap:8px}
   .cyl{position:relative;width:42px;height:56px;border:0;background:transparent;cursor:pointer;padding:0;filter:drop-shadow(0 2px 3px #0000004d)}
@@ -124,12 +147,12 @@
     box-shadow:inset 0 1px 0 #fffdf6,0 1px 2px #0003}
   .dkeys button[aria-pressed=true]{background:linear-gradient(180deg,#b9b1a0,#cec7b7);box-shadow:inset 0 2px 3px #0005;transform:translateY(1px)}
   .dkeys button.s[aria-pressed=true]{background:linear-gradient(180deg,#e6c25a,#caa23c)}
-  .chain{display:flex;align-items:center;flex:1;overflow-x:auto;padding:4px 2px 6px;min-height:150px}
-  .node{flex:none;width:104px;padding:6px 6px 7px;border-radius:7px;cursor:pointer;position:relative;border:1px solid #8f8879;
+  .chain{display:flex;align-items:center;padding:2px}
+  .node{flex:none;width:150px;padding:6px 6px 7px;border-radius:7px;cursor:pointer;position:relative;border:1px solid #8f8879;
     background:linear-gradient(180deg,#ebe6da 0,#cdc6b6 100%);box-shadow:inset 0 1px 0 #fffdf6,0 2px 3px #0000002e}
   .node .nm{font-size:11px;margin:0 2px 5px;display:flex;justify-content:space-between;align-items:center;gap:4px}
   .node .nm em{font-style:normal;font-size:9px;color:var(--dim)}
-  .node canvas{width:92px;height:115px;display:block;border-radius:2px;box-shadow:0 0 0 1px #8f8879}
+  .node canvas{width:138px;height:172px;display:block;border-radius:2px;box-shadow:0 0 0 1px #8f8879}
   .node.src{background:linear-gradient(180deg,#f2eee4 0,#d9d3c5 100%)}
   .node.sel{box-shadow:0 0 0 2px #b8402f,0 3px 6px #0004}
   .node.off{opacity:.45}
@@ -144,7 +167,23 @@
     padding:0;cursor:pointer;font:15px/19px var(--mono);border:1px solid #8f8879;background:linear-gradient(180deg,#ebe6da,#cdc6b6);
     color:#2b2721;box-shadow:inset 0 1px 0 #fffdf6,0 1px 2px #0003;opacity:.6;transition:opacity .12s}
   .cable:hover button,.cable button:focus-visible{opacity:1}
-  .addrow{padding:10px 14px 14px;display:flex;gap:8px;align-items:center}
+  .addrow{display:flex;gap:12px;align-items:center;padding:14px 16px;border-radius:14px;border:2px dashed #ffffff2e;width:max-content}
+  .addrow .lab{color:#bfb8aa;font-size:15px}
+  .addrow .b{font-size:15px;padding:10px 18px}
+  /* on the board things are seen from further away: the cards speak a size up */
+  #drums{display:flex;flex-direction:column;gap:26px}
+  #drums .node{width:172px;padding:8px 8px 9px;border-radius:9px}
+  #drums .node canvas{width:156px;height:195px}
+  #drums .node .nm{font-size:15px;margin:0 2px 7px}
+  #drums .node .nm em{font-size:11px}
+  #drums .dhead{width:150px;gap:10px}
+  #drums .cyl{width:54px;height:72px}
+  #drums .dmeta .nm{font-size:14px;max-width:84px}
+  #drums .dmeta .ord{font-size:12.5px}
+  #drums .dkeys{gap:4px}
+  #drums .dkeys button{width:22px;height:22px;font-size:11px;line-height:22px}
+  #drums .cable{width:40px;height:3px}
+  #drums .cable button{width:28px;height:28px;font-size:19px;line-height:25px;opacity:.75}
   .menu{position:fixed;z-index:50;min-width:210px;max-height:60vh;overflow:auto;padding:8px;border-radius:8px;
     background:linear-gradient(180deg,#e6e1d6,#d7d1c4);border:1px solid #8f8879;box-shadow:0 10px 30px #0007,inset 0 1px 0 #fffdf6}
   .menu h4{margin:6px 6px 4px;font-size:10px;font-weight:400;color:var(--dim)}
@@ -157,11 +196,13 @@
   .menu.inks button .cyl{width:46px;height:42px;pointer-events:none;display:block}
   .menu.inks button span{position:absolute;bottom:0;left:0;right:0;font:7.5px/10px var(--mono);direction:ltr;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   @media (max-width:960px){
-    body{grid-template-columns:1fr!important;grid-template-rows:42dvh auto minmax(0,1fr)!important}
-    #stage{grid-row:1!important;grid-column:1!important}
-    #rack{grid-row:2;max-height:34dvh}
-    #panel{grid-row:3!important;grid-column:1!important}
-    body.rackclosed{grid-template-rows:58dvh auto minmax(0,1fr)!important}
+    html body #panel{top:auto;bottom:0;inset-inline:0;width:auto;height:38dvh;max-height:none;border-radius:16px 16px 0 0}
+    #toolbar{top:8px;inset-inline:8px;max-width:none;flex-wrap:nowrap;overflow-x:auto;padding:6px 10px}
+    #toolbar>*{flex:none}
+    #dock{left:50%;bottom:calc(38dvh + 10px)}
+    #dock button{padding:9px 12px}
+    #hello{left:50%;bottom:calc(38dvh + 70px)}
+    #zoombar{display:none}
   }
 </style>
 <style>@font-face{
@@ -761,60 +802,78 @@ global.RISOKIT = {
   </div>
 </div>
 
-<div id="stage">
-  <div id="stagemsg">מפעיל את המכונה…</div>
-  <div id="hello" hidden>
-    <b>מתחילים מתמונה</b>
-    <p>גררו לכאן תמונה, והיא תתפרק לתופי ריזו, כל אחד עם גריין רותח בלופ.</p>
-    <div class="row"><button class="b go" id="hellogo">בחירת תמונה</button><button class="b" id="hellox" aria-label="סגירה">לא עכשיו</button></div>
+<main id="board" aria-label="לוח העבודה: גוררים כדי לזוז, צובטים או Ctrl+גלגלת כדי להתקרב">
+  <div id="world">
+    <svg id="wires" aria-hidden="true"></svg>
+    <section id="lanes" aria-label="תופים">
+      <div id="drums"></div>
+      <div class="addrow">
+        <button class="b" id="adddrum">+ תוף</button>
+        <span class="lab" id="count"></span>
+      </div>
+    </section>
+    <section id="printnode" aria-label="הדף">
+      <div class="pnhead"><b>הדף</b><span>כל התופים נפגשים כאן, במכונה</span></div>
+      <div id="stage">
+        <div id="stagemsg">מפעיל את המכונה…</div>
+        <div id="shield" title="לחיצה כפולה: התקרבות לדף"></div>
+      </div>
+    </section>
   </div>
-  <button class="b" id="viewexit" title="Esc">יציאה ממסך מלא</button>
+</main>
+
+<div id="toolbar" role="toolbar" aria-label="כלים">
+  <button class="b go" id="decomp" title="טוען תמונה ומפרק אותה לתופים, כל אחד עם גריין רותח">פרק תמונה</button>
+  <span class="lab modlab">מודולטורים</span>
+  <div class="mods" id="mods"></div>
+  <div class="transport">
+    <span class="lcd" id="time">0.00</span>
+    <span class="lab">לופ</span>
+    <button class="b" id="loopdn" title="לופ קצר יותר">−</button>
+    <span class="lcd" id="loop">4s</span>
+    <button class="b" id="loopup" title="לופ ארוך יותר">+</button>
+    <span class="lab">נייר</span>
+    <select id="paper" title="נייר"></select>
+    <button class="b" id="machine" aria-pressed="false" title="פותח את לוח המכונה: רשת, פגמים, נייר">לוח המכונה</button>
+    <button class="b" id="link" title="מעתיק קישור למתכון הזה">קישור</button>
+    <button class="b" id="viewbtn" aria-pressed="false" title="F">מסך מלא</button>
+  </div>
 </div>
-<div id="dropveil" aria-hidden="true"><div><b>שחררו את התמונה</b><span>היא תתפרק לתופים, עם גריין בלופ</span></div><div class="busymsg"><b>מפרק…</b><span>בוחר דיו ומפריד</span></div></div>
 
 <div id="panel">
  <div id="panelscroll">
   <div class="head">
     <h1>צמתים</h1>
     <p>לכל תוף מקור משלו — הם נפגשים רק על הדף</p>
-    <nav class="tabs" aria-label="Systems"><a href="../?v=fbe5b6a">ריזו<small>מכונת דפוס</small></a><a href="../gradient/?v=fbe5b6a">פטרנים<small>פטרנים מאותיות</small></a><a href="../objects/?v=fbe5b6a">אובייקטים<small>מילים כחפצים</small></a><a href="./" aria-current="page">צמתים<small>תוף ← מקור</small></a><a href="../carpets/?v=fbe5b6a">שטיחים<small>מילה כשטיח</small></a><a href="../grain/?v=fbe5b6a">גרעין<small>הדפס מגורען</small></a></nav><div class="build" title="Build version">18.12 17:24 · fbe5b6a</div>
+    <nav class="tabs" aria-label="Systems"><a href="../?v=c6572a8">ריזו<small>מכונת דפוס</small></a><a href="../gradient/?v=c6572a8">פטרנים<small>פטרנים מאותיות</small></a><a href="../objects/?v=c6572a8">אובייקטים<small>מילים כחפצים</small></a><a href="./" aria-current="page">צמתים<small>תוף ← מקור</small></a><a href="../carpets/?v=c6572a8">שטיחים<small>מילה כשטיח</small></a><a href="../grain/?v=c6572a8">גרעין<small>הדפס מגורען</small></a></nav><div class="build" title="Build version">18.12 20:33 · c6572a8</div>
   </div>
   <div id="insp"></div>
   <div id="lamp" role="status"></div>
  </div>
- <div id="dock" role="group" aria-label="פעולות">
-   <button id="d_play" title="רווח">▶ נגן</button>
-   <button id="d_png" class="solid" title="ההדפס של המכונה, ברזולוציה מלאה">הדפס PNG</button>
-   <button id="d_rec" class="rec" title="לופ אחד בדיוק, מהפריים הראשון">הקלט לופ</button>
- </div>
 </div>
 
-<section id="rack" aria-label="תופים">
-  <div class="rackbar">
-    <button class="b go" id="decomp" title="טוען תמונה ומפרק אותה לתופים, כל אחד עם גריין רותח">פרק תמונה</button>
-    <button class="b" id="racktog" aria-expanded="false" aria-controls="drums">שרשראות</button>
-    <div id="chips" aria-label="תופים"></div>
-    <span class="lab modlab">מודולטורים</span>
-    <div class="mods" id="mods"></div>
-    <div class="transport">
-      <span class="lcd" id="time">0.00</span>
-      <span class="lab">לופ</span>
-      <button class="b" id="loopdn" title="לופ קצר יותר">−</button>
-      <span class="lcd" id="loop">4s</span>
-      <button class="b" id="loopup" title="לופ ארוך יותר">+</button>
-      <span class="lab">נייר</span>
-      <select id="paper" title="נייר"></select>
-      <button class="b" id="machine" aria-pressed="false" title="פותח את לוח המכונה: רשת, פגמים, נייר">לוח המכונה</button>
-      <button class="b" id="link" title="מעתיק קישור למתכון הזה">קישור</button>
-      <button class="b" id="viewbtn" aria-pressed="false" title="F">מסך מלא</button>
-    </div>
-  </div>
-  <div id="drums"></div>
-  <div class="addrow">
-    <button class="b" id="adddrum">+ תוף</button>
-    <span class="lab" id="count"></span>
-  </div>
-</section>
+<div id="dock" role="group" aria-label="פעולות">
+  <button id="d_play" title="רווח">▶ נגן</button>
+  <button id="d_png" class="solid" title="ההדפס של המכונה, ברזולוציה מלאה">הדפס PNG</button>
+  <button id="d_rec" class="rec" title="לופ אחד בדיוק, מהפריים הראשון">הקלט לופ</button>
+</div>
+
+<div id="zoombar" role="group" aria-label="זום">
+  <button id="zout" title="התרחקות (−)" aria-label="התרחקות">−</button>
+  <button id="zpct" class="lcd" title="100%">100%</button>
+  <button id="zin" title="התקרבות (+)" aria-label="התקרבות">+</button>
+  <i></i>
+  <button id="zall" title="הכל במסך (Shift+1)">הכל</button>
+  <button id="zpage" title="הדף במסך (Shift+2)">הדף</button>
+</div>
+
+<div id="hello" hidden>
+  <b>מתחילים מתמונה</b>
+  <p>גררו לכאן תמונה, והיא תתפרק לתופי ריזו, כל אחד עם גריין רותח בלופ.</p>
+  <div class="row"><button class="b go" id="hellogo">בחירת תמונה</button><button class="b" id="hellox" aria-label="סגירה">לא עכשיו</button></div>
+</div>
+<button class="b" id="viewexit" title="Esc">יציאה ממסך מלא</button>
+<div id="dropveil" aria-hidden="true"><div><b>שחררו את התמונה</b><span>היא תתפרק לתופים, עם גריין בלופ</span></div><div class="busymsg"><b>מפרק…</b><span>בוחר דיו ומפריד</span></div></div>
 
 <script>
 "use strict";
@@ -1222,7 +1281,7 @@ function buildRack(){
     chain.appendChild(m); row.appendChild(chain); host.appendChild(row);
   });
   $("count").textContent=G.drums.length+" / 8 תופים"; $("adddrum").disabled=G.drums.length>=8;
-  buildMods(); thumbsDue=true;
+  buildMods(); thumbsDue=true; dirty=true; drawWires();
 }
 function cable(j,afterK){ const c=document.createElement("div"); c.className="cable";
   const b=document.createElement("button"); b.textContent="+"; b.title="הוסף פעולה"; b.setAttribute("aria-label","הוסף פעולה לתוף "+(j+1));
@@ -1364,7 +1423,7 @@ function liveInsp(){ if(sel.kind!=="node") return; const at=nodeById(sel.node); 
 
 /* ================================================================= loop */
 let dirty=true, thumbsDue=true, lastTick=0, lastThumb=0;
-function refresh(light){ dirty=true; thumbsDue=true; autosave(); if(!light){ buildRack(); buildInsp(); buildChips(); hello(); } }
+function refresh(light){ dirty=true; thumbsDue=true; autosave(); if(!light){ buildRack(); buildInsp(); hello(); } }
 const hasVideo=()=>G.drums.some(d=>d.chain.some(n=>n.type==="video"&&media[n.id]));
 function tick(now){
   if(playing){ const dt=lastTick?(now-lastTick)/1000:0; t=(t+dt)%G.loop; dirty=true; }
@@ -1387,7 +1446,7 @@ $("adddrum").onclick=()=>{ if(G.drums.length>=8) return; snap();
   G.drums.push({id:"d"+(uid++),ink,mute:false,solo:false,chain:[mk("noise",{seed:uid}),mk("threshold")]});
   sel={kind:"node",drum:G.drums.length-1,node:G.drums.at(-1).chain[0].id}; refresh(); };
 $("machine").onclick=()=>{ if(!pressWin) return; const on=pressWin.document.documentElement.classList.toggle("bare");
-  $("machine").setAttribute("aria-pressed",String(!on)); };
+  $("machine").setAttribute("aria-pressed",String(!on)); document.body.classList.toggle("machine",!on); if(!on) fitTo(boxOf($("printnode")),true); };
 /* ================= decompose a picture into drums =================
    Which inks? Not the picture's k-means colours: riso inks overprint, so a green
    in the picture is often yellow over blue. The inks are chosen from the real
@@ -1470,7 +1529,7 @@ function decompose(url,cv,want){
   const ids=new Set(); G.drums.forEach(d=>d.chain.forEach(n=>ids.add(n.id)));
   G.mods.forEach(m=>m.targets=m.targets.filter(tg=>ids.has(tg.node)));
   sel={kind:"node",drum:0,node:G.drums[0].chain[0].id};
-  $("paper").value=G.paper; saveImgs(); refresh(); return a;
+  $("paper").value=G.paper; saveImgs(); refresh(); requestAnimationFrame(()=>fitHome(true)); return a;
 }
 $("decomp").onclick=e=>{ e.stopPropagation(); closeMenu(); const m=document.createElement("div"); m.className="menu"; m.setAttribute("role","menu");
   m.innerHTML="<h4>לכמה תופים לפרק</h4>";
@@ -1479,25 +1538,103 @@ $("decomp").onclick=e=>{ e.stopPropagation(); closeMenu(); const m=document.crea
     b.onclick=()=>{ decompWant=k; closeMenu(); decompFile.click(); }; m.appendChild(b); });
   setTimeout(()=>place(m,$("decomp"))); };
 
-/* ================= seeing the print: folded rack, full view, drop a picture anywhere ================= */
-const RACKKEY=LS+".rack", HELLOKEY=LS+".hello";
-function setRack(open){ document.body.classList.toggle("rackclosed",!open);
-  $("racktog").setAttribute("aria-expanded",String(open)); $("racktog").textContent=open?"קפל שרשראות":"שרשראות";
-  try{ localStorage.setItem(RACKKEY,open?"1":"0"); }catch(e){} }
-$("racktog").onclick=()=>setRack(document.body.classList.contains("rackclosed"));
-setRack((()=>{ try{ return localStorage.getItem(RACKKEY)==="1"; }catch(e){ return false; } })());
-function buildChips(){ const host=$("chips"); host.innerHTML="";
-  G.drums.forEach((d,j)=>{ const b=document.createElement("button"); b.className="chip"+(printing(j)?"":" muted");
-    b.title="פותח את השרשרת של תוף "+(j+1);
-    b.innerHTML=`<i class="cyl" style="--ink:${inkHex(d.ink)}"></i><span>${d.ink}</span>`;
-    b.onclick=()=>{ sel={kind:"node",drum:j,node:d.chain[0].id}; setRack(true); buildRack(); buildInsp(); };
-    host.appendChild(b); }); }
-function setView(on){ document.body.classList.toggle("view",on); $("viewbtn").setAttribute("aria-pressed",String(on)); }
+/* ================= one board: pan, zoom, wires into the press ================= */
+const board=$("board"), world=$("world"), VIEWKEY=LS+".view", HELLOKEY=LS+".hello";
+const view={x:0,y:0,s:.5}; let viewT=0, viewSaved=false;
+const reduce=matchMedia("(prefers-reduced-motion: reduce)");
+function applyView(){ world.style.transform=`translate(${view.x}px,${view.y}px) scale(${view.s})`;
+  const g=24*view.s; board.style.backgroundSize=`${g}px ${g}px`; board.style.backgroundPosition=`${view.x}px ${view.y}px`;
+  $("zpct").textContent=Math.round(view.s*100)+"%";
+  clearTimeout(viewT); viewT=setTimeout(()=>{ try{ localStorage.setItem(VIEWKEY,JSON.stringify(view)); }catch(e){} },300); }
+const clampS=v=>Math.min(2.5,Math.max(.1,v));
+function zoomAt(cx,cy,f){ const s2=clampS(view.s*f), k=s2/view.s; view.x=cx-(cx-view.x)*k; view.y=cy-(cy-view.y)*k; view.s=s2; applyView(); }
+/* the part of the window the floating controls leave free */
+function freeArea(){ const W0=innerWidth,H0=innerHeight;
+  if(document.body.classList.contains("view")) return {l:18,t:18,r:W0-18,b:H0-18};
+  const A={l:16,t:16,r:W0-16,b:H0-16}, tb=$("toolbar").getBoundingClientRect(), dk=$("dock").getBoundingClientRect(), pn=$("panel").getBoundingClientRect();
+  A.t=Math.max(A.t,tb.bottom+16); A.b=Math.min(A.b,dk.top-16);
+  if(pn.width>W0*.8) A.b=Math.min(A.b,pn.top-12);            // phone: the panel is a sheet at the bottom
+  else if(pn.left>W0/2) A.r=pn.left-16; else A.l=pn.right+16;
+  return A; }
+const boxOf=el=>({x:el.offsetLeft,y:el.offsetTop,w:el.offsetWidth,h:el.offsetHeight});
+function boxAll(){ const a=boxOf($("lanes")), b=boxOf($("printnode")), x=Math.min(a.x,b.x), y=Math.min(a.y,b.y);
+  return {x:x-30,y:y-30,w:Math.max(a.x+a.w,b.x+b.w)-x+60,h:Math.max(a.y+a.h,b.y+b.h)-y+60}; }
+let flight=0;
+function fitTo(R,anim){ const A=freeArea(), aw=A.r-A.l, ah=A.b-A.t, s=clampS(Math.min(aw/R.w,ah/R.h));
+  const to={s,x:A.l+(aw-R.w*s)/2-R.x*s,y:A.t+(ah-R.h*s)/2-R.y*s}; cancelAnimationFrame(flight);
+  if(!anim||reduce.matches){ Object.assign(view,to); applyView(); return; }
+  const from={...view}, t0=performance.now(), D=460;
+  const step=now=>{ const u=Math.min(1,(now-t0)/D), e=1-Math.pow(1-u,3);
+    view.s=from.s*Math.pow(to.s/from.s,e); view.x=from.x+(to.x-from.x)*e; view.y=from.y+(to.y-from.y)*e; applyView();
+    if(u<1) flight=requestAnimationFrame(step); };
+  flight=requestAnimationFrame(step); }
+const fitAll=anim=>fitTo(boxAll(),anim), fitPage=anim=>fitTo(boxOf($("printnode")),anim);
+const fitHome=anim=>(innerWidth<=960?fitPage:fitAll)(anim);   // a phone opens on the page, a desk on the whole board
+$("zall").onclick=()=>fitAll(true); $("zpage").onclick=()=>fitPage(true);
+const centre=()=>{ const A=freeArea(); return [(A.l+A.r)/2,(A.t+A.b)/2]; };
+$("zin").onclick=()=>zoomAt(...centre(),1.25); $("zout").onclick=()=>zoomAt(...centre(),.8);
+$("zpct").onclick=()=>zoomAt(...centre(),1/view.s);
+$("shield").ondblclick=()=>fitPage(true);
+
+/* drag the board itself (anything that is not a control), pinch on touch, wheel to pan, Ctrl/⌘ or a trackpad pinch to zoom */
+const pts=new Map(); let pan=null, pinch=null;
+const isControl=t=>t.closest("button,input,select,textarea,a,label,.node,.cyl,.mod,[role=button],.menu");
+board.addEventListener("pointerdown",e=>{
+  if(e.button===2||(e.button!==1&&isControl(e.target))) return;
+  pts.set(e.pointerId,{x:e.clientX,y:e.clientY}); try{ board.setPointerCapture(e.pointerId); }catch(_){}
+  if(pts.size===2){ const [a,b]=[...pts.values()]; pinch={d:Math.hypot(a.x-b.x,a.y-b.y)||1,x:(a.x+b.x)/2,y:(a.y+b.y)/2}; pan=null; }
+  else pan={x:e.clientX,y:e.clientY,vx:view.x,vy:view.y,moved:false};
+  cancelAnimationFrame(flight); closeMenu(); e.preventDefault(); });
+board.addEventListener("pointermove",e=>{ if(!pts.has(e.pointerId)) return; pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(pinch&&pts.size>=2){ const [a,b]=[...pts.values()], d=Math.hypot(a.x-b.x,a.y-b.y)||1, x=(a.x+b.x)/2, y=(a.y+b.y)/2;
+    view.x+=x-pinch.x; view.y+=y-pinch.y; zoomAt(x,y,d/pinch.d); pinch={d,x,y}; return; }
+  if(!pan) return; const dx=e.clientX-pan.x, dy=e.clientY-pan.y;
+  if(!pan.moved&&Math.hypot(dx,dy)<3) return; pan.moved=true; board.classList.add("panning");
+  view.x=pan.vx+dx; view.y=pan.vy+dy; applyView(); });
+const endPt=e=>{ pts.delete(e.pointerId); if(pts.size<2) pinch=null; if(!pts.size){ pan=null; board.classList.remove("panning"); } };
+board.addEventListener("pointerup",endPt); board.addEventListener("pointercancel",endPt);
+board.addEventListener("wheel",e=>{ e.preventDefault(); cancelAnimationFrame(flight);
+  if(e.ctrlKey||e.metaKey) zoomAt(e.clientX,e.clientY,Math.exp(-Math.max(-60,Math.min(60,e.deltaY))*.01));
+  else { const k=e.deltaMode===1?18:1; view.x-=e.deltaX*k; view.y-=e.deltaY*k; applyView(); } },{passive:false});
+
+/* the wires: from each drum's card, in its own ink, into a socket on the press */
+function drawWires(){ const svg=$("wires"), pn=boxOf($("printnode")), lanes=boxOf($("lanes"));
+  const rows=[...document.querySelectorAll("#drums .drumrow")], n=rows.length;
+  svg.setAttribute("width",world.offsetWidth); svg.setAttribute("height",world.offsetHeight);
+  const rtl=lanes.x>pn.x; let out="";
+  rows.forEach((row,j)=>{ const d=G.drums[j]; if(!d) return;
+    const x1=lanes.x+(rtl?row.offsetLeft:row.offsetLeft+row.offsetWidth), y1=lanes.y+row.offsetTop+row.offsetHeight/2;
+    const x2=rtl?pn.x+pn.w:pn.x, y2=pn.y+pn.h*(.22+.56*(j+.5)/n), dx=Math.max(70,Math.abs(x1-x2)*.5)*(rtl?-1:1);
+    const col=inkHex(d.ink), on=printing(j), path=`M${x1} ${y1}C${x1+dx} ${y1} ${x2-dx} ${y2} ${x2} ${y2}`;
+    out+=`<path d="${path}" fill="none" stroke="#00000066" stroke-width="16" stroke-linecap="round" transform="translate(0 6)"/>`+
+      `<path d="${path}" fill="none" stroke="#d9d3c6" stroke-width="12" stroke-linecap="round" opacity="${on?1:.35}"/>`+
+      `<path d="${path}" fill="none" stroke="${col}" stroke-width="6" stroke-linecap="round" opacity="${on?1:.28}"${on?"":' stroke-dasharray="2 14"'}/>`+
+      `<circle cx="${x1}" cy="${y1}" r="9" fill="${col}" stroke="#d9d3c6" stroke-width="4"/>`+
+      `<circle cx="${x2}" cy="${y2}" r="15" fill="#15130f" stroke="#d9d3c6" stroke-width="4"/><circle cx="${x2}" cy="${y2}" r="7" fill="${col}"/>`; });
+  svg.innerHTML=out; }
+new ResizeObserver(()=>drawWires()).observe($("lanes"));
+
+/* full view: the board flies to the sheet; leaving it flies back to where you were */
+let beforeView=null;
+function setView(on){ if(on===document.body.classList.contains("view")) return;
+  if(on) beforeView={...view};
+  document.body.classList.toggle("view",on); $("viewbtn").setAttribute("aria-pressed",String(on));
+  if(on){ const pn=boxOf($("printnode")), st=$("stage"); fitTo({x:pn.x+st.offsetLeft,y:pn.y+st.offsetTop,w:st.offsetWidth,h:st.offsetHeight},true); } else if(beforeView){ const b=beforeView; beforeView=null; const from={...view}, t0=performance.now();
+    cancelAnimationFrame(flight); const step=now=>{ const u=Math.min(1,(now-t0)/400), e=reduce.matches?1:1-Math.pow(1-u,3);
+      view.s=from.s*Math.pow(b.s/from.s,e); view.x=from.x+(b.x-from.x)*e; view.y=from.y+(b.y-from.y)*e; applyView(); if(u<1&&!reduce.matches) flight=requestAnimationFrame(step); };
+    flight=requestAnimationFrame(step); } }
 $("viewbtn").onclick=()=>setView(!document.body.classList.contains("view"));
 $("viewexit").onclick=()=>setView(false);
 addEventListener("keydown",e=>{ const tg=e.target; if(tg.closest&&tg.closest("input,textarea,select,[contenteditable]")) return;
+  if(e.metaKey||e.ctrlKey||e.altKey) return;
   if(e.key==="Escape"&&document.body.classList.contains("view")) setView(false);
-  else if((e.key==="f"||e.key==="F")&&!e.metaKey&&!e.ctrlKey&&!e.altKey) setView(!document.body.classList.contains("view")); });
+  else if(e.key==="f"||e.key==="F") setView(!document.body.classList.contains("view"));
+  else if(e.shiftKey&&e.code==="Digit1") fitAll(true);
+  else if(e.shiftKey&&e.code==="Digit2") fitPage(true);
+  else if(e.key==="+"||e.key==="=") zoomAt(...centre(),1.25);
+  else if(e.key==="-"||e.key==="_") zoomAt(...centre(),.8); });
+try{ const v=JSON.parse(localStorage.getItem(VIEWKEY)||"null"); if(v&&isFinite(v.s)&&isFinite(v.x)&&isFinite(v.y)){ Object.assign(view,{x:v.x,y:v.y,s:clampS(v.s)}); viewSaved=true; } }catch(e){}
+applyView();
 /* the welcome card stays until the first picture is decomposed or it is closed */
 function hello(){ let gone=false; try{ gone=localStorage.getItem(HELLOKEY)==="1"; }catch(e){}
   const hasPic=G.drums.some(d=>d.chain.some(n=>n.type==="sep"&&n.p.img&&IMGS[n.p.img]));
@@ -1516,7 +1653,7 @@ addEventListener("drop",e=>{ if(!isFiles(e)) return; e.preventDefault(); documen
   decompFromFile([...e.dataTransfer.files].find(f=>/^image\//.test(f.type)),0); });
 frame.addEventListener("load",()=>{ try{ const d=frame.contentDocument;
   ["dragenter","dragover"].forEach(t=>d.addEventListener(t,showVeil,true)); }catch(e){} });
-buildChips(); hello();
+hello();
 
 $("link").onclick=()=>{ const h="#"+btoa(unescape(encodeURIComponent(JSON.stringify(G)))); history.replaceState(null,"",h);
   try{ navigator.clipboard.writeText(location.href); $("link").textContent="הועתק"; setTimeout(()=>$("link").textContent="קישור",1400); }catch(e){} };
@@ -1553,7 +1690,7 @@ document.addEventListener("keydown",e=>{ const tg=e.target.closest?e.target:docu
 
 $("loop").textContent=G.loop+"s";
 window.NODES={get graph(){ return G; }, evaluate, masters:()=>masters, plates:plateCv, gl, W, H, setTime:v=>{ t=v; dirty=true; }};
-document.fonts.load('40px "Haim"').finally(()=>{ pics.forEach(p=>p.key=""); buildRack(); buildInsp(); requestAnimationFrame(tick); });
+document.fonts.load('40px "Haim"').finally(()=>{ pics.forEach(p=>p.key=""); buildRack(); buildInsp(); if(!viewSaved) fitHome(false); requestAnimationFrame(tick); });
 </script>
 
 <script>
