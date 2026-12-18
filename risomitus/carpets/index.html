@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<script>/* Haim Carpets sits behind the same curtain as the press: a visitor who has not entered goes to the gate first */
+try{ if(localStorage.getItem("risomitus.entered")!=="1") location.replace("../?v=21d9094"); }catch(e){}</script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>שטיחים · חיים</title>
+  <meta name="claude:search" content="A studio for typographic oriental carpets made from one word, in Hebrew or English, in the Haim font. Type a word, pick one of fifty carpets, throw the dice, see it knotted or as a riso print, recolour the inks and export SVG or PNG. A carpet generator and pattern maker.">
+  <meta name="description" content="שטיחים טיפוגרפיים ממילה אחת בפונט חיים, בעברית או באנגלית: הדפס ריזו או קשור, ארבע דיו, קובייה וייצוא.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Hebrew:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/@phosphor-icons/web@2.1.1"></script>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="bar">
+    <h1 class="mark"><svg id="title" role="img" aria-label="שטיחים"></svg><span class="sub" data-t="sub">בפונט חיים</span></h1>
+    <p class="status" id="status" aria-live="polite">טוען את המנוע</p>
+    <a class="riso-home" href="../?v=21d9094" style="font:500 13px/1 var(--sans,system-ui);color:inherit;text-decoration:none;border:1px solid currentColor;padding:9px 12px;margin-inline-start:12px;opacity:.75">RISOMITUS</a>
+    <button class="lang" id="lang" type="button" lang="en">English</button>
+  </header>
+
+  <main class="studio">
+    <aside class="panel" aria-label="הגדרות השטיח" data-ta="settings">
+      <section class="group">
+        <label class="field-label" for="word" data-t="word">מילה</label>
+        <input id="word" class="word" type="text" value="אגאב" autocomplete="off" spellcheck="false" inputmode="text" dir="rtl">
+        <p class="hint" id="word-hint">2 עד 10 אותיות, עברית או אנגלית</p>
+      </section>
+
+      <section class="group">
+        <h2 class="field-label" data-t="carpet">שטיח</h2>
+        <div class="choices carpets" id="carpets" role="radiogroup" aria-label="שטיח" data-ta="carpet"></div>
+      </section>
+
+      <section class="group" id="parts-group" hidden>
+        <h2 class="field-label" data-t="parts">חלקי הקומפוזיטור</h2>
+        <div class="parts" id="parts"></div>
+      </section>
+
+      <section class="group rows">
+        <div class="field-row top">
+          <h2 class="field-label inline" data-t="look">מראה</h2>
+          <div class="seg" id="look" role="radiogroup" aria-label="מראה" data-ta="look"></div>
+        </div>
+        <div class="field-row">
+          <h2 class="field-label inline" data-t="fmt">פורמט</h2>
+          <div class="seg" id="fmt" role="radiogroup" aria-label="פורמט" data-ta="fmt"></div>
+        </div>
+        <div class="field-row">
+          <h2 class="field-label inline" data-t="shaped">אותיות שממלאות צורה</h2>
+          <div class="seg" id="shaped" role="radiogroup" aria-label="אותיות שממלאות צורה" data-ta="shaped"></div>
+        </div>
+      </section>
+
+      <section class="group">
+        <h2 class="field-label" data-t="colours">צבעים</h2>
+        <div class="seg wrap" id="way" role="radiogroup" aria-label="צבעים" data-ta="colours"></div>
+      </section>
+
+      <section class="group dice">
+        <button class="btn primary" id="dice" type="button"><i class="ph ph-dice-five" aria-hidden="true"></i><span data-t="dice">קובייה</span></button>
+        <label class="seed"><span data-t="seed">זרע</span><input id="seed" type="number" min="0" step="1" value="0" inputmode="numeric"></label>
+        <div class="checks">
+          <label><input type="checkbox" id="dice-carpet" checked><span data-t="carpet">שטיח</span></label>
+          <label><input type="checkbox" id="dice-way" checked><span data-t="colours">צבעים</span></label>
+          <label><input type="checkbox" id="dice-prop"><span data-t="props">פרופורציות</span></label>
+        </div>
+        <p class="hint" data-t="seedhint">זרע 0 הוא השטיח כפי שעוצב. כל מספר אחר הוא זריקה אחת.</p>
+      </section>
+
+      <details class="group fold" id="feel-group" open>
+        <summary data-t="feel">תחושת השטיח</summary>
+        <div class="sliders" id="feel"></div>
+        <div class="field-row">
+          <span class="field-label inline" data-t="knotshape">צורת הקשר</span>
+          <div class="seg small" id="knot_shape" role="radiogroup" aria-label="צורת הקשר" data-ta="knotshape"></div>
+        </div>
+      </details>
+
+      <details class="group fold" id="prop-group">
+        <summary data-t="props">פרופורציות</summary>
+        <div class="sliders" id="props"></div>
+        <div class="field-row">
+          <span class="field-label inline" data-t="guards">פסי שומר</span>
+          <div class="seg small" id="guards" role="radiogroup" aria-label="פסי שומר" data-ta="guards"></div>
+        </div>
+        <button class="link" type="button" id="reset-props" data-t="asdesigned">כפי שעוצב</button>
+      </details>
+
+      <section class="group">
+        <h2 class="field-label" data-t="inks">דיו ונייר</h2>
+        <div class="inks" id="inks"></div>
+        <button class="link" type="button" id="reset-inks" data-t="risoinks">הדיו של הריזו</button>
+      </section>
+
+      <section class="group export">
+        <h2 class="field-label" data-t="export">ייצוא</h2>
+        <div class="export-row">
+          <button class="btn" id="export-svg" type="button" disabled><i class="ph ph-file-svg" aria-hidden="true"></i><span>SVG</span></button>
+          <button class="btn" id="export-png" type="button" disabled><i class="ph ph-image" aria-hidden="true"></i><span>PNG</span></button>
+          <select id="png-width" aria-label="רוחב ה-PNG">
+            <option value="1080">1080</option><option value="2160" selected>2160</option><option value="3508">3508 · A3</option>
+          </select>
+        </div>
+        <p class="hint" id="export-hint">SVG וקטורי, כל דיו בשכבה משלה ב-Multiply</p>
+      </section>
+    </aside>
+
+    <section class="stage" id="stage" aria-label="השטיח" data-ta="thecarpet">
+      <div class="sheet-wrap" id="sheet-wrap">
+        <div class="sheet loading" id="sheet">
+          <div class="skeleton" aria-hidden="true"></div>
+          <canvas class="art" id="canvas" hidden></canvas>
+        </div>
+      </div>
+      <div class="stage-bar">
+        <button class="icon-btn" id="zoom" type="button" aria-pressed="false" title="קרוב / כל השטיח" data-tt="zoom"><i class="ph ph-magnifying-glass-plus" aria-hidden="true"></i></button>
+        <p class="facts" id="facts"></p>
+        <button class="btn riso-btn" id="riso" type="button" disabled><i class="ph ph-printer" aria-hidden="true"></i><span data-t="riso">אפקט ריזו</span></button>
+      </div>
+      <div class="error" id="error" role="alert" hidden></div>
+      <div class="riso-layer" id="riso-layer" hidden>
+        <div class="riso-top"><button class="btn" id="riso-close" type="button"><i class="ph ph-arrow-u-up-left" aria-hidden="true"></i><span data-t="back">חזרה לשטיח</span></button><p class="hint" data-t="risohint">השטיח החי עובר במכונת הריזו. כל שינוי בשטיח מודפס מחדש.</p></div>
+        <iframe id="riso-frame" title="RISO PRESS" data-ta="riso"></iframe>
+      </div>
+    </section>
+  </main>
+  <script type="module" src="app.js"></script>
+</body>
+</html>

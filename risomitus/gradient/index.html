@@ -872,7 +872,7 @@ global.RISOKIT = {
   <div class="head">
     <h1>פטרנים</h1>
     <p>פטרנים שבנויים כולם מאותיות חיים — כל קו, מסגרת ומילוי הוא אות</p>
-    <nav class="tabs" aria-label="Systems"><a href="../?v=6d39c5c">ריזו<small>מכונת דפוס</small></a><a href="./" aria-current="page">פטרנים<small>פטרנים מאותיות</small></a><a href="../objects/?v=6d39c5c">אובייקטים<small>מילים כחפצים</small></a></nav><div class="build" title="Build version">09.11 21:48 · 6d39c5c</div>
+    <nav class="tabs" aria-label="Systems"><a href="../?v=21d9094">ריזו<small>מכונת דפוס</small></a><a href="./" aria-current="page">פטרנים<small>פטרנים מאותיות</small></a><a href="../objects/?v=21d9094">אובייקטים<small>מילים כחפצים</small></a><a href="../carpets/?v=21d9094">שטיחים<small>מילה כשטיח</small></a></nav><div class="build" title="Build version">18.12 09:22 · 21d9094</div>
     <div class="seg" role="group" aria-label="פורמט">
       <button id="f_post" aria-pressed="true">פוסט<small>1080 × 1350</small></button>
       <button id="f_story" aria-pressed="false">סטורי<small>1080 × 1920</small></button>
@@ -927,7 +927,9 @@ const DEF = () => ({ format:"post", recipe:"quasi", letters:"ושמא",
   scale:1, size:1, spacing:1, motion:"spin", speed:1, smear:0, seed:7, fp:{},
   title:{text:"",size:1,pos:"center",style:"box",ink:1,track:.06},
   d3:{on:false,mat:"ink",cam:"orbit",yaw:-28,pitch:20,zoom:1,ext:.25,fog:.3},
-  big:0 });
+  big:0,
+  fx:{on:true,field:"melt",soft:.62,panels:5,seed:3,letters:.9,lmode:"next",air:.2,flow:.5,rings:3},
+  ovp:{on:true,a:.85} });
 let ST = DEF();
 
 /* ---- the type primitive ---- */
@@ -951,6 +953,7 @@ const GP={};
 const glyphPath=ch=>GP[ch]!==undefined?GP[ch]:(GP[ch]=typeof HAIM_PATHS!=="undefined"&&HAIM_PATHS[ch]?new Path2D(HAIM_PATHS[ch].d):null);
 function put(g,ch,x,y,s,col,rot){
   if(g._rec){ g._rec.t(ch,x,y,s,col,rot||0); return; }
+  if(g._ov) g=g._ov(col);
   const c=Math.cos(rot||0), n=Math.sin(rot||0), P=glyphPath(ch);
   if(g._fs!==col){ g.fillStyle=col; g._fs=col; }
   if(P){ const k=s/HAIM_PATHS["ה"].h; g.setTransform(k*g._a*c, k*g._b*n, -k*g._a*n, k*g._b*c, g._a*x, g._b*y); g.fill(P); return; }
@@ -2418,15 +2421,21 @@ void main(){ vec3 r=iR, u=iU; if(dot(r,r)<.25){ r=uCR; u=uCU; } vec3 n=normalize
   vN=aN.x*r+aN.y*u+aN.z*n; vW=w; vC=iC; gl_Position=uVP*vec4(w,1.); }`;
 const FS3=`#version 300 es
 precision highp float; in vec3 vN; in vec3 vW; in vec3 vC; out vec4 o;
-uniform vec3 uEye, uBg, uL, uCR, uCU, uCB; uniform int uMat; uniform float uFog, uNear, uFar;
+uniform vec3 uEye, uBg, uL, uCR, uCU, uCB; uniform int uMat, uOv, uFlat; uniform float uFog, uNear, uFar, uA;
 void main(){ vec3 N=normalize(vN), V=normalize(uEye-vW); if(dot(N,V)<0.) N=-N; vec3 c;
   if(uMat==0){ float l=max(dot(N,uL),0.), f=max(dot(N,V),0.); c=vC*(.46+.44*l+.2*f); }
   else { vec3 R=reflect(-V,N); float rx=dot(R,uCR), ry=dot(R,uCU), rz=dot(R,uCB);
     float e=.05+1.15*exp(-pow((rx-.16)/.26,2.))*smoothstep(-.15,.55,rz)+.42*exp(-pow((rx+.66)/.11,2.))*smoothstep(0.,.6,rz)
            +.8*smoothstep(.18,.92,ry)+.1*smoothstep(-.25,-.85,ry);
     e=e/(1.+.32*e); c=mix(vec3(e),vC*(e*1.35+.06),.5); }
-  float d=length(uEye-vW), fg=clamp((d-uNear)/(uFar-uNear),0.,1.)*uFog; c=mix(c,uBg,fg);
-  o=vec4(clamp(c,0.,1.),1.); }`;
+  if(uFlat==1) c=vC;
+  float d=length(uEye-vW), fg=clamp((d-uNear)/(uFar-uNear),0.,1.)*uFog; c=clamp(c,0.,1.);
+  /* overprinted, a letter goes into its ink's layer premultiplied; fog thins the ink instead of greying it */
+  if(uOv==0) o=vec4(mix(c,uBg,fg),1.); else o=vec4(c*(1.-fg),1.-fg); }`;
+/* one ink's layer laid over the sheet: multiplied (screen on a dark ground) at the ink strength */
+const FS3L=`#version 300 es
+precision highp float; uniform sampler2D uT; uniform float uA; uniform int uOv; out vec4 o;
+void main(){ vec4 t=texelFetch(uT,ivec2(gl_FragCoord.xy),0); float A=uA*t.a; vec3 C=uA*t.rgb; o=uOv==1?vec4(vec3(1.)-A+C,1.):vec4(C,1.); }`;
 function d3init(){
   if(D3S.gl) return true;
   const c=document.createElement("canvas"), gl=c.getContext("webgl2",{antialias:true,preserveDrawingBuffer:true,alpha:false});
@@ -2434,8 +2443,25 @@ function d3init(){
   const sh=(t,s)=>{ const x=gl.createShader(t); gl.shaderSource(x,s); gl.compileShader(x); if(!gl.getShaderParameter(x,gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(x)); return x; };
   const p=gl.createProgram(); gl.attachShader(p,sh(gl.VERTEX_SHADER,VS3)); gl.attachShader(p,sh(gl.FRAGMENT_SHADER,FS3)); gl.linkProgram(p);
   if(!gl.getProgramParameter(p,gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
-  for(const n of ["uVP","uExt","uCR","uCU","uCB","uEye","uBg","uL","uMat","uFog","uNear","uFar"]) D3S.U[n]=gl.getUniformLocation(p,n);
+  for(const n of ["uVP","uExt","uCR","uCU","uCB","uEye","uBg","uL","uMat","uFog","uNear","uFar","uOv","uFlat","uA"]) D3S.U[n]=gl.getUniformLocation(p,n);
+  const q=gl.createProgram(); gl.attachShader(q,sh(gl.VERTEX_SHADER,`#version 300 es
+void main(){ vec2 p=vec2((gl_VertexID<<1)&2,gl_VertexID&2); gl_Position=vec4(p*2.-1.,0.,1.); }`)); gl.attachShader(q,sh(gl.FRAGMENT_SHADER,FS3L)); gl.linkProgram(q);
+  if(!gl.getProgramParameter(q,gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(q));
+  D3S.lay={p:q,uT:gl.getUniformLocation(q,"uT"),uA:gl.getUniformLocation(q,"uA"),uOv:gl.getUniformLocation(q,"uOv"),vao:gl.createVertexArray(),W:0,H:0};
   Object.assign(D3S,{cv:c,gl,prog:p}); return true;
+}
+/* a multisampled layer to draw one ink into, and the texture it resolves to */
+function d3layer(W,H){
+  const gl=D3S.gl, Y=D3S.lay; if(Y.W===W&&Y.H===H) return Y;
+  for(const k of ["ms","res"]) if(Y[k]) gl.deleteFramebuffer(Y[k]);
+  for(const k of ["rc","rd"]) if(Y[k]) gl.deleteRenderbuffer(Y[k]); if(Y.tex) gl.deleteTexture(Y.tex);
+  const n=Math.min(4,gl.getParameter(gl.MAX_SAMPLES)), rb=(f)=>{ const r=gl.createRenderbuffer(); gl.bindRenderbuffer(gl.RENDERBUFFER,r); gl.renderbufferStorageMultisample(gl.RENDERBUFFER,n,f,W,H); return r; };
+  Y.rc=rb(gl.RGBA8); Y.rd=rb(gl.DEPTH_COMPONENT24);
+  Y.ms=gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER,Y.ms);
+  gl.framebufferRenderbuffer(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.RENDERBUFFER,Y.rc); gl.framebufferRenderbuffer(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.RENDERBUFFER,Y.rd);
+  Y.tex=gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D,Y.tex); gl.texStorage2D(gl.TEXTURE_2D,1,gl.RGBA8,W,H);
+  Y.res=gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER,Y.res); gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,Y.tex,0);
+  gl.bindFramebuffer(gl.FRAMEBUFFER,null); Y.W=W; Y.H=H; return Y;
 }
 function d3vao(ch){
   if(D3S.vao[ch]) return D3S.vao[ch];
@@ -2459,22 +2485,42 @@ function render3D(ph){
   const gl=D3S.gl, c=D3S.cv, R=RECIPES[ST.recipe], D=ST.d3;
   if(c.width!==cv.width||c.height!==cv.height){ c.width=cv.width; c.height=cv.height; }
   const asp=cv.width/cv.height, fovy=30*Math.PI/180, t=Math.tan(fovy/2), dist=1.18/Math.min(t,t*asp)/D.zoom;
-  const yaw=(D.yaw*Math.PI/180)+(ST.motion==="still"?0:D.cam==="orbit"?ph*TAU:D.cam==="rock"?.5*Math.sin(ph*TAU):0), pit=D.pitch*Math.PI/180;
+  const yaw=(D.yaw*Math.PI/180)+(ST.motion==="still"?0:D.cam==="orbit"?-ph*TAU:D.cam==="rock"?.5*Math.sin(ph*TAU):0), pit=D.pitch*Math.PI/180;
+  /* the orbit turns against the structures: most of them spin about the same
+     vertical axis, and turning with them the camera cancelled the motion out */
   const eye=[dist*Math.cos(pit)*Math.sin(yaw),dist*Math.sin(pit),dist*Math.cos(pit)*Math.cos(yaw)];
   const fw=V3.norm(V3.mul(eye,-1)), cr=V3.norm(V3.cross(fw,[0,1,0])), cu=V3.cross(cr,fw), cb=V3.mul(fw,-1);
   const E=Emitter3(eye), X=context(ph); X.w=X.S/540;
   R.d3(E,X); d3count=E.count;
   gl.viewport(0,0,c.width,c.height); const bg=hex3(ST.inks[0]);
-  gl.clearColor(bg[0],bg[1],bg[2],1); gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT); gl.enable(gl.DEPTH_TEST); gl.disable(gl.CULL_FACE);
+  gl.clearColor(bg[0],bg[1],bg[2],1); gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT); gl.disable(gl.CULL_FACE);
+  const om=ovMode(); gl.enable(gl.DEPTH_TEST); gl.disable(gl.BLEND);
   gl.useProgram(D3S.prog); const U=D3S.U;
   gl.uniformMatrix4fv(U.uVP,false,m4.mul(m4.persp(fovy,asp,dist*.05,dist*4),m4.look(eye,[0,0,0],[0,1,0])));
   gl.uniform1f(U.uExt,D.ext); gl.uniform3fv(U.uCR,cr); gl.uniform3fv(U.uCU,cu); gl.uniform3fv(U.uCB,cb); gl.uniform3fv(U.uEye,eye);
   gl.uniform3fv(U.uBg,bg); gl.uniform3fv(U.uL,V3.norm(V3.add(V3.add(V3.mul(cr,-.55),V3.mul(cu,.8)),V3.mul(cb,.55))));
   gl.uniform1i(U.uMat,D.mat==="chrome"?1:0); gl.uniform1f(U.uFog,D.fog); gl.uniform1f(U.uNear,dist-1.1); gl.uniform1f(U.uFar,dist+1.3);
-  for(const ch in E.by){ if(!HAIM_PATHS[ch]) continue; const d=E.by[ch], v=d3vao(ch);
-    gl.bindVertexArray(v.vao); gl.bindBuffer(gl.ARRAY_BUFFER,v.ib); gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(d),gl.DYNAMIC_DRAW);
-    gl.drawArraysInstanced(gl.TRIANGLES,0,v.count,d.length/13); }
-  gl.bindVertexArray(null);
+  gl.uniform1i(U.uOv,om); gl.uniform1i(U.uFlat,fxSep?1:0); gl.uniform1f(U.uA,ovAlpha());
+  const draw=by=>{ for(const ch in by){ if(!HAIM_PATHS[ch]) continue; const d=by[ch], v=d3vao(ch);
+    gl.bindVertexArray(v.vao); gl.bindBuffer(gl.ARRAY_BUFFER,v.ib); gl.bufferData(gl.ARRAY_BUFFER,d instanceof Float32Array?d:new Float32Array(d),gl.DYNAMIC_DRAW);
+    gl.drawArraysInstanced(gl.TRIANGLES,0,v.count,d.length/13); } };
+  if(!om){ draw(E.by); gl.bindVertexArray(null); return true; }
+  /* overprinted: one layer per ink, in the order the inks first appear */
+  const inks=new Map();
+  for(const ch in E.by){ const d=E.by[ch];
+    for(let i=0;i<d.length;i+=13){ const k=d[i+10]+","+d[i+11]+","+d[i+12]; let L=inks.get(k); if(!L) inks.set(k,L={});
+      (L[ch]=L[ch]||[]).push(...d.slice(i,i+13)); } }
+  const Y=d3layer(c.width,c.height);
+  for(const by of inks.values()){
+    gl.bindFramebuffer(gl.FRAMEBUFFER,Y.ms); gl.clearColor(0,0,0,0); gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+    gl.useProgram(D3S.prog); gl.enable(gl.DEPTH_TEST); gl.disable(gl.BLEND); draw(by);
+    gl.bindFramebuffer(gl.READ_FRAMEBUFFER,Y.ms); gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER,Y.res);
+    gl.blitFramebuffer(0,0,c.width,c.height,0,0,c.width,c.height,gl.COLOR_BUFFER_BIT,gl.NEAREST);
+    gl.bindFramebuffer(gl.FRAMEBUFFER,null); gl.disable(gl.DEPTH_TEST); gl.enable(gl.BLEND);
+    if(om===1) gl.blendFunc(gl.DST_COLOR,gl.ZERO); else gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_COLOR);
+    gl.useProgram(Y.p); gl.bindVertexArray(Y.vao); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D,Y.tex);
+    gl.uniform1i(Y.uT,0); gl.uniform1f(Y.uA,ovAlpha()); gl.uniform1i(Y.uOv,om); gl.drawArrays(gl.TRIANGLES,0,3); }
+  gl.disable(gl.BLEND); gl.bindVertexArray(null);
   return true;
 }
 
@@ -2609,7 +2655,7 @@ def3("phyllo",{
            {k:"shape",l:"גוף",o:[["cone","אצטרובל"],["dome","כיפה"],["cyl","גליל"],["bulb","פקעת"]],d:"cone"},
            {k:"N",l:"נקודות",min:200,max:2600,step:10,d:1100},{k:"arms",l:"זרועות צבע",o:[[5,"5"],[8,"8"],[13,"13"],[21,"21"]],d:13}],
   d3(E,X){ const {L,ink,n}=X, N=X.p("N"), a=X.p("alpha")*Math.PI/180, shp=X.p("shape"), arms=+X.p("arms"), cyc=cycOf(X);
-    const rot=X.mode==="spin"?X.ph*TAU:0, sh=X.mode==="drift"?X.ph*n:0;
+    const rot=X.mode==="spin"?-X.ph*TAU:0, sh=X.mode==="drift"?X.ph*n:0;
     const prof=h=>shp==="cone"?[.62*Math.pow(Math.sin(Math.PI*Math.min(1,h*1.02)),.75),.95-1.9*h]
                 :shp==="dome"?[Math.sqrt(Math.max(0,1-(1-h)*(1-h)))*.92,.92*(1-h)-.2]
                 :shp==="cyl"?[.5,.95-1.9*h]:[.8*Math.pow(Math.sin(Math.PI*h),.6)*(1-.35*h),.95-1.9*h];
@@ -2635,7 +2681,7 @@ def3("lens",{
   f3:p=>`y(r) = −2·√(${(+p("rs")).toFixed(2)}·(r − ${(+p("rs")).toFixed(2)}))     המשטח של פלאם — חתך המרחב סביב חור שחור`,
   h3:"הבור של שוורצשילד: הפרבולואיד של פלאם הוא הצורה שהמרחב מקבל סביב מסה כבדה. שורות של המילה רצות במעגלים סביב הבור, וכמו כוכבים — הפנימיות מהירות יותר",
   params3:[{k:"rs",l:"רדיוס שוורצשילד",min:.04,max:.4,step:.005,d:.12},{k:"rings",l:"טבעות",min:6,max:40,step:1,d:22},{k:"deep",l:"עומק",min:.3,max:2,step:.01,d:1}],
-  d3(E,X){ const {L,ink,n}=X, rs=X.p("rs"), K=X.p("rings"), dp=X.p("deep")*.55, per=n+1, cyc=cycOf(X), rot=X.mode==="spin"?X.ph*TAU:0;
+  d3(E,X){ const {L,ink,n}=X, rs=X.p("rs"), K=X.p("rings"), dp=X.p("deep")*.55, per=n+1, cyc=cycOf(X), rot=X.mode==="spin"?-X.ph*TAU:0;
     const s=6.6*X.w*X.sz;
     const yOf=r=>.55-dp*1.6*(1-Math.sqrt(Math.max(0,(r-rs)/(1-rs))));
     for(let k=0;k<K;k++){ const r=rs+(1-rs)*Math.pow((k+.5)/K,1.4), y=yOf(r), circ=TAU*r, cnt=per*Math.max(1,Math.round(circ/(s*1.2*X.G)/per));
@@ -2879,7 +2925,7 @@ def3("loxodrome",{
   f3:p=>`λ(φ) = cot(${Math.round(p("beta"))}°)·ln tan(π/4 + φ/2) + 2πj/${p("m")}     לוקסודרום — קו שחוצה כל מרידיאן באותה זווית`,
   h3:"הלוקסודרום על הכדור — קו הכיוון הקבוע של הנווטים, שמסתלסל מקוטב לקוטב בלי להגיע אליו. זו בדיוק הספירלה הכפולה של מביוס, מגולגלת חזרה לכדור. המילים זורמות לאורכו",
   params3:[{k:"m",l:"קווים",min:1,max:16,step:1,d:8},{k:"beta",l:"זווית β",min:4,max:80,step:.5,d:14,fmt:v=>Math.round(v)+"°"},{k:"size",l:"גודל",min:.5,max:1.6,step:.01,d:1}],
-  d3(E,X){ const {n}=X, m=X.p("m"), cb=1/Math.tan(X.p("beta")*Math.PI/180), R=.88, cyc=cycOf(X), rot=X.mode==="spin"?X.ph*TAU:0, sh=X.mode==="drift"?X.ph*(n+1):0, s=6*X.w*X.p("size")*X.sz;
+  d3(E,X){ const {n}=X, m=X.p("m"), cb=1/Math.tan(X.p("beta")*Math.PI/180), R=.88, cyc=cycOf(X), rot=X.mode==="spin"?-X.ph*TAU:0, sh=X.mode==="drift"?X.ph*(n+1):0, s=6*X.w*X.p("size")*X.sz;
     for(let j=0;j<m;j++){ const pts=[]; for(let i=1;i<1200;i++){ const ph=-Math.PI/2+Math.PI*i/1200, lam=cb*Math.log(Math.tan(Math.PI/4+ph/2))+TAU*j/m+rot;
         pts.push([R*Math.cos(ph)*Math.cos(lam),R*Math.sin(ph),R*Math.cos(ph)*Math.sin(lam)]); }
       const col=X.ink(1+mod(j+cyc,X.nb));
@@ -2961,7 +3007,7 @@ def3("ulam",{
   f3:p=>`n ↦ (√n·cos 2π√n,  h·n/N,  √n·sin 2π√n)     ספירלת זאקס מורמת לסליל     n ≤ ${p("N")}`,
   h3:"ספירלת זאקס — קרובת המשפחה של אולם, שבה כל ריבוע שלם נופל על אותו קו — מורמת לגובה: כל מספר עולה לפי גודלו, והראשוניים נערמים על עקומות שמתפתלות לאורך החרוט",
   params3:[{k:"N",l:"מספרים",min:300,max:8000,step:50,d:5000},{k:"h",l:"גובה",min:0,max:1.8,step:.01,d:1.1},{k:"show",l:"פריקים",o:[[1,"נקודה"],[0,"ריק"]],d:0}],
-  d3(E,X){ const {L,ink}=X, N=X.p("N"), hh=X.p("h"), show=+X.p("show"), cyc=cycOf(X), rot=X.mode==="spin"?X.ph*TAU:0, last={1:0,3:1,7:2,9:3};
+  d3(E,X){ const {L,ink}=X, N=X.p("N"), hh=X.p("h"), show=+X.p("show"), cyc=cycOf(X), rot=X.mode==="spin"?-X.ph*TAU:0, last={1:0,3:1,7:2,9:3};
     const comp=new Uint8Array(N+2); comp[0]=comp[1]=1; for(let i=2;i*i<=N;i++) if(!comp[i]) for(let j=i*i;j<=N;j+=i) comp[j]=1;
     const sN=Math.sqrt(N), s=.85/sN*1.9*X.sz;
     for(let k=1;k<=N;k++){ const r=Math.sqrt(k)/sN*.85, a=TAU*Math.sqrt(k)+rot, P=[r*Math.cos(a),hh*(k/N-.5),r*Math.sin(a)];
@@ -3049,7 +3095,7 @@ def3("logistic",{
 def3("standard",{
   f3:p=>`pₙ₊₁ = pₙ + ${(+p("K")).toFixed(3)}·sin θₙ     θₙ₊₁ = θₙ + pₙ₊₁     (θ, p) על טורוס`,
   h3:"שני המשתנים של המפה הסטנדרטית הם זוויות, ולכן המרחב שלה הוא טורוס — וכך היא מוצגת: האיים והים הכאוטי עוטפים את הסופגנייה, כל מסלול באות ובדיו משלו",
-  d3(E,X){ const {L,ink,n}=X, K=X.p("K")+(X.mode==="spin"?.12*Math.sin(X.ph*TAU):0), O=X.p("orb"), N=Math.min(X.p("len"),Math.floor(9000/O)), R=.62, r=.3, cyc=cycOf(X), du=X.mode==="drift"?X.ph*TAU:0;
+  d3(E,X){ const {L,ink,n}=X, K=X.p("K")+(X.mode==="spin"?.12*Math.sin(X.ph*TAU):0), O=X.p("orb"), N=Math.min(X.p("len"),Math.floor(9000/O)), R=.62, r=.3, cyc=cycOf(X), du=X.mode==="drift"?-X.ph*TAU:0;
     const s=4.2*X.w*X.sz;
     for(let o=0;o<O;o++){ let p=TAU*(o+.5)/O, th=o%2?Math.PI:.4+TAU*o/O/3; const col=ink(1+mod(o+cyc,X.nb));
       for(let i=0;i<N;i++){ const p2=p+K*Math.sin(th), th2=th+p2, u=th+du, v=p;
@@ -3188,6 +3234,227 @@ def3("weyl",{
     for(let i=0;i<N;i++) for(let j=0;j<N;j++) for(let k=0;k<N;k++){ const f=mod(i*a+j*b+k*cc,1), th=f*TAU+(X.mode==="spin"?X.ph*TAU:X.mode==="drift"?(1+mod(i+j+k,2))*X.ph*TAU:0);
       E.add(L(0),[(i-c)*h,(j-c)*h,(k-c)*h],h*.85*X.sz,ink(bandOf(f,X,bands/X.nb)),[Math.cos(th),0,-Math.sin(th)],[0,1,0]); } }});
 
+/* ═══════════════════════════════════════════════════════════════════
+   MELT — the colour-field look, on every structure in 2D and 3D, smooth.
+
+   The sheet the formula drew is read back as ink coverage (a mask per drum),
+   each mask is blurred on its own — blurring colours would average pink and
+   teal into grey before the field is even laid — and each pixel is then the
+   inks mixed by their local share. This is the grain look's expected value:
+   where it used to pick one ink per cell at random with those odds, it now
+   takes the mix the eye was averaging, so there are no dots for the press to
+   fight with; its own screen does that. The letters are put back on top from
+   the sharp masks. A guillotine cut splits the sheet into panels, each one a
+   different crop of the same sheet: moved, zoomed, turned by quarter turns
+   (never mirrored — a mirrored letter is not a letter).
+
+   OVERPRINT — every letter printed over what is under it, as a drum does:
+   multiplied on a light ground (screen on a dark one), at an ink strength.
+   Where two letters cross, both show. A separation is then a grey density
+   plate per drum, and the plates multiply back into the composite.
+   ═══════════════════════════════════════════════════════════════════ */
+const FX={cv:null,gl:null,W:0,H:0,P:{}};
+let fxSep=null;                     // a drum's hex while separations are printed
+const fxOn=()=>!!(ST.fx&&ST.fx.on);
+const lum=h=>{ const [r,g,b]=hex3(h); return .2126*r+.7152*g+.0722*b; };
+/* 0 opaque · 1 multiply · 2 screen. A plate is always ink on white, so multiplied */
+const ovMode=()=>!(ST.ovp&&ST.ovp.on)?0:fxSep?1:lum(ST.inks[0])<.35?2:1;
+const ovAlpha=()=>ovMode()?ST.ovp.a:1;
+const OV_OP=["source-over","multiply","screen"];
+/* One layer per ink, as one drum: letters of the same ink merge into it at
+   full strength — a drum cannot print twice — and each layer is then laid
+   over the sheet at the ink strength, so only different inks overprint. */
+const OVL={pool:[],map:new Map(),used:[]};
+function ovBegin(g){
+  g._ov=null; if(!ovMode()) return;
+  const W=g.canvas.width, H=g.canvas.height; OVL.map.clear(); OVL.used.length=0;
+  g._ov=col=>{ let x=OVL.map.get(col); if(x) return x;
+    let c=OVL.pool[OVL.used.length]; if(!c){ c=document.createElement("canvas"); OVL.pool.push(c); }
+    if(c.width!==W||c.height!==H){ c.width=W; c.height=H; }
+    x=c.getContext("2d"); x.setTransform(1,0,0,1,0,0); x.globalCompositeOperation="source-over"; x.globalAlpha=1; x.clearRect(0,0,W,H);
+    base(x,g._a,g._b); OVL.map.set(col,x); OVL.used.push(c); return x; };
+}
+function ovFlush(g){
+  if(!g._ov) return; g._ov=null;
+  g.setTransform(1,0,0,1,0,0); g.globalCompositeOperation=OV_OP[ovMode()]; g.globalAlpha=ST.ovp.a;
+  for(const c of OVL.used) g.drawImage(c,0,0);
+  g.globalCompositeOperation="source-over"; g.globalAlpha=1; g._fs=null;
+}
+function ovEnd(g){ g.globalCompositeOperation="source-over"; g.globalAlpha=1; }
+const ovMix=(d,s,a,m)=>m===2?d.map((x,i)=>1-(1-x)*(1-a*s[i])):d.map((x,i)=>x*(1-a+a*s[i]));
+const VSF=`#version 300 es
+void main(){ vec2 p=vec2((gl_VertexID<<1)&2,gl_VertexID&2); gl_Position=vec4(p*2.-1.,0.,1.); }`;
+/* each candidate is a segment from the ground to what one ink (or two inks
+   overprinted) looks like there; a pixel takes the nearest segment and the
+   share along it, so antialiased edges keep their partial coverage and a
+   crossing of two letters counts for both drums */
+const FS_CLASS=`#version 300 es
+precision highp float; uniform sampler2D uS; uniform vec3 uG, uK[16]; uniform vec4 uKc[16]; uniform int uNK; out vec4 o;
+/* colour plus hue: a letter shaded by 3D light is darker than its ink but the same hue */
+vec3 hue(vec3 c){ return c/(max(c.r,max(c.g,c.b))+.001); }
+void main(){ vec3 c=texelFetch(uS,ivec2(gl_FragCoord.xy),0).rgb; float bd=1e9; vec4 best=vec4(0.);
+  for(int i=0;i<16;i++){ if(i>=uNK) break; vec3 e=uK[i]-uG; float t=clamp(dot(c-uG,e)/max(dot(e,e),1e-6),0.,1.);
+    vec3 p=uG+e*t, a=c-p, h=hue(c)-hue(p); float d=dot(a,a)+.6*dot(h,h); if(d<bd){ bd=d; best=uKc[i]*t; } }
+  o=best; }`;
+const FS_DOWN=`#version 300 es
+precision highp float; uniform sampler2D uT; uniform vec2 uR; out vec4 o;
+void main(){ o=textureLod(uT,gl_FragCoord.xy/uR,3.); }`;
+const FS_BLUR=`#version 300 es
+precision highp float; uniform sampler2D uT; uniform vec2 uR, uD; uniform float uSig; out vec4 o;
+void main(){ vec2 uv=gl_FragCoord.xy/uR; vec4 s=vec4(0.); float w=0.; int r=int(ceil(uSig*3.));
+  for(int i=-r;i<=r;i++){ float g=exp(-float(i*i)/(2.*uSig*uSig)); s+=texture(uT,uv+uD*float(i))*g; w+=g; } o=s/w; }`;
+const FS_FX=`#version 300 es
+precision highp float; precision highp int; out vec4 o;
+uniform sampler2D uC, uL1, uL2, uSrc; uniform vec2 uRes; uniform vec3 uOut[5];
+uniform float uAir, uRings, uLet, uFlow, uSeed, uHalo, uA, uSharp; uniform int uField, uLMode, uCnt, uAct[4], uPos[5], uNP, uOv, uPaper;
+uniform vec4 uPR[16], uPS[16]; uniform vec2 uPE[16];
+int panel(vec2 q){ for(int i=0;i<uNP;i++) if(q.x>=uPR[i].x&&q.y>=uPR[i].y&&q.x<uPR[i].z&&q.y<uPR[i].w) return i; return 0; }
+vec2 mapP(vec2 px,int i){ vec2 c=.5*(uPR[i].xy+uPR[i].zw)*uRes, d=px-c; int r=int(uPS[i].w+.5);
+  d=r==1?vec2(d.y,-d.x):r==2?-d:r==3?vec2(-d.y,d.x):d; return (uPS[i].xy*uRes+d*uPS[i].z)/uRes; }
+int remap(int k,int sh){ return (k>0&&uPos[k]>=0)?uAct[(uPos[k]+sh)%uCnt]:k; }
+vec3 band(int i,int sh){ int cnt=uCnt+1, a=(i+sh)%cnt; return uOut[a==0?0:uAct[a-1]]; }
+int slot(int i,int sh){ int cnt=uCnt+1, a=(i+sh)%cnt; return a==0?0:uAct[a-1]; }
+/* an ink laid opaque over everything: the other drums are knocked out under it */
+void paint(inout float D[5],int t,float q){ for(int k=0;k<5;k++) D[k]=k==t?1.-(1.-D[k])*(1.-q):D[k]*(1.-q); }
+void main(){
+  vec2 px=vec2(gl_FragCoord.x,uRes.y-gl_FragCoord.y);
+  int pi=panel(px/uRes); vec2 uv=mapP(px,pi);
+  /* the field wanders a little, and each drum leans toward its own large
+     regions, so a pattern with evenly mixed inks still opens into colour fields */
+  vec2 w=uv+uFlow*.045*vec2(sin(uv.y*9.+uSeed)+.5*sin(uv.y*23.+uv.x*7.+uSeed*2.),sin(uv.x*8.+uSeed*1.7)+.5*sin(uv.x*19.-uv.y*11.+uSeed*.6));
+  vec4 mean=textureLod(uC,vec2(.5),12.); float M=mean.r+mean.g+mean.b+mean.a;
+  vec4 c=mix(texture(uL1,w),texture(uL2,w),uPE[pi].y)+mean*.03; float S=c.r+c.g+c.b+c.a, p=clamp(S/(M*1.15+.012),0.,1.);
+  vec4 h=c/(S+1e-5); h=pow(h,vec4(uSharp));
+  h*=1.+uFlow*vec4(sin(w.x*5.+w.y*3.+uSeed),sin(w.x*-4.+w.y*6.+uSeed*1.3),sin(w.x*7.-w.y*2.+uSeed*2.1),sin(w.x*3.+w.y*-7.+uSeed*.7));
+  h=max(h,vec4(0.)); h/=h.r+h.g+h.b+h.a+1e-5;
+  int sh=int(uPE[pi].x+.5);
+  float lod=max(0.,log2(uPS[pi].z)); vec4 L=textureLod(uC,uv,lod), m=smoothstep(vec4(.08),vec4(.92),L);
+  float LS=max(max(m.r,m.g),max(m.b,m.a)), q=0.;
+  if(uHalo>=0.){ vec4 Q=textureLod(uC,uv,uHalo); q=smoothstep(.12,.32,Q.r+Q.g+Q.b+Q.a)*(1.-LS); }
+  vec3 col;
+  if(uOv>0){
+    /* overprinted: each drum's density first — the field's share, the letters
+       over it — then the drums laid over the paper. A separation is exactly
+       one of these densities, so the plates print back into this picture */
+    float D[5]; for(int k=0;k<5;k++) D[k]=0.;
+    if(uField==1){ float v=S/(M*1.15+.012)*uRings+uFlow*sin(w.x*6.+w.y*4.+uSeed)+64.; int i0=int(floor(v)); float b=smoothstep(.6,1.,fract(v));
+      D[slot(i0,sh)]+=1.-b; D[slot(i0+1,sh)]+=b; }
+    else { float g=(1.-p)*uAir; D[0]=g; for(int i=0;i<4;i++){ int t=remap(i+1,sh); D[t]=min(1.,D[t]+(1.-g)*h[i]); } }
+    if(uHalo>=0.) paint(D,uLMode==1?uAct[sh%uCnt]:0,q);
+    if(uLMode==1) paint(D,0,LS*uLet);
+    else for(int i=0;i<4;i++){ int t=remap(i+1,sh+(uLMode==0?1:0)); D[t]=1.-(1.-D[t])*(1.-uA*uLet*m[i]); }
+    if(uOv==1){ col=uPaper==1?uOut[0]:vec3(1.); for(int k=uPaper;k<5;k++) col*=mix(vec3(1.),uOut[k],clamp(D[k],0.,1.)); }
+    else { col=uOut[0]; for(int k=1;k<5;k++) col=1.-(1.-col)*(1.-clamp(D[k],0.,1.)*uOut[k]); }
+  } else {
+    if(uField==1){ /* contours of the letters' density, each ring easing into the next */
+      float v=S/(M*1.15+.012)*uRings+uFlow*sin(w.x*6.+w.y*4.+uSeed)+64.; int i0=int(floor(v));
+      col=mix(band(i0,sh),band(i0+1,sh),smoothstep(.6,1.,fract(v)));
+    } else { float g=(1.-p)*uAir; col=uOut[0]*g; for(int i=0;i<4;i++) col+=(1.-g)*h[i]*uOut[remap(i+1,sh)]; }
+    /* at the large sizes each letter is cut clear of the field by a thin edge */
+    if(uHalo>=0.) col=mix(col,uOut[uLMode==1?uAct[sh%uCnt]:0],q);
+    if(uLMode==1) col=mix(col,uOut[0],LS*uLet);
+    else if(uLMode==2) col=mix(col,textureLod(uSrc,uv,lod).rgb,LS*uLet);
+    else { int b=1; float bm=L.r; if(L.g>bm){bm=L.g;b=2;} if(L.b>bm){bm=L.b;b=3;} if(L.a>bm){bm=L.a;b=4;}
+      col=mix(col,uOut[remap(b,sh+1)],LS*uLet); }
+  }
+  o=vec4(clamp(col,0.,1.),1.);
+}`;
+function fxInit(){
+  if(FX.gl) return true;
+  const c=document.createElement("canvas"), gl=c.getContext("webgl2",{antialias:false,preserveDrawingBuffer:true,alpha:false});
+  if(!gl) return false;
+  const sh=(t,s)=>{ const x=gl.createShader(t); gl.shaderSource(x,s); gl.compileShader(x); if(!gl.getShaderParameter(x,gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(x)); return x; };
+  const prog=fs=>{ const p=gl.createProgram(); gl.attachShader(p,sh(gl.VERTEX_SHADER,VSF)); gl.attachShader(p,sh(gl.FRAGMENT_SHADER,fs)); gl.linkProgram(p);
+    if(!gl.getProgramParameter(p,gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
+    const U={}, n=gl.getProgramParameter(p,gl.ACTIVE_UNIFORMS); for(let i=0;i<n;i++){ const a=gl.getActiveUniform(p,i).name.replace("[0]",""); U[a]=gl.getUniformLocation(p,a); } return {p,U}; };
+  FX.P={cls:prog(FS_CLASS),down:prog(FS_DOWN),blur:prog(FS_BLUR),fx:prog(FS_FX)};
+  FX.vao=gl.createVertexArray(); FX.src=gl.createTexture();
+  Object.assign(FX,{cv:c,gl}); return true;
+}
+function fxTarget(w,h,mip){ const gl=FX.gl, t=gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D,t);
+  gl.texStorage2D(gl.TEXTURE_2D,mip?1+Math.floor(Math.log2(Math.max(w,h))):1,gl.RGBA8,w,h);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,mip?gl.LINEAR_MIPMAP_LINEAR:gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+  const f=gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER,f); gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,t,0);
+  return {t,f,w,h}; }
+/* the guillotine cut, then each panel's crop of the sheet */
+function fxPanels(cnt){
+  const F=ST.fx, r=rng(F.seed*6151+7), minS=.16; let R=[[0,0,1,1]];
+  const asp=FORMATS[ST.format].h/FORMATS[ST.format].w;
+  for(let guard=0;R.length<F.panels&&guard<200;guard++){
+    let b=0, ba=-1; R.forEach((q,i)=>{ const a=(q[2]-q[0])*(q[3]-q[1])*(.55+.9*r()); if(a>ba){ ba=a; b=i; } });
+    const [x0,y0,x1,y1]=R[b], w=x1-x0, h=y1-y0, cut=.3+.4*r();
+    if(w>=h*asp){ if(w*cut<minS||w*(1-cut)<minS) continue; R.splice(b,1,[x0,y0,x0+w*cut,y1],[x0+w*cut,y0,x1,y1]); }
+    else { if(h*cut<minS||h*(1-cut)<minS) continue; R.splice(b,1,[x0,y0,x1,y0+h*cut],[x0,y0+h*cut,x1,y1]); } }
+  const pr=[], ps=[], pe=[];
+  R.forEach(([x0,y0,x1,y1],i)=>{
+    const one=R.length===1, roll=[0,0,2,1,3,0][Math.floor(r()*6)], rot=one||ST.big?0:roll, w=(x1-x0), h=(y1-y0)*asp;
+    const sw=rot%2?h:w, sh=(rot%2?w:h)/asp;       // the crop's size on the source, as fractions of width and height
+    const zMax=Math.min(1/sw,1/sh,1.6), zr=r(), z=one||ST.big?1:Math.min(zMax,.72+.9*zr), hw=sw*z/2, hh=sh*z/2;
+    const cx=one?.5:hw+(1-2*hw)*r(), cy=one?.5:hh+(1-2*hh)*r();
+    pr.push(x0,y0,x1,y1); ps.push(cx,cy,z,rot); pe.push(one||i===0?0:Math.floor(r()*Math.max(1,cnt)),one?.6:.35+.65*r()); });
+  return {n:R.length,pr,ps,pe};
+}
+/* what each ink, and each pair overprinted, looks like on this ground */
+function fxCands(inks,use){
+  const g=inks[0], m=ovMode(), a=ovAlpha(), K=[], C=[], ids=[1,2,3,4].filter(i=>use[i]);
+  const e=i=>[0,1,2,3].map(j=>j===i-1?1:0);
+  for(const i of ids){ K.push(m?ovMix(g,inks[i],a,m):inks[i]); C.push(e(i)); }
+  if(m) for(let x=0;x<ids.length;x++) for(let y=x+1;y<ids.length;y++){ const i=ids[x], j=ids[y];
+    K.push(ovMix(ovMix(g,inks[i],a,m),inks[j],a,m)); C.push(e(i).map((v,k)=>v+e(j)[k])); }
+  return {g,K,C};
+}
+function fxApply(){
+  if(!fxInit()) return false;
+  const gl=FX.gl, W=cv.width, H=cv.height, F=ST.fx, P=FX.P, R=RECIPES[ST.recipe];
+  if(FX.W!==W||FX.H!==H){ FX.W=W; FX.H=H; FX.cv.width=W; FX.cv.height=H;
+    for(const k of ["C","L0","L1","L2","T"]) if(FX[k]){ gl.deleteTexture(FX[k].t); gl.deleteFramebuffer(FX[k].f); }
+    const lw=Math.max(8,W>>3), lh=Math.max(8,H>>3); FX.C=fxTarget(W,H,true); for(const k of ["L0","L1","L2","T"]) FX[k]=fxTarget(lw,lh,false); }
+  gl.bindVertexArray(FX.vao); gl.disable(gl.BLEND); gl.disable(gl.DEPTH_TEST);
+  const quad=(tg,w,h)=>{ gl.bindFramebuffer(gl.FRAMEBUFFER,tg?tg.f:null); gl.viewport(0,0,w,h); gl.drawArrays(gl.TRIANGLES,0,3); };
+  const bind=(unit,t,loc)=>{ gl.activeTexture(gl.TEXTURE0+unit); gl.bindTexture(gl.TEXTURE_2D,t); gl.uniform1i(loc,unit); };
+  const inks=ST.inks.slice(0,5).map(hex3), use=[0,1,2,3,4].map(i=>i===0||R.inkRoles[i]!=="—"?1:0);
+  /* the sheet itself, for letters printed in their own inks */
+  gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D,FX.src); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);
+  /* the mip chain only feeds opaque letters in their own inks, on zoomed panels */
+  const own=F.lmode==="own"&&!ovMode(); gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,cv); if(own) gl.generateMipmap(gl.TEXTURE_2D);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,own?gl.LINEAR_MIPMAP_LINEAR:gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+  /* while separations are read off, the coverage is frozen after the composite:
+     every plate is then drawn from the same field, and the sheet is only
+     re-read for letters in their own inks — that pass is the plate's own render */
+  if(!FX.keep){
+  /* 1 · the sheet as coverage of each drum */
+  const cd=fxCands(inks,use);
+  gl.useProgram(P.cls.p); gl.uniform1i(P.cls.U.uS,0); gl.uniform3fv(P.cls.U.uG,cd.g); gl.uniform1i(P.cls.U.uNK,cd.K.length);
+  if(cd.K.length){ gl.uniform3fv(P.cls.U.uK,cd.K.flat()); gl.uniform4fv(P.cls.U.uKc,cd.C.flat()); }
+  quad(FX.C,W,H); gl.bindTexture(gl.TEXTURE_2D,FX.C.t); gl.generateMipmap(gl.TEXTURE_2D);
+  /* 2 · each drum blurred on its own, at two widths */
+  const lw=FX.L0.w, lh=FX.L0.h, sig=Math.max(.7,F.soft*W*.075/8);
+  gl.useProgram(P.down.p); bind(0,FX.C.t,P.down.U.uT); gl.uniform2f(P.down.U.uR,lw,lh); quad(FX.L0,lw,lh);
+  gl.useProgram(P.blur.p); gl.uniform2f(P.blur.U.uR,lw,lh);
+  for(const [out,s] of [[FX.L1,sig],[FX.L2,Math.min(26,sig*2.8)]]){ gl.uniform1f(P.blur.U.uSig,s);
+    bind(0,FX.L0.t,P.blur.U.uT); gl.uniform2f(P.blur.U.uD,1/lw,0); quad(FX.T,lw,lh);
+    bind(0,FX.T.t,P.blur.U.uT); gl.uniform2f(P.blur.U.uD,0,1/lh); quad(out,lw,lh); }
+  }
+  /* 3 · the inks mixed by their share, the letters over them */
+  const act=[], pos=[-1,-1,-1,-1,-1]; for(let i=1;i<5;i++) if(use[i]){ pos[i]=act.length; act.push(i); }
+  const cnt=Math.max(1,act.length); while(act.length<4) act.push(act[0]||0);
+  const Pn=fxPanels(cnt), U=P.fx.U; gl.useProgram(P.fx.p);
+  bind(0,FX.C.t,U.uC); bind(1,FX.L1.t,U.uL1); bind(2,FX.L2.t,U.uL2); bind(3,FX.src,U.uSrc);
+  gl.uniform2f(U.uRes,W,H); gl.uniform3fv(U.uOut,inks.flat());
+  gl.uniform1f(U.uAir,F.air); gl.uniform1f(U.uRings,F.rings); gl.uniform1f(U.uLet,ST.big?1:F.letters); gl.uniform1f(U.uHalo,ST.big?Math.max(.5,Math.log2(2.6*(ST.big+1)*W/1080)):-1); gl.uniform1f(U.uFlow,F.flow); gl.uniform1f(U.uSeed,F.seed*1.37);
+  const g0=ST.inks[0].toUpperCase(), paperG=PAPERS.some(p=>p[1].toUpperCase()===g0)||g0===PAPER.toUpperCase();
+  gl.uniform1f(U.uA,ovAlpha()); gl.uniform1i(U.uOv,ovMode()); gl.uniform1i(U.uPaper,paperG?1:0); gl.uniform1f(U.uSharp,FX_SHARP);
+  gl.uniform1i(U.uField,F.field==="contour"?1:0); gl.uniform1i(U.uLMode,{next:0,ground:1,own:2}[F.lmode]);
+  gl.uniform1i(U.uCnt,cnt); gl.uniform1iv(U.uAct,act); gl.uniform1iv(U.uPos,pos); gl.uniform1i(U.uNP,Pn.n);
+  gl.uniform4fv(U.uPR,Pn.pr); gl.uniform4fv(U.uPS,Pn.ps); gl.uniform2fv(U.uPE,Pn.pe);
+  quad(null,W,H);
+  ctx.setTransform(1,0,0,1,0,0); ovEnd(ctx); ctx.drawImage(FX.cv,0,0);
+  return true;
+}
+let FX_SHARP=2.5;
+
 /* ---- letter size. Most structures take it from one scale; the ones whose
    letters are sized by their own density (rows, order, points) say what to
    thin out, level by level. A value the designer set on a slider still wins. ---- */
@@ -3273,20 +3540,20 @@ function renderTile(ph){
      than leaving a seam every repeat */
   const sx=cw/TW, sy=ch/TH;
   tg.setTransform(1,0,0,1,0,0); tg.fillStyle=ST.inks[0]; tg.fillRect(0,0,cw,ch);
-  base(tg,sx,sy);
+  base(tg,sx,sy); ovBegin(tg);
   const offs = out.wrap ? [-1,0,1] : [0];
   for(const op of out.ops){
     if(op[0]==="m"){ tg.globalCompositeOperation=op[1]; continue; }
     for(const ix of offs) for(const iy of offs){
       const dx=ix*TW, dy=iy*TH;
-      if(op[0]==="r"){ tg.setTransform(sx,0,0,sy,0,0); tg.fillStyle=op[5]; tg._fs=op[5]; tg.fillRect(op[1]+dx,op[2]+dy,op[3],op[4]); continue; }
-      if(op[0]==="c"){ tg.setTransform(sx,0,0,sy,0,0); tg.fillStyle=op[4]; tg._fs=op[4]; tg.beginPath(); tg.arc(op[1]+dx,op[2]+dy,op[3],0,2*Math.PI); tg.fill(); continue; }
+      if(op[0]==="r"){ const q=tg._ov?tg._ov(op[5]):tg; q.setTransform(sx,0,0,sy,0,0); q.fillStyle=op[5]; q._fs=op[5]; q.fillRect(op[1]+dx,op[2]+dy,op[3],op[4]); continue; }
+      if(op[0]==="c"){ const q=tg._ov?tg._ov(op[4]):tg; q.setTransform(sx,0,0,sy,0,0); q.fillStyle=op[4]; q._fs=op[4]; q.beginPath(); q.arc(op[1]+dx,op[2]+dy,op[3],0,2*Math.PI); q.fill(); continue; }
       const [,c,x,y,s,col,rot]=op, m=s*1.6, X2=x+dx, Y2=y+dy;
       if(X2<-m||Y2<-m||X2>TW+m||Y2>TH+m) continue;
       put(tg,c,X2,Y2,s,col,rot);
     }
   }
-  tg.globalCompositeOperation="source-over";
+  ovFlush(tg);
   /* Chrome may hand createPattern a snapshot taken before the queued text has
      been rasterised — the first frame after a change then filled the sheet with
      the previous repeat. Reading one pixel back forces the flush. */
@@ -3328,7 +3595,7 @@ function drawFrame(t){
   if(is3()&&render3D(ph)){
     ctx.setTransform(1,0,0,1,0,0); ctx.drawImage(D3S.cv,0,0,cv.width,cv.height);
   } else if(R.direct){
-    base(ctx,K,K); R.direct(ctx,context(ph),RW/K,RH/K); ctx.globalCompositeOperation="source-over";
+    base(ctx,K,K); ovBegin(ctx); R.direct(ctx,context(ph),RW/K,RH/K); ovFlush(ctx);
   } else {
     renderTile(ph);
     const [TW,TH]=tilePeriod, [dx,dy]=R.drift, o=ST.motion==="drift"?ph:0;
@@ -3337,6 +3604,7 @@ function drawFrame(t){
     ctx.setTransform(1,0,0,1,0,0); ctx.fillStyle=p; ctx.fillRect(0,0,cv.width,cv.height);
   }
   smear();
+  if(fxOn()) fxApply();
   drawTitle();
 }
 
@@ -3359,6 +3627,9 @@ const meta=document.getElementById("meta"), fpsEl=document.getElementById("fps")
 let still="";
 function loop(now){
   requestAnimationFrame(loop);
+  /* while separations or thumbnails are drawn the sheet holds still: every
+     drum must be the same instant, or the plates would not register */
+  if(exporting){ last=now; return; }
   const dt=Math.min(.1,(now-last)/1000); last=now;
   const moving = playing && ST.motion!=="still";
   if(moving) clock+=dt;
@@ -3437,7 +3708,7 @@ for(const [g,lab] of GROUPS){
    after the sheet has already appeared. */
 const THUMB_KEY="risomitus.thumbs."+((document.querySelector(".build")||{}).textContent||"dev")+"."+Object.keys(RECIPES).length;
 function thumbOne(el,out){
-  const save=JSON.stringify(ST), k0=K, tc=document.createElement("canvas"), tx=tc.getContext("2d");
+  const save=JSON.stringify(ST), k0=K, tc=document.createElement("canvas"), tx=tc.getContext("2d"), was=exporting;
   tc.width=176; tc.height=220; exporting=true;
   try{
     const id=el.dataset.r, R=RECIPES[id];
@@ -3445,7 +3716,7 @@ function thumbOne(el,out){
     K=.42; setupCanvases(); tileKey=""; drawFrame(0);
     tx.drawImage(cv,cv.width*.25,cv.height*.25,cv.width*.5,cv.height*.5,0,0,tc.width,tc.height);
     el.querySelector("img").src=out[id]=tc.toDataURL("image/jpeg",.82);
-  } finally { ST=adopt(JSON.parse(save)); K=k0; setupCanvases(); tileKey=""; still=""; exporting=false; }
+  } finally { ST=adopt(JSON.parse(save)); K=k0; setupCanvases(); tileKey=""; still=""; exporting=was; }
 }
 function thumbnails(){
   let out={}; try{ out=JSON.parse(localStorage.getItem(THUMB_KEY)||"{}")||{}; }catch{}
@@ -3454,6 +3725,9 @@ function thumbnails(){
   if(!todo.length) return;
   const idle=window.requestIdleCallback||(f=>setTimeout(()=>f({timeRemaining:()=>12}),60));
   const step=dl=>{
+    /* never between two drums of a separation: a swatch resizes the canvas and
+       redraws the field the plates are being read from */
+    if(exporting){ idle(step,{timeout:400}); return; }
     do{ thumbOne(todo.shift(),out); } while(todo.length&&dl.timeRemaining()>10);
     if(todo.length) idle(step,{timeout:400});
     else try{ for(let i=0;i<localStorage.length;i++){ const k=localStorage.key(i); if(k&&k.startsWith("risomitus.thumbs.")&&k!==THUMB_KEY) localStorage.removeItem(k); }
@@ -3481,12 +3755,54 @@ bound.push(()=>{
     + (R.roles[R.roles.length-1].endsWith("←") && list.length>R.roles.length ? `<span><b>${list.slice(R.roles.length).join("")}</b></span>`:"");
 });
 
-/* ---- letter size ---- */
-const sBig=section("גודל אותיות",true,()=>["רגיל","גדול","ענק"][ST.big|0]);
-const bigRow=document.createElement("div"); bigRow.className="chips"; sBig.appendChild(bigRow);
+/* ---- look ---- */
+const sFx=section("מראה",true,()=>(fxOn()?`נמס · ${ST.fx.panels>1?ST.fx.panels+" פאנלים":"דף אחד"}`:"נקי")+(ovMode()?" · שקוף":"")+(ST.big?` · אותיות ${ST.big>1?"ענק":"גדול"}`:""));
+const segF=document.createElement("div"); segF.className="seg"; segF.setAttribute("role","group"); segF.setAttribute("aria-label","מראה");
+segF.innerHTML=`<button type="button" data-f="0">נקי<small>אותיות ודיו</small></button><button type="button" data-f="1">נמס<small>שדה צבע בין הדיואים</small></button>`;
+sFx.appendChild(segF); segF.querySelectorAll("button").forEach(b=>b.onclick=()=>{ ST.fx.on=b.dataset.f==="1"; changed(); });
+sFx.appendChild(labeled("גודל אותיות"));
+const bigRow=document.createElement("div"); bigRow.className="chips"; sFx.appendChild(bigRow);
 for(const [v,l,t] of [[0,"רגיל","הצפיפות המקורית של כל נוסחה"],[1,"גדול","פחות אותיות וגדולות יותר, נקראות בבירור"],[2,"ענק","האותיות הן הדף"]]){
   const b=document.createElement("button"); b.className="chip"; b.type="button"; b.textContent=l; b.title=t; b.dataset.v=v; b.onclick=()=>{ ST.big=v; changed(); }; bigRow.appendChild(b); }
 bound.push(()=>bigRow.querySelectorAll(".chip").forEach(b=>b.setAttribute("aria-pressed",String(+b.dataset.v===(ST.big|0)))));
+sFx.appendChild(labeled("שקיפות"));
+const ovRow=document.createElement("div"); ovRow.className="chips"; sFx.appendChild(ovRow);
+for(const [v,l,t] of [[1,"שקופות","כל אות מודפסת מעל מה שמאחוריה, כמו תוף ריזו: איפה שאותיות נחצות רואים את שתיהן"],[0,"אטומות","כל אות מכסה את מה שמתחתיה"]]){
+  const b=document.createElement("button"); b.className="chip"; b.type="button"; b.textContent=l; b.title=t; b.dataset.v=v; b.onclick=()=>{ ST.ovp.on=!!v; changed(); }; ovRow.appendChild(b); }
+const ovA=document.createElement("div"); ovA.className="r";
+ovA.innerHTML=`<label for="ov_a" title="כמה דיו כל אות מניחה: פחות — רואים יותר מה שמאחוריה">עוצמת דיו</label><input type="range" id="ov_a" min=".2" max="1" step=".01"><span class="v mono"></span>`;
+sFx.appendChild(ovA);
+{ const el=ovA.querySelector("input"), vv=ovA.querySelector(".v");
+  el.oninput=()=>{ ST.ovp.a=parseFloat(el.value); vv.textContent=num(ST.ovp.a); fills(el); changed(); };
+  bound.push(()=>{ ovRow.querySelectorAll(".chip").forEach(b=>b.setAttribute("aria-pressed",String(!!+b.dataset.v===ST.ovp.on))); ovA.style.display=ST.ovp.on?"":"none";
+    el.value=ST.ovp.a; vv.textContent=num(ST.ovp.a); fills(el); }); }
+const boxF=document.createElement("div"); sFx.appendChild(boxF);
+function fxChips(label,key,opts){ boxF.appendChild(labeled(label));
+  const row=document.createElement("div"); row.className="chips"; boxF.appendChild(row);
+  for(const [v,l,t] of opts){ const b=document.createElement("button"); b.className="chip"; b.type="button"; b.textContent=l; b.dataset.v=v; if(t) b.title=t; b.onclick=()=>{ ST.fx[key]=v; changed(); }; row.appendChild(b); }
+  bound.push(()=>row.querySelectorAll(".chip").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.v===String(ST.fx[key]))))); }
+function fxSlider(key,label,min,max,step,fmt){ const row=document.createElement("div"); row.className="r";
+  row.innerHTML=`<label for="fx_${key}">${label}</label><input type="range" id="fx_${key}" min="${min}" max="${max}" step="${step}"><span class="v mono"></span>`;
+  const el=row.querySelector("input"), vv=row.querySelector(".v");
+  el.oninput=()=>{ ST.fx[key]=parseFloat(el.value); vv.textContent=fmt(ST.fx[key]); fills(el); changed(); };
+  bound.push(()=>{ el.value=ST.fx[key]; vv.textContent=fmt(ST.fx[key]); fills(el); }); boxF.appendChild(row); return row; }
+fxChips("שדה הצבע","field",[["melt","נמס","כל דיו נפרשת מהמקום שבו האותיות שלה נמצאות, ונמסה ברצף לשכנות שלה"],["contour","קווי גובה","פסים של דיו סביב המקומות הצפופים באותיות, כמו מפה טופוגרפית זוהרת"]]);
+fxSlider("soft","נמיסה",0,1,.01,v=>num(v));
+const rowRings=fxSlider("rings","פסים",1,12,.1,v=>num(v));
+fxSlider("air","רקע בשדה",0,1,.01,v=>num(v));
+fxSlider("flow","זרימה",0,1,.01,v=>num(v));
+fxSlider("panels","פאנלים",1,16,1,v=>String(v));
+const bCut=document.createElement("button"); bCut.className="b"; bCut.type="button"; bCut.style.cssText="width:100%;margin-block-start:6px"; bCut.textContent="חיתוך אחר";
+bCut.onclick=()=>{ ST.fx.seed=ST.fx.seed%99+1; changed(); }; boxF.appendChild(bCut);
+fxChips("האותיות בתוך השדה","lmode",[["next","בדיו הבאה"],["ground","בצבע הרקע"],["own","בדיו שלהן"]]);
+fxSlider("letters","עוצמת אותיות",0,1,.01,v=>num(v));
+boxF.appendChild(labeled("דיואים חמים"));
+const hotRow=document.createElement("div"); hotRow.className="inksets"; boxF.appendChild(hotRow);
+for(const set of [["#000000","#FF48B0","#00838A","#FFB511","#765BA7"],["#000000","#F15060","#5EC8E5","#765BA7","#FF48B0"],["#62A8E5","#FF48B0","#FF6C2F","#D5E4C0","#F984CA"],["#D5E4C0","#765BA7","#FF6C2F","#67B346","#FFB511"]]){
+  const b=document.createElement("div"); b.className="inkset"; b.setAttribute("role","button"); b.tabIndex=0; b.title=set.map(inkName).join(" · ");
+  b.innerHTML=set.map(h=>`<i style="background:${h}"></i>`).join("");
+  b.onclick=()=>{ ST.inks=[...set,ST.inks[5]]; changed(); }; b.onkeydown=e=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); b.click(); } }; hotRow.appendChild(b); }
+bound.push(()=>{ segF.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String((b.dataset.f==="1")===fxOn()))); boxF.style.display=fxOn()?"":"none"; rowRings.style.display=ST.fx.field==="contour"?"":"none"; });
 
 /* ---- 3D ---- */
 const CAM_HE={fixed:"מצלמה קבועה",orbit:"מקיפה",rock:"מתנדנדת"};
@@ -3518,7 +3834,7 @@ d3slider("pitch","הטיה",-30,85,1,v=>Math.round(v)+"°");
 d3slider("zoom","זום",.4,3,.01,v=>"×"+num(v));
 d3slider("ext","עובי אות",.02,1.2,.01,v=>num(v));
 d3slider("fog","ערפל עומק",0,1,.01,v=>num(v));
-const n3=document.createElement("div"); n3.className="note"; n3.textContent="גררו על הדף כדי לסובב את המצלמה. ייצוא SVG והפרדות זמינים בדו־ממד בלבד.";
+const n3=document.createElement("div"); n3.className="note"; n3.textContent="גררו על הדף כדי לסובב את המצלמה. ייצוא SVG זמין רק במראה נקי בדו־ממד.";
 box3.appendChild(n3);
 bound.push(()=>{ segD.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String((b.dataset.d==="1")===!!ST.d3.on))); box3.style.display=ST.d3.on?"":"none"; });
 /* drag on the sheet turns the camera */
@@ -3697,7 +4013,7 @@ function randomize(){
   ST.inks=(own&&Math.random()<.6?own.inks:pick(INKSETS)).slice();
   ST.scale=+(.75+Math.random()*.8).toFixed(2); ST.size=+(.85+Math.random()*.4).toFixed(2);
   ST.spacing=+(.9+Math.random()*.4).toFixed(2); ST.motion=pick(["drift","spin","cycle"]);
-  ST.smear=0; ST.seed=1+((Math.random()*98)|0);
+  ST.smear=Math.random()<.35?1+((Math.random()*4)|0):0; ST.seed=1+((Math.random()*98)|0);
   changed();
 }
 
@@ -3819,6 +4135,10 @@ function adopt(o){
     if(["box","halo","plain"].includes(T.style)) D.style=T.style;
     if(Number.isInteger(T.ink)&&T.ink>=0&&T.ink<6) D.ink=T.ink; }
   if([0,1,2].includes(o.big)) d.big=o.big;
+  if(o.fx&&typeof o.fx==="object"){ const T=o.fx, D=d.fx; if(typeof T.on==="boolean") D.on=T.on;
+    if(["melt","contour"].includes(T.field)) D.field=T.field; if(["next","ground","own"].includes(T.lmode)) D.lmode=T.lmode;
+    for(const [k,lo,hi] of [["soft",0,1],["panels",1,16],["seed",1,99],["letters",0,1],["air",0,1],["flow",0,1],["rings",1,12]]) if(typeof T[k]==="number"&&isFinite(T[k])) D[k]=Math.min(hi,Math.max(lo,T[k])); }
+  if(o.ovp&&typeof o.ovp==="object"){ if(typeof o.ovp.on==="boolean") d.ovp.on=o.ovp.on; if(typeof o.ovp.a==="number"&&isFinite(o.ovp.a)) d.ovp.a=Math.min(1,Math.max(.2,o.ovp.a)); }
   if(o.d3&&typeof o.d3==="object"){ const T=o.d3, D=d.d3; D.on=!!T.on;
     if(["ink","chrome"].includes(T.mat)) D.mat=T.mat; if(["fixed","orbit","rock"].includes(T.cam)) D.cam=T.cam;
     for(const [k,lo,hi] of [["yaw",-360,360],["pitch",-30,85],["zoom",.4,3],["ext",.02,1.2],["fog",0,1]]) if(typeof T[k]==="number"&&isFinite(T[k])) D[k]=Math.min(hi,Math.max(lo,T[k])); }
@@ -3828,7 +4148,9 @@ $("b_load").onclick=()=>{
   try{ ST=adopt(JSON.parse($("e_json").value)); setFormat(ST.format); changed(); }
   catch(e){ $("b_load").textContent="JSON לא תקין"; setTimeout(()=>$("b_load").textContent="טען",1500); }
 };
-bound.push(()=>{ const d=is3(); for(const id of ["b_svg","b_seps"]){ $(id).disabled=d; } });
+bound.push(()=>{ const a=$("b_svg"), b=$("b_seps");
+  a.disabled=is3()||fxOn(); a.title=a.disabled?"וקטור קיים רק למראה נקי בדו־ממד":"הדף כולו בקווי המתאר של חיים — נפתח באילוסטרייטור";
+  b.disabled=false; });
 $("b_svg").onclick=()=>download(new Blob([sheetSVG()],{type:"image/svg+xml"}),`${fileBase()}-${stamp()}.svg`);
 $("b_seps").onclick=async()=>{
   const b=$("b_seps"); b.disabled=true; b.textContent="מפריד גלילים…";
@@ -3858,19 +4180,22 @@ bound.push(()=>{
    recognises. Smear is a raster effect and has no vector form.
    ═══════════════════════════════════════════════════════════════════ */
 const fx=(v,d=2)=>String(+(+v).toFixed(d));
-function SvgWriter(){
+function SvgWriter(ov){
   /* Blending is set on each mark, not on a group: a multiplied group would
      composite its own letters normally first and only then multiply onto the
      page, so two grids inside it would cover each other instead of overprinting. */
-  const used=new Set(), parts=[]; let blend="source-over";
+  /* overprinted, each ink is one group — a drum — blended onto the sheet as a whole */
+  const used=new Set(), parts=[], om=ov?ovMode():0, ink=new Map(); let blend="source-over";
   const bl=()=>blend==="source-over"?"":` style="mix-blend-mode:${blend}"`;
+  const push=(col,str)=>{ if(!om){ parts.push(str); return; } if(!ink.has(col)) ink.set(col,[]); ink.get(col).push(str); };
   return { used, parts,
+    body(){ return om?[...ink.values()].map(a=>`<g style="mix-blend-mode:${OV_OP[om]}" opacity="${fx(ST.ovp.a,3)}">${a.join("")}</g>`).join(""):parts.join(""); },
     mode(m){ blend=m; },
     end(){ blend="source-over"; },
     t(ch,x,y,s,col,rot){ const P=HAIM_PATHS[ch]; if(!P) return; used.add(ch);
-      parts.push(`<use xlink:href="#h${ch.codePointAt(0)}" transform="translate(${fx(x)} ${fx(y)})${rot?` rotate(${fx(rot*180/Math.PI,3)})`:""} scale(${fx(s/HAIM_PATHS["ה"].h,5)})" fill="${col}"${bl()}/>`); },
-    r(x,y,w,h,col){ parts.push(`<rect x="${fx(x)}" y="${fx(y)}" width="${fx(w)}" height="${fx(h)}" fill="${col}"${bl()}/>`); },
-    c(x,y,r,col){ parts.push(`<circle cx="${fx(x)}" cy="${fx(y)}" r="${fx(r)}" fill="${col}"${bl()}/>`); },
+      push(col,`<use xlink:href="#h${ch.codePointAt(0)}" transform="translate(${fx(x)} ${fx(y)})${rot?` rotate(${fx(rot*180/Math.PI,3)})`:""} scale(${fx(s/HAIM_PATHS["ה"].h,5)})" fill="${col}"${bl()}/>`); },
+    r(x,y,w,h,col){ push(col,`<rect x="${fx(x)}" y="${fx(y)}" width="${fx(w)}" height="${fx(h)}" fill="${col}"${bl()}/>`); },
+    c(x,y,r,col){ push(col,`<circle cx="${fx(x)}" cy="${fx(y)}" r="${fx(r)}" fill="${col}"${bl()}/>`); },
     defs(){ return [...used].map(ch=>`<path id="h${ch.codePointAt(0)}" d="${HAIM_PATHS[ch].d}"/>`).join(""); }
   };
 }
@@ -3896,13 +4221,13 @@ function recorder(w){
 const phaseNow=()=>{ const Ls=loopSecs(); return Ls?((clock%Ls)/Ls+1)%1:0; };
 const svgDoc=(W,H,defs,body)=>`<?xml version="1.0" encoding="UTF-8"?>\n<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${fx(W)}" height="${fx(H)}" viewBox="0 0 ${fx(W)} ${fx(H)}"><defs>${defs}</defs>${body}</svg>\n`;
 function sheetSVG(){
-  const R=RECIPES[ST.recipe], f=FORMATS[ST.format], W=f.w, H=f.h, ph=phaseNow(), X=context(ph), w=SvgWriter();
+  const R=RECIPES[ST.recipe], f=FORMATS[ST.format], W=f.w, H=f.h, ph=phaseNow(), X=context(ph), w=SvgWriter(true);
   let pat="", body="";
-  if(R.direct){ R.direct(recorder(w),X,W,H); w.end(); body=w.parts.join(""); }
+  if(R.direct){ R.direct(recorder(w),X,W,H); w.end(); body=w.body(); }
   else {
     const out=R.build(X), [TW,TH]=out.period, [dx,dy]=R.drift, o=ST.motion==="drift"?ph:0;
     writeOps(w,out);
-    pat=`<pattern id="repeat" patternUnits="userSpaceOnUse" width="${fx(TW,4)}" height="${fx(TH,4)}" patternTransform="translate(${fx(o*dx*TW)} ${fx(o*dy*TH)})"><rect width="${fx(TW,4)}" height="${fx(TH,4)}" fill="${ST.inks[0]}"/>${w.parts.join("")}</pattern>`;
+    pat=`<pattern id="repeat" patternUnits="userSpaceOnUse" width="${fx(TW,4)}" height="${fx(TH,4)}" patternTransform="translate(${fx(o*dx*TW)} ${fx(o*dy*TH)})"><rect width="${fx(TW,4)}" height="${fx(TH,4)}" fill="${ST.inks[0]}"/>${w.body()}</pattern>`;
     body=`<rect width="${W}" height="${H}" fill="url(#repeat)"/>`;
   }
   const tw=SvgWriter(); titleOps(tw,W,H); tw.end();
@@ -3911,9 +4236,9 @@ function sheetSVG(){
 }
 function tileSVG(){
   const R=RECIPES[ST.recipe]; if(R.direct) return null;
-  const out=R.build(context(phaseNow())), [TW,TH]=out.period, w=SvgWriter();
+  const out=R.build(context(phaseNow())), [TW,TH]=out.period, w=SvgWriter(true);
   writeOps(w,out);
-  return svgDoc(TW,TH,w.defs(),`<rect width="${fx(TW,4)}" height="${fx(TH,4)}" fill="${ST.inks[0]}"/>`+w.parts.join(""));
+  return svgDoc(TW,TH,w.defs(),`<rect width="${fx(TW,4)}" height="${fx(TH,4)}" fill="${ST.inks[0]}"/>`+w.body());
 }
 
 /* ---- a stored (uncompressed) ZIP: PNGs are already compressed, and a
@@ -3968,23 +4293,24 @@ async function separationsZip(sc){
   exporting=true;
   try{
     if(sc!==K){ K=sc; setupCanvases(); }
-    tileKey=""; drawFrame(clock); files.push({name:"00-composite.png",data:await bytesOf(cv)});
+    tileKey=""; drawFrame(clock); files.push({name:"00-composite.png",data:await bytesOf(cv)}); if(fxOn()) FX.keep=true;
     for(const [n,h] of drums.entries()){
       const H=h.toUpperCase(), map=x=>x.toUpperCase()===H?"#000000":"#FFFFFF";
-      ST.inks=save.map(map);
+      /* every pass is the same renderer with the inks swapped; in the melt look the field is read off the composite pass */
+      fxSep=H; ST.inks=save.map(map);
       if(saveTitle) ST.title={...saveTitle};
       tileKey=""; drawFrame(clock);
       files.push({name:`${String(n+1).padStart(2,"0")}-${inkName(h).replace(/[^A-Za-z0-9]+/g,"-")}.png`,data:await bytesOf(cv)});
     }
   } finally {
-    ST.inks=save; ST.title=saveTitle; if(K!==k0){ K=k0; setupCanvases(); } tileKey=""; still=""; exporting=false;
+    fxSep=null; FX.keep=false; ST.inks=save; ST.title=saveTitle; if(K!==k0){ K=k0; setupCanvases(); } tileKey=""; still=""; exporting=false;
   }
   const lines=["RISOMITUS · Patterns — separations",
     `${RECIPES[ST.recipe].name} · ${letterList().join("")} · ${FORMATS[ST.format].w*sc}×${FORMATS[ST.format].h*sc}px`,
     paper?`Paper: ${inkName(paper)} ${paper}`:"Paper: any — the ground is a drum",
     "Drums, in print order (lightest first):",
     ...drums.map((h,i)=>`  ${String(i+1).padStart(2,"0")}  ${inkName(h)}  ${h}`),
-    "", "Each PNG is a master: black prints, white does not. 00-composite is the sheet as designed."];
+    "", "Each PNG is a master: black prints at full strength, grey at the ink strength set on the sheet, white does not. 00-composite is the sheet as designed."];
   files.push({name:"drums.txt",data:new TextEncoder().encode(lines.join("\n")+"\n")});
   return zipStore(files);
 }
