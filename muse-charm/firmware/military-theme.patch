@@ -43,7 +43,7 @@ index 94e5948..286d874 100644
      /* The failure reasons are longer than "Calling…": wrap them, centered,
       * inside the round panel's middle. */
 diff --git a/esp32/components/muse/muse_home.c b/esp32/components/muse/muse_home.c
-index 39ec974..5742870 100644
+index 39ec974..1c2653c 100644
 --- a/esp32/components/muse/muse_home.c
 +++ b/esp32/components/muse/muse_home.c
 @@ -52,19 +52,22 @@
@@ -78,7 +78,35 @@ index 39ec974..5742870 100644
  
  #define CALL_HOLD_MS 600        /* a long press starts (or ends) a Live call */
  #define TALK_HOLD_MS 250        /* the hold threshold, as muse_voice.c's */
-@@ -669,7 +672,7 @@ static void build_slider(void)
+@@ -131,6 +134,9 @@ static int pr(double v)
+  * Muse's ink in its 64 x 64 canvas: rows 8 to 60 of the idle frame
+  * (from avatar/muse_pixel.c), which the layout centers between the date and the page dots.
+  */
++/* Face only: Muse fills the panel, a small clock over it, no Speaker or Call
++ * discs (the board's own keys talk and mute), no date. 0 brings them back. */
++#define MUSE_HOME_FACE_ONLY 1
+ #define MUSE_INK_ROW0 8
+ #define MUSE_INK_ROW1 60
+ 
+@@ -198,6 +204,17 @@ void muse_home_geom(int w, int h, bool round, int corner_px, muse_home_geom_t *g
+     g->state_top = (int)floor(g->time_top + g->time_digits / 2.0 - g->state_caps / 2.0 + 0.5);
+     g->name_top = g->date_top;
+     g->button_y = g->muse_y;
++#if MUSE_HOME_FACE_ONLY
++    g->muse_px = 64 * clampi((int)(0.83 * s / 64), 1, 8);   /* 384 of 466; the scaler's map holds 512 */
++    g->muse_y = pr(16 * k);
++    g->hold_d = pr(330 * k);
++    g->time_digits = g->state_caps;
++    g->time_top = g->batt_top + g->batt_h + pr(8 * k);
++    g->state_top = g->time_top;
++    /* The state line (captions, "SDK token needed") and the name: low, over the chin. */
++    g->date_top = g->dot_cy - g->dot_d - pr(14 * k) - g->date_caps;
++    g->name_top = g->date_top;
++#endif
+     g->button_x = pr(dx);
+ }
+ 
+@@ -669,7 +686,7 @@ static void build_slider(void)
      lv_obj_set_height(s_slider, 12);
      lv_obj_align(s_slider, LV_ALIGN_BOTTOM_MID, 0, -(int)lroundf(22 * k));
      lv_slider_set_range(s_slider, 0, 100);
@@ -87,7 +115,7 @@ index 39ec974..5742870 100644
      lv_obj_set_style_bg_color(s_slider, lv_color_hex(COLOR_ACCENT), LV_PART_INDICATOR);
      lv_obj_set_style_bg_color(s_slider, lv_color_hex(COLOR_TEXT), LV_PART_KNOB);
      lv_obj_set_ext_click_area(s_slider, 16);
-@@ -848,6 +851,121 @@ static lv_obj_t *button_disc(lv_obj_t *p, int x, int y, int d, uint32_t color)
+@@ -848,6 +865,129 @@ static lv_obj_t *button_disc(lv_obj_t *p, int x, int y, int d, uint32_t color)
  
  static void bench_build(const muse_home_geom_t *g, int lock_top);
  
@@ -132,6 +160,9 @@ index 39ec974..5742870 100644
 +        bool major = i % 5 == 0;
 +        tac_line(layer, &o, t[0], t[1], t[2], t[3], major ? COLOR_TAC_MAJOR : COLOR_TAC_TICK, major ? s_tac_w + 1 : s_tac_w);
 +    }
++    if (!s_tac_arm) {
++        return;
++    }
 +    int x0 = s_tac_box[0], y0 = s_tac_box[1], x1 = s_tac_box[2], y1 = s_tac_box[3], a = s_tac_arm;
 +    const int c[4][2] = { { x0, y0 }, { x1, y0 }, { x0, y1 }, { x1, y1 } };
 +    for (int i = 0; i < 4; i++) {
@@ -174,6 +205,11 @@ index 39ec974..5742870 100644
 +            if (i == 0) s_tac_nticks--;
 +        }
 +    }
++    if (MUSE_HOME_FACE_ONLY) {
++        s_tac_arm = 0;   /* no brackets or words: the face has the panel */
++        lv_obj_add_event_cb(root, on_tac_draw, LV_EVENT_DRAW_MAIN, NULL);
++        return;
++    }
 +    /* The brackets hug the hold disc, clear of Speaker and Call either side. */
 +    int half = g->hold_d / 2 - (int)lroundf(2 * k);
 +    int cy = s_h / 2 + g->muse_y + (int)lroundf(10 * k);   /* Muse's ink sits low in its canvas */
@@ -209,7 +245,7 @@ index 39ec974..5742870 100644
  void muse_home_build(lv_obj_t *face, const muse_home_geom_t *g)
  {
      s_g = *g;
-@@ -865,6 +983,7 @@ void muse_home_build(lv_obj_t *face, const muse_home_geom_t *g)
+@@ -865,15 +1005,17 @@ void muse_home_build(lv_obj_t *face, const muse_home_geom_t *g)
      lv_obj_add_event_cb(s_root, on_home_tap, LV_EVENT_SHORT_CLICKED, NULL);
  
      build_top_row(s_root);
@@ -217,7 +253,52 @@ index 39ec974..5742870 100644
  
      /* The time and the date placed by their ink: the digits' top at time_top,
       * the capitals' at date_top, in the panel's type set. */
-@@ -1138,6 +1257,7 @@ static void fit_label(lv_obj_t *l, const char *text, int caps_top)
+     const muse_type_t *type = muse_type(g->short_side);
+     s_time = lv_label_create(s_root);
+-    lv_obj_set_style_text_font(s_time, type->time, 0);
++    const lv_font_t *time_font = MUSE_HOME_FACE_ONLY ? type->small : type->time;
++    lv_obj_set_style_text_font(s_time, time_font, 0);
+     lv_obj_set_style_text_color(s_time, lv_color_hex(COLOR_TEXT), 0);
+     lv_label_set_text(s_time, "");
+-    lv_obj_align(s_time, LV_ALIGN_TOP_MID, 0, g->time_top - muse_type_ink_top(type->time, '0'));
++    lv_obj_align(s_time, LV_ALIGN_TOP_MID, 0, g->time_top - muse_type_ink_top(time_font, '0'));
+ 
+     int line_top = g->date_top - muse_type_ink_top(type->date, 'H');
+     s_line = lv_label_create(s_root);
+@@ -882,7 +1024,7 @@ void muse_home_build(lv_obj_t *face, const muse_home_geom_t *g)
+     lv_obj_set_style_text_color(s_line, lv_color_hex(COLOR_DIM), 0);
+     lv_obj_set_style_text_align(s_line, LV_TEXT_ALIGN_CENTER, 0);
+     /* Between the StopWatch's rim key icons (+-144 px at 466) where it has them. */
+-    lv_obj_set_width(s_line, (int)lroundf((muse_board->rim_controls ? 240 : 330) * k));
++    lv_obj_set_width(s_line, (int)lroundf((MUSE_HOME_FACE_ONLY ? 300 : muse_board->rim_controls ? 240 : 330) * k));
+     lv_obj_set_height(s_line, lv_font_get_line_height(type->date));   /* one line, never wrapping into Muse */
+     lv_label_set_long_mode(s_line, LV_LABEL_LONG_MODE_DOTS);
+     s_line_caps_top = g->date_top;
+@@ -976,6 +1118,9 @@ void muse_home_build(lv_obj_t *face, const muse_home_geom_t *g)
+     lv_obj_align(s_lock, LV_ALIGN_CENTER, 0, (int)lround(g->dot_cy - box / 2.0 + g->dot_d / 2.0 - s_h / 2.0));
+     lv_obj_add_flag(s_lock, LV_OBJ_FLAG_HIDDEN);
+     bench_build(g, (int)lround(g->dot_cy + g->dot_d / 2.0 - box));
++    if (MUSE_HOME_FACE_ONLY) {
++        muse_home_set_locked(s_locked);   /* hides the discs */
++    }
+ }
+ 
+ void muse_home_set_locked(bool locked)
+@@ -998,10 +1143,11 @@ void muse_home_set_locked(bool locked)
+         s_hold,
+     };
+     for (size_t i = 0; i < sizeof(objs) / sizeof(objs[0]); i++) {
+-        if (objs[i]) lv_obj_set_flag(objs[i], LV_OBJ_FLAG_HIDDEN, locked);
++        bool disc = objs[i] != s_hold;
++        if (objs[i]) lv_obj_set_flag(objs[i], LV_OBJ_FLAG_HIDDEN, locked || (disc && MUSE_HOME_FACE_ONLY));
+     }
+ #if CONFIG_MUSE_GADGET_BLE_LIVE_CALL
+-    if (s_call_ring && locked) lv_obj_add_flag(s_call_ring, LV_OBJ_FLAG_HIDDEN);
++    if (s_call_ring && (locked || MUSE_HOME_FACE_ONLY)) lv_obj_add_flag(s_call_ring, LV_OBJ_FLAG_HIDDEN);
+ #endif
+     lv_obj_set_flag(s_lock, LV_OBJ_FLAG_HIDDEN, !locked);
+ }
+@@ -1138,6 +1284,7 @@ static void fit_label(lv_obj_t *l, const char *text, int caps_top)
  
  void muse_home_tick(const muse_home_state_t *st)
  {
@@ -225,7 +306,7 @@ index 39ec974..5742870 100644
      if (!s_root) {
          return;
      }
-@@ -1192,10 +1312,14 @@ void muse_home_tick(const muse_home_state_t *st)
+@@ -1192,10 +1339,15 @@ void muse_home_tick(const muse_home_state_t *st)
          color = COLOR_TEXT;
      } else {
          if (synced) {
@@ -239,6 +320,7 @@ index 39ec974..5742870 100644
 +            for (char *c = date; *c; c++) {
 +                if (*c >= 'a' && *c <= 'z') *c -= 'a' - 'A';
 +            }
++            if (MUSE_HOME_FACE_ONLY) date[0] = 0;
          }
          line = date;
      }

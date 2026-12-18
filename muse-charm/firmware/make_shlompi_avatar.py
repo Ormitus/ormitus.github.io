@@ -12,7 +12,7 @@ from PIL import Image, ImageFilter, ImageDraw
 W = 64
 SETS = [("hover", 10), ("hover-v2", 10), ("down", 10)]   # name, frames kept
 NCOL = 13            # fur colours; 0 = background, 14 = outline, 15 = accent
-INK = (6, 6, 52, 52)  # x, y, w, h of the dog inside the 64 x 64 grid
+INK = (1, 1, 62, 62)  # x, y, w, h of the dog inside the 64 x 64 grid: all of it, for the face-only home
 
 
 def cut(im):
