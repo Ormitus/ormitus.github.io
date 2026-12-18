@@ -844,7 +844,7 @@ global.RISOKIT = {
   <div class="head">
     <h1>אובייקטים</h1>
     <p>מילים בעברית שבנויות לחפצים שהן מתארות — האגרטל עשוי מהמילה אגרטל</p>
-    <nav class="tabs" aria-label="Systems"><a href="../?v=4cec0c0">ריזו<small>מכונת דפוס</small></a><a href="../gradient/?v=4cec0c0">פטרנים<small>פטרנים מאותיות</small></a><a href="./" aria-current="page">אובייקטים<small>מילים כחפצים</small></a><a href="../carpets/?v=4cec0c0">שטיחים<small>מילה כשטיח</small></a><a href="../grain/?v=4cec0c0">גרעין<small>הדפס מגורען</small></a></nav><div class="build" title="Build version">18.12 09:24 · 4cec0c0</div>
+    <nav class="tabs" aria-label="Systems"><a href="../?v=9318d7d">ריזו<small>מכונת דפוס</small></a><a href="../gradient/?v=9318d7d">פטרנים<small>פטרנים מאותיות</small></a><a href="./" aria-current="page">אובייקטים<small>מילים כחפצים</small></a><a href="../nodes/?v=9318d7d">צמתים<small>תוף ← מקור</small></a><a href="../carpets/?v=9318d7d">שטיחים<small>מילה כשטיח</small></a><a href="../grain/?v=9318d7d">גרעין<small>הדפס מגורען</small></a></nav><div class="build" title="Build version">18.12 14:47 · 9318d7d</div>
     <div class="seg" role="group" aria-label="פורמט">
       <button id="f_post" aria-pressed="true">פוסט<small>1080 × 1350</small></button>
       <button id="f_story" aria-pressed="false">סטורי<small>1080 × 1920</small></button>
@@ -2577,48 +2577,99 @@ details.sec>summary:hover{background:#00000008}
 }
 #inkrack button:hover{transform:translateY(-1px)}
 
-/* --------------------------------------------------------- display face --- */
+/* ------------------------------------------------------- two typefaces --- */
 
-/* Japanatsuki everywhere the interface speaks. Numbers are not in the face, so
-   they fall back on their own; the readouts stay mono on purpose, because
-   tabular figures are what stop a value jittering as it changes. */
-/* Japanatsuki is drawn tight — the letters almost touch at their default
-   sidebearings, which is fine for a word at 40px and unreadable for a label at
-   11. The tracking is set per size rather than once: small text needs
-   proportionally more of it, because the sidebearings do not shrink with the
-   point size the way the counters do. */
-body,button,input,select,textarea,label,h1,h2,h3,summary,.nm,.lab,.note,.head p,
-.tabs a,#drop,#gatecard{
-  font-family:"Japanatsuki",-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;
-  letter-spacing:.055em;
+/* Two faces, two jobs (UI pass, 18.12.2026).
+
+   Japanatsuki is a display face and it was doing body-text work: every key,
+   label and select. On Latin it damaged legibility — "PNG" read as "PN₪", ink
+   names and "Floyd-Steinberg" came out stylised — and since it has no Hebrew,
+   one label often mixed two faces. It now stays where it is a nameplate: the
+   machine's name, a page's title, the gate. Everything you read to operate the
+   machine is set in the system face, which carries Hebrew and Latin at the
+   same weight; every number stays mono so values do not jitter as they change. */
+:root{
+  --m-ui:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Hebrew","Helvetica Neue","Arial Hebrew",Arial,sans-serif;
+  --m-mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,monospace;
+  --m-display:"Japanatsuki",ui-monospace,SFMono-Regular,Menlo,monospace;
 }
-/* the small stuff needs more */
-.lab,.note,.head p,#drop,.sec .sm,.tabs a small,#lamps,.build{letter-spacing:.09em}
-button,.chip,.b,.seg button,#dock button,.rbtns button,.acts button,.tabs a{
-  letter-spacing:.07em;
+body,button,input,select,textarea,label,h2,h3,summary,.nm,.lab,.note,.head p,
+.tabs a,.tabs a small,#drop,.chip,.b,#lamps,#enter,
+html[lang="he"] :is(body,button,input,select,textarea,label,h2,h3,summary,.nm,.lab,.note,.head p,.tabs a,.tabs a small,#drop,.chip,.b){
+  font-family:var(--m-ui);
+  letter-spacing:0;
 }
-label,.r label,.row>label{letter-spacing:.06em}
-/* and headings, being large, need the least — too much and they come apart */
-h1,h2,h3,#masthead h1,.head h1,#gatecard h1,.sec .nm{letter-spacing:.04em}
-#masthead h1,.head h1,#gatecard h1{
-  font-family:"Japanatsuki",ui-monospace,Menlo,monospace;
+/* the pages carry their own copies of the old rule: --ui on Patterns and Objects,
+   and an id-scoped rule on Patterns' panel. Both are overruled here, after them. */
+:root{--ui:var(--m-ui)}
+html[lang="he"] body #panel :is(label,button,summary,.nm,.lab,.note,p,.chip,[role=button],select,option,small){
+  font-family:var(--m-ui);letter-spacing:0}
+/* the nameplates */
+#masthead h1,.head h1,#gatecard h1,#gatecard .jp,#enter .jp{
+  font-family:var(--m-display);letter-spacing:.04em;
 }
 /* anything that reports a value keeps the mono, digits included */
 .mono,#stat,#vidtime,#meta,#fps,.sec .sm,.val,.v,[id^="v_"],#inkline,#code,
-#pad button,.build{
-  font-family:ui-monospace,SFMono-Regular,"SF Mono",Menlo,monospace;
+#pad button,.build,.lcd{
+  font-family:var(--m-mono);
 }
+/* the press's section heads were mono capitals; in Hebrew that is just mono */
+#ticket section>h2{font-family:var(--m-ui);font-size:12.5px;letter-spacing:0;text-transform:none}
+#ticket section>h2 em{font-family:var(--m-mono)}
 
-/* ----------------------------------------------------------- Hebrew --- */
+/* =========================================================================
+   UI PASS — 18.12.2026. One chassis for every page. Findings and sources:
+   ~/risomitus/ui/UI-AUDIT.md and UI-PLAN.md.
+   ========================================================================= */
 
-/* Every page speaks Hebrew. Japanatsuki has no Hebrew, so Hebrew falls through
-   to Assistant or the system's Hebrew face while Latin and the machine's own
-   words stay in Japanatsuki. The wide tracking Japanatsuki needs pulls Hebrew
-   apart, so on a Hebrew page it comes back almost to nothing. */
-html[lang="he"] :is(body,button,input,select,textarea,label,h1,h2,h3,summary,.nm,.lab,.note,.head p,.tabs a,.tabs a small,#drop,#gatecard,.chip,.b,#lamps,#enter){
-  font-family:"Japanatsuki","Assistant","Heebo",-apple-system,BlinkMacSystemFont,"Arial Hebrew",Arial,sans-serif;
-  letter-spacing:.01em;
+/* ---- visible focus, everywhere --------------------------------------------
+   Keyboard focus was invisible on the keys: the bevel shading is all the key
+   has, and focus changed neither. A red ring outside the key, offset so it
+   does not read as part of the moulding. */
+:is(button,a,select,input,summary,[role=button],[tabindex]):focus-visible{
+  outline:2px solid var(--m-red)!important;outline-offset:2px!important;
 }
+input[type=range]:focus-visible{outline-offset:4px!important}
+
+/* ---- the primary key is green, like START ---------------------------------
+   The dock's main key (PNG) was dressed as a latched-in key, so a live control
+   read as a dead one. A machine has one go key; the gate already made it green. */
+#dock button.solid,#deck .go{
+  background-image:linear-gradient(180deg,#4f9a52 0,#357a38 100%)!important;
+  color:#f2fbef!important;border-color:#1f4a22!important;
+  text-shadow:0 -1px 0 #00000059!important;transform:none!important;
+  box-shadow:inset 0 1px 0 #ffffff4d,inset 0 -1px 0 #0000002e,0 2px 3px #0000003d!important;
+}
+#dock button.solid:hover,#deck .go:hover{background-image:linear-gradient(180deg,#5cab5f 0,#3d8741 100%)!important}
+#dock button.solid:active,#deck .go:active{transform:translateY(1px)!important;
+  box-shadow:inset 0 2px 4px #00000059!important}
+
+/* ---- readouts under the sheet, not under the exit ----------------------------
+   #meta/#fps sat 24px above the sheet, which is exactly where the exit lip is
+   drawn (46px deep): the status line was half hidden. Under the sheet it reads
+   as a caption, which is what the page's own comment says it should be. */
+#stage #meta,#stage #fps{inset-block-start:auto!important;inset-block-end:-30px!important;opacity:1}
+
+/* ---- tabs: one compact strip ------------------------------------------------
+   Five-plus systems in a two-column grid cost three rows and ~170px on top of
+   every panel before any work. Three to a row, no subtitles (the page title
+   underneath already says what each is). */
+.tabs{grid-template-columns:repeat(3,1fr)!important;gap:3px}
+.tabs a{padding:6px 2px!important;font-size:11.5px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tabs a small{display:none!important}
+.build{margin-top:5px}
+
+/* ---- the panel lives on the start side on every page --------------------------
+   Press had it on the right, Patterns and Objects on the left. In a Hebrew
+   interface the start side is the right. The aluminium rail goes on the edge
+   that faces the sheet. */
+@media (min-width:961px){
+  html[dir="rtl"] body:has(> #panel){grid-template-columns:348px minmax(0,1fr)!important}
+  html[dir="rtl"] body > #panel{grid-column:1;grid-row:1;
+    border-inline-start:0!important;border-inline-end:1px solid var(--m-edge-lo)}
+  html[dir="rtl"] body > #stage{grid-column:2;grid-row:1}
+}
+#panel::after,#ticket::after{inset-inline-start:auto!important;inset-inline-end:0!important}
 </style>
 </body>
 </html>
