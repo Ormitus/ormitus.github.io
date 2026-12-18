@@ -823,7 +823,7 @@ global.RISOKIT = {
 </main>
 
 <div id="toolbar" role="toolbar" aria-label="כלים">
-  <button class="b go" id="decomp" title="טוען תמונה ומפרק אותה לתופים, כל אחד עם גריין רותח">פרק תמונה</button>
+  <button class="b go" id="decomp" title="טוען תמונה או וידאו ומפרק לתופים, כל אחד עם גריין רותח">פרק תמונה / וידאו</button>
   <span class="lab modlab">מודולטורים</span>
   <div class="mods" id="mods"></div>
   <div class="transport">
@@ -845,7 +845,7 @@ global.RISOKIT = {
   <div class="head">
     <h1>צמתים</h1>
     <p>לכל תוף מקור משלו — הם נפגשים רק על הדף</p>
-    <nav class="tabs" aria-label="Systems"><a href="../?v=c6572a8">ריזו<small>מכונת דפוס</small></a><a href="../gradient/?v=c6572a8">פטרנים<small>פטרנים מאותיות</small></a><a href="../objects/?v=c6572a8">אובייקטים<small>מילים כחפצים</small></a><a href="./" aria-current="page">צמתים<small>תוף ← מקור</small></a><a href="../carpets/?v=c6572a8">שטיחים<small>מילה כשטיח</small></a><a href="../grain/?v=c6572a8">גרעין<small>הדפס מגורען</small></a></nav><div class="build" title="Build version">18.12 20:33 · c6572a8</div>
+    <nav class="tabs" aria-label="Systems"><a href="../?v=42cd89e">ריזו<small>מכונת דפוס</small></a><a href="../gradient/?v=42cd89e">פטרנים<small>פטרנים מאותיות</small></a><a href="../objects/?v=42cd89e">אובייקטים<small>מילים כחפצים</small></a><a href="./" aria-current="page">צמתים<small>תוף ← מקור</small></a><a href="../carpets/?v=42cd89e">שטיחים<small>מילה כשטיח</small></a><a href="../grain/?v=42cd89e">גרעין<small>הדפס מגורען</small></a></nav><div class="build" title="Build version">18.12 21:47 · 42cd89e</div>
   </div>
   <div id="insp"></div>
   <div id="lamp" role="status"></div>
@@ -869,11 +869,11 @@ global.RISOKIT = {
 
 <div id="hello" hidden>
   <b>מתחילים מתמונה</b>
-  <p>גררו לכאן תמונה, והיא תתפרק לתופי ריזו, כל אחד עם גריין רותח בלופ.</p>
-  <div class="row"><button class="b go" id="hellogo">בחירת תמונה</button><button class="b" id="hellox" aria-label="סגירה">לא עכשיו</button></div>
+  <p>גררו לכאן תמונה או וידאו, והם יתפרקו לתופי ריזו, כל אחד עם גריין רותח בלופ.</p>
+  <div class="row"><button class="b go" id="hellogo">בחירת קובץ</button><button class="b" id="hellox" aria-label="סגירה">לא עכשיו</button></div>
 </div>
 <button class="b" id="viewexit" title="Esc">יציאה ממסך מלא</button>
-<div id="dropveil" aria-hidden="true"><div><b>שחררו את התמונה</b><span>היא תתפרק לתופים, עם גריין בלופ</span></div><div class="busymsg"><b>מפרק…</b><span>בוחר דיו ומפריד</span></div></div>
+<div id="dropveil" aria-hidden="true"><div><b>שחררו את התמונה או הווידאו</b><span>יתפרקו לתופים, עם גריין בלופ</span></div><div class="busymsg"><b>מפרק…</b><span>בוחר דיו ומפריד</span></div></div>
 
 <script>
 "use strict";
@@ -1098,6 +1098,7 @@ const media={};                               // node id → Image or <video>; n
    snapshots and links stay small. */
 const LSM=LS+".media", IMGS={};               // id → {url, el, tex, ready}
 function imgTex(id){ const e=IMGS[id]; if(!e) return null;
+  if(e.vid) return vidTex(e);
   if(!e.tex){ const cv=document.createElement("canvas"); cv.width=W; cv.height=H; const cx=cv.getContext("2d");
     cx.fillStyle="#fff"; cx.fillRect(0,0,W,H); if(e.el&&e.el.naturalWidth) cx.drawImage(e.el,0,0,W,H); else return null;
     const tex=gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D,tex);
@@ -1106,8 +1107,17 @@ function imgTex(id){ const e=IMGS[id]; if(!e) return null;
     gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,true); gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA8,gl.RGBA,gl.UNSIGNED_BYTE,cv); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);
     e.tex=tex; }
   return e.tex; }
+/* a separated video: one entry like a picture, but its texture follows the playing frame.
+   Never saved (a clip is too big for localStorage); after a reload the drums ask for it again. */
+function vidTex(e){ const v=e.vid; if(v.readyState<2||!v.videoWidth) return e.tex;
+  if(!e.tex){ e.cv=document.createElement("canvas"); e.cv.width=W; e.cv.height=H; e.cx=e.cv.getContext("2d");
+    e.tex=gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D,e.tex);
+    ["TEXTURE_MIN_FILTER","TEXTURE_MAG_FILTER"].forEach(k=>gl.texParameteri(gl.TEXTURE_2D,gl[k],gl.LINEAR));
+    ["TEXTURE_WRAP_S","TEXTURE_WRAP_T"].forEach(k=>gl.texParameteri(gl.TEXTURE_2D,gl[k],gl.CLAMP_TO_EDGE)); e.t=-1; }
+  if(e.t!==v.currentTime){ e.t=v.currentTime; drawMedia(e.cx,v); upload({tex:e.tex,cv:e.cv}); }
+  return e.tex; }
 function saveImgs(){ const o={}; const used=new Set(); G.drums.forEach(d=>d.chain.forEach(n=>{ if(n.type==="sep"&&n.p.img) used.add(n.p.img); }));
-  for(const id in IMGS) if(used.has(id)) o[id]=IMGS[id].url;
+  for(const id in IMGS) if(used.has(id)&&IMGS[id].url) o[id]=IMGS[id].url;
   try{ localStorage.setItem(LSM,JSON.stringify(o)); }catch(e){ } }
 function addImg(url,id){ id=id||("img"+(uid++)); const el=new Image();
   IMGS[id]={url,el,tex:null}; el.onload=()=>{ IMGS[id].tex=null; dirty=true; thumbsDue=true; }; el.src=url; return id; }
@@ -1117,6 +1127,24 @@ function fileToSheet(file){ return new Promise((res,rej)=>{ const im=new Image()
   const cv=document.createElement("canvas"); cv.width=W; cv.height=H; const cx=cv.getContext("2d"); cx.fillStyle="#fff"; cx.fillRect(0,0,W,H);
   const s=Math.max(W/im.naturalWidth,H/im.naturalHeight); cx.drawImage(im,(W-im.naturalWidth*s)/2,(H-im.naturalHeight*s)/2,im.naturalWidth*s,im.naturalHeight*s);
   URL.revokeObjectURL(im.src); res({url:cv.toDataURL("image/jpeg",.88),cv}); }; im.onerror=rej; im.src=URL.createObjectURL(file); }); }
+
+/* a video file → an entry the separations read live, plus a mosaic of six frames from
+   across the clip, so the inks are chosen for the whole clip and not one moment of it */
+function videoToSheet(file){ return new Promise((res,rej)=>{ const v=document.createElement("video");
+  v.muted=true; v.playsInline=true; v.preload="auto"; v.loop=true; v.crossOrigin="anonymous";
+  v.onerror=()=>rej(new Error("video")); v.src=URL.createObjectURL(file);
+  v.onloadeddata=async()=>{ v.onloadeddata=null;
+    const cv=document.createElement("canvas"); cv.width=W; cv.height=H; const cx=cv.getContext("2d"); cx.fillStyle="#fff"; cx.fillRect(0,0,W,H);
+    const dur=isFinite(v.duration)&&v.duration>0?v.duration:1, cw=W/2, ch=H/3;
+    const seek=s=>new Promise(r=>{ const to=setTimeout(r,1500); v.onseeked=()=>{ clearTimeout(to); r(); }; v.currentTime=s; });
+    for(let k=0;k<6;k++){ await seek(dur*(k+.5)/6); cx.drawImage(v,(k%2)*cw,Math.floor(k/2)*ch,cw,ch); }
+    v.onseeked=null; await seek(0);
+    const id="vid"+(uid++); IMGS[id]={url:null,vid:v,tex:null,dur}; res({id,cv,dur}); }; }); }
+const sepVids=()=>{ const o=[]; G.drums.forEach(d=>d.chain.forEach(n=>{ const e=n.type==="sep"&&IMGS[n.p.img]; if(e&&e.vid&&!o.includes(e.vid)) o.push(e.vid); })); return o; };
+const allVids=()=>sepVids().concat(Object.values(media).filter(m=>m.tagName==="VIDEO"));
+/* a clip within a factor of two of the loop is stretched to it exactly, so a recorded loop closes */
+function fitVids(){ sepVids().forEach(v=>{ const r=v.duration/G.loop; v.playbackRate=r>=.5&&r<=2?r:1; }); }
+function syncVids(){ fitVids(); sepVids().forEach(v=>{ if(v.playbackRate!==1||Math.abs(v.duration-G.loop)<.05) v.currentTime=(t/G.loop)*v.duration; }); }
 
 /* the inks a separation solves against: every drum whose source separates the same picture */
 const lin1=c=>{ c/=255; return c<=.04045?c/12.92:Math.pow((c+.055)/1.055,2.4); };
@@ -1356,15 +1384,18 @@ function buildInsp(){ const host=$("insp"); host.innerHTML="";
       const inp=r.querySelector("input,textarea"); inp.value=n.p[d.k]; inp.onfocus=()=>snap(); inp.oninput=e=>{ n.p[d.k]=e.target.value; refresh(true); }; }
     else if(d.type==="drum"){ r.innerHTML=`<label for="${id}">${d.label}</label><select id="${id}">${G.drums.map((dd,i)=>i===j?"":`<option value="${i}"${+n.p.drum===i?" selected":""}>תוף ${i+1} · ${dd.ink}</option>`).join("")}</select>`;
       r.querySelector("select").onchange=e=>{ snap(); n.p.drum=+e.target.value; refresh(true); }; }
-    else if(d.type==="imgfile"){ r.innerHTML=`<label for="${id}">${d.label}</label><label class="b filebtn">${n.p.img&&IMGS[n.p.img]?"החלפת תמונה":"בחירת תמונה"}<input id="${id}" type="file" accept="image/*" hidden></label>`
-        +`<span class="hint" style="grid-column:1/-1;margin:0">${n.p.img&&IMGS[n.p.img]?"מוחלפת בכל התופים שמפרידים אותה":"בחר תמונה"}</span>`;
-      r.querySelector("input").onchange=async e=>{ const f=e.target.files[0]; if(!f) return; const {url}=await fileToSheet(f); snap();
-        const old=n.p.img, id=addImg(url); G.drums.forEach(dd=>{ const s0=dd.chain[0]; if(s0.type==="sep"&&(s0===n||(old&&s0.p.img===old))) s0.p.img=id; });
-        saveImgs(); refresh(); }; }
+    else if(d.type==="imgfile"){ const has=n.p.img&&IMGS[n.p.img], lostVid=!has&&/^vid/.test(n.p.img||"");
+      r.innerHTML=`<label for="${id}">${d.label}</label><label class="b filebtn">${has?"החלפה":"בחירת תמונה או וידאו"}<input id="${id}" type="file" accept="image/*,video/*" hidden></label>`
+        +`<span class="hint" style="grid-column:1/-1;margin:0">${has?"מוחלף בכל התופים שמפרידים אותו":lostVid?"וידאו לא נשמר בדפדפן. טענו אותו שוב":"בחרו תמונה או וידאו"}</span>`;
+      r.querySelector("input").onchange=async e=>{ const f=e.target.files[0]; if(!f) return;
+        let id; if(/^video\//.test(f.type)){ try{ id=(await videoToSheet(f)).id; }catch(err){ return; } }
+        else id=addImg((await fileToSheet(f)).url);
+        snap(); const old=n.p.img; G.drums.forEach(dd=>{ const s0=dd.chain[0]; if(s0.type==="sep"&&(s0===n||(old&&s0.p.img===old))) s0.p.img=id; });
+        saveImgs(); refresh(); if(IMGS[id].vid){ fitVids(); setPlaying(true); } }; }
     else if(d.type==="file"){ r.innerHTML=`<label for="${id}">${d.label}</label><label class="b filebtn">בחירת קובץ<input id="${id}" type="file" accept="${d.accept}" hidden></label>`;
       r.querySelector("input").onchange=e=>{ const f=e.target.files[0]; if(!f) return; const url=URL.createObjectURL(f);
         if(n.type==="video"){ const v=document.createElement("video"); v.muted=true; v.loop=true; v.playsInline=true; v.src=url; v._v=Date.now();
-          v.oncanplay=()=>{ v.play().catch(()=>{}); refresh(true); }; media[n.id]=v; }
+          v.oncanplay=()=>{ v.oncanplay=null; media[n.id]=v; setPlaying(true); refresh(true); }; }
         else { const im=new Image(); im.onload=()=>{ im._v=Date.now(); media[n.id]=im; refresh(true); }; im.src=url; } }; }
     else { r.innerHTML=`<label for="${id}">${d.label}</label><span class="lcd">${fmt(d,n.p[d.k])}</span>
         <input id="${id}" type="range" min="${d.min}" max="${d.max}" step="${d.step}" value="${n.p[d.k]}"><div class="modrange"><i></i></div><div class="modbadges"></div>`;
@@ -1424,9 +1455,10 @@ function liveInsp(){ if(sel.kind!=="node") return; const at=nodeById(sel.node); 
 /* ================================================================= loop */
 let dirty=true, thumbsDue=true, lastTick=0, lastThumb=0;
 function refresh(light){ dirty=true; thumbsDue=true; autosave(); if(!light){ buildRack(); buildInsp(); hello(); } }
-const hasVideo=()=>G.drums.some(d=>d.chain.some(n=>n.type==="video"&&media[n.id]));
+const hasVideo=()=>allVids().some(v=>!v.paused);
 function tick(now){
-  if(playing){ const dt=lastTick?(now-lastTick)/1000:0; t=(t+dt)%G.loop; dirty=true; }
+  if(playing){ const dt=lastTick?(now-lastTick)/1000:0, was=t; t=(t+dt)%G.loop; dirty=true;
+    if(t<was) sepVids().forEach(v=>{ if(v.playbackRate!==1&&Math.abs(v.currentTime-t/G.loop*v.duration)>.12) v.currentTime=t/G.loop*v.duration; }); }
   else if(hasVideo()) dirty=true;
   lastTick=now;
   if(dirty){ dirty=false; evaluate(t); packPlates(); feedPress(now,!playing);
@@ -1435,10 +1467,10 @@ function tick(now){
     const lamp=$("lamp"); lamp.style.display=cycleMsg?"block":"none"; lamp.textContent=cycleMsg; }
   requestAnimationFrame(tick);
 }
-function setPlaying(on){ playing=on; $("d_play").textContent=on?"❚❚ עצור":"▶ נגן"; $("d_play").setAttribute("aria-pressed",String(on)); lastTick=0; dirty=true; }
+function setPlaying(on){ playing=on; if(on) syncVids(); allVids().forEach(v=>{ if(on) v.play().catch(()=>{}); else v.pause(); }); $("d_play").textContent=on?"❚❚ עצור":"▶ נגן"; $("d_play").setAttribute("aria-pressed",String(on)); lastTick=0; dirty=true; }
 $("d_play").onclick=()=>setPlaying(!playing);
-$("loopdn").onclick=()=>{ snap(); G.loop=Math.max(1,G.loop-1); $("loop").textContent=G.loop+"s"; t%=G.loop; refresh(true); };
-$("loopup").onclick=()=>{ snap(); G.loop=Math.min(16,G.loop+1); $("loop").textContent=G.loop+"s"; refresh(true); };
+$("loopdn").onclick=()=>{ snap(); G.loop=Math.max(1,G.loop-1); $("loop").textContent=G.loop+"s"; t%=G.loop; fitVids(); refresh(true); };
+$("loopup").onclick=()=>{ snap(); G.loop=Math.min(16,G.loop+1); $("loop").textContent=G.loop+"s"; fitVids(); refresh(true); };
 $("paper").innerHTML=PAPERS.map(([n,h])=>`<option value="${h}">${n}</option>`).join("");
 $("paper").value=G.paper; $("paper").onchange=e=>{ snap(); G.paper=e.target.value; refresh(); };
 $("adddrum").onclick=()=>{ if(G.drums.length>=8) return; snap();
@@ -1512,17 +1544,22 @@ function chooseInks(cv,want){
 }
 const lumOfHex=h=>{ const c=[1,3,5].map(i=>lin1(parseInt(h.slice(i,i+2),16))); return .2126*c[0]+.7152*c[1]+.0722*c[2]; };
 let decompWant=0;
-const decompFile=document.createElement("input"); decompFile.type="file"; decompFile.accept="image/*"; decompFile.hidden=true; document.body.appendChild(decompFile);
+const decompFile=document.createElement("input"); decompFile.type="file"; decompFile.accept="image/*,video/*"; decompFile.hidden=true; document.body.appendChild(decompFile);
 decompFile.onchange=()=>{ const f=decompFile.files[0]; decompFile.value=""; if(f) decompFromFile(f,decompWant); };
 async function decompFromFile(f,want){
-  if(!f||!/^image\//.test(f.type)) return;
+  if(!f||!/^(image|video)\//.test(f.type)) return;
+  const isVid=/^video\//.test(f.type); let failed=false;
   $("decomp").textContent="מפרק…"; $("decomp").disabled=true; document.body.classList.add("busy");
   await new Promise(r=>setTimeout(r,40));
-  try{ const {url,cv}=await fileToSheet(f); decompose(url,cv,want); }
-  finally{ $("decomp").textContent="פרק תמונה"; $("decomp").disabled=false; document.body.classList.remove("busy"); hello(); } }
-function decompose(url,cv,want){
+  try{ if(isVid){ const {id,cv,dur}=await videoToSheet(f); G.loop=Math.max(1,Math.min(16,Math.round(dur)));
+      $("loop").textContent=G.loop+"s"; t=0; decompose(id,cv,want); fitVids(); setPlaying(true); }
+    else { const {url,cv}=await fileToSheet(f); decompose(addImg(url),cv,want); } }
+  catch(err){ failed=true; }
+  finally{ $("decomp").disabled=false; document.body.classList.remove("busy"); hello();
+    $("decomp").textContent=failed?"הקובץ לא נפתח. נסו MP4":"פרק תמונה / וידאו";
+    if(failed) setTimeout(()=>$("decomp").textContent="פרק תמונה / וידאו",3200); } }
+function decompose(id,cv,want){
   const a=chooseInks(cv,want); snap();
-  const id=addImg(url);
   G.paper=a.paper;
   G.drums=a.inks.map((name,i)=>({id:"d"+(uid++),ink:name,mute:false,solo:false,
     chain:[mk("sep",{img:id}),mk("grain",{seed:17+i*31})]}));
@@ -1650,7 +1687,7 @@ addEventListener("dragenter",showVeil); addEventListener("dragover",showVeil);
 veil.addEventListener("dragover",e=>{ e.preventDefault(); e.dataTransfer.dropEffect="copy"; clearTimeout(veilT); });
 veil.addEventListener("dragleave",()=>{ veilT=setTimeout(()=>document.body.classList.remove("dragging"),80); });
 addEventListener("drop",e=>{ if(!isFiles(e)) return; e.preventDefault(); document.body.classList.remove("dragging");
-  decompFromFile([...e.dataTransfer.files].find(f=>/^image\//.test(f.type)),0); });
+  decompFromFile([...e.dataTransfer.files].find(f=>/^(image|video)\//.test(f.type)),0); });
 frame.addEventListener("load",()=>{ try{ const d=frame.contentDocument;
   ["dragenter","dragover"].forEach(t=>d.addEventListener(t,showVeil,true)); }catch(e){} });
 hello();
@@ -1668,7 +1705,7 @@ $("d_rec").onclick=()=>{
   const mime=["video/mp4;codecs=avc1.42E01E","video/mp4;codecs=avc1","video/mp4","video/webm;codecs=vp9","video/webm"].find(ok);
   if(!mime){ $("lamp").style.display="block"; $("lamp").textContent="הדפדפן הזה לא יודע להקליט וידאו."; return; }
   const chunks=[], ext=mime.startsWith("video/mp4")?"mp4":"webm";
-  t=0; setPlaying(true);
+  t=0; allVids().forEach(v=>v.currentTime=0); setPlaying(true);
   rec=new MediaRecorder(press.canvas().captureStream(30),{mimeType:mime,videoBitsPerSecond:16e6});
   rec.ondataavailable=e=>e.data.size&&chunks.push(e.data);
   rec.onstop=()=>{ const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob(chunks,{type:mime}));
