@@ -205,3 +205,13 @@ html:not(.anim) .wall__row{overflow-x:auto;scrollbar-width:none}
   .anim .cur.down{scale:.6 !important}
   .anim .cur.big.down{scale:4.4 !important}
 }
+
+/* browser translation (Chrome adds translated-ltr / translated-rtl to <html>): show the whole-sentence copy, hide the split one */
+.tr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+html[class*="translated-"] .tr{position:static;width:auto;height:auto;overflow:visible;clip-path:none;white-space:normal}
+html[class*="translated-"] .sp{display:none}
+html[class*="translated-"] .act h3{white-space:normal;text-wrap:balance;line-height:1}
+html.translated-rtl :is(.hero__h,.hero__tag,.say__h,.say__text,.act h3,.act__p,.end__h,.form label){direction:rtl}
+html.translated-rtl :is(.hero__h,.say__h,.act h3,.end__h){text-align:left;letter-spacing:-.02em}
+html.translated-rtl :is(.say__text,.act__p){text-align:right}
+.act:not(.live) .win--show img{animation-play-state:paused}

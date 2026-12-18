@@ -72,6 +72,7 @@
     if (drawn !== a._drawn) { a._drawn = drawn; a.classList.toggle('off', !drawn); }
     if (on === a._live) return;
     a._live = on;
+    a.classList.toggle('live', on); // photo slideshows wait for their scene, so each one opens on its first picture
     a.querySelectorAll('video.film').forEach(v => { v._seen = on; on ? play(v) : v.pause(); });
   });
   const onScroll = () => { head(); mark(); live(); };
@@ -110,8 +111,13 @@
       if (n.nodeType !== 3) { words.push(n); return; }
       n.textContent.split(/\s+/).filter(Boolean).forEach(w => { const el = document.createElement('span'); el.textContent = w; words.push(el); });
     });
+    // a whole-sentence copy for browser translation: the word-by-word version is kept out of it, or each word is translated alone
+    const plain = document.createElement('span'), split = document.createElement('span');
+    plain.className = 'tr'; [...say.childNodes].forEach(n => plain.append(n.cloneNode(true)));
+    split.className = 'sp notranslate'; split.setAttribute('translate', 'no');
     say.textContent = '';
-    words.forEach((el, i) => { el.setAttribute('aria-hidden', 'true'); say.append(i ? ' ' : '', el); });
+    words.forEach((el, i) => { el.setAttribute('aria-hidden', 'true'); split.append(i ? ' ' : '', el); });
+    say.append(split, plain);
     gsap.fromTo(words, { opacity: .16 }, { opacity: 1, ease: 'none', stagger: .5, scrollTrigger: { trigger: say, start: 'top 82%', end: 'bottom 45%', scrub: .4 } });
     gsap.from('.say__text', { opacity: 0, y: 28, duration: 1, ease: out, scrollTrigger: { trigger: '.say__text', start: 'top 88%' } });
   }
@@ -135,7 +141,8 @@
       [...w].forEach(c => { const el = document.createElement('span'); el.textContent = c; word.append(el); chars.push(el); });
       inner.append(k ? ' ' : '', word);
     });
-    line.className = 'ln'; h.textContent = ''; line.append(inner); h.append(line);
+    const plain = document.createElement('span'); plain.className = 'tr'; plain.textContent = name;
+    line.className = 'ln sp notranslate'; line.setAttribute('translate', 'no'); h.textContent = ''; line.append(inner); h.append(line, plain);
     gsap.set(chars, { yPercent: 112 }); gsap.set(p, { opacity: 0, y: 18 });
     gsap.timeline({ scrollTrigger: { trigger: act, start: 'top 88%', toggleActions: 'play none none reverse' } })
       .to(chars, { yPercent: 0, duration: .9, ease: out, stagger: .022 })
