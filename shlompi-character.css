@@ -1,4 +1,8 @@
-@view-transition{navigation:none}
+@view-transition{navigation:auto}
+::view-transition-old(root){animation:shlompi-fade-out 200ms cubic-bezier(.4,0,1,1) both}
+::view-transition-new(root){animation:shlompi-fade-in 320ms cubic-bezier(.22,1,.36,1) both}
+@keyframes shlompi-fade-out{to{opacity:0}}
+@keyframes shlompi-fade-in{from{opacity:0;transform:translateY(8px)}}
 .page-loader{position:fixed;inset:0;z-index:2147483647;display:grid;place-items:center;background:#fff;opacity:0;visibility:hidden;pointer-events:none;transition:opacity 220ms ease,visibility 220ms;}
 html[data-loading] .page-loader{opacity:1;visibility:visible;pointer-events:auto;transition:none}
 .loader-mark{position:relative;display:block;width:clamp(130px,17vw,200px);aspect-ratio:1040/720;background:#e5e5e2;mask:url('/assets/shlumpy-logo.svg') center/contain no-repeat;-webkit-mask:url('/assets/shlumpy-logo.svg') center/contain no-repeat}

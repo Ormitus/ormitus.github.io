@@ -1,0 +1,60 @@
+/* Site-wide polish, 2026-12-20: cover first, readable type floor, one heading case. */
+
+/* Cover: the work opens the page. One row, equal heights, widths follow each image. */
+body main > header.project-intro-hero > .case-cover {
+  grid-column: 1 / -1;
+  margin: 0 0 clamp(28px, 4vw, 64px);
+  padding: var(--cover-pad, 0);
+  background: var(--cover-bg, transparent);
+}
+.case-cover-row {
+  --h: min(68vh, 720px);
+  --g: clamp(8px, 1.1vw, 18px);
+  display: flex;
+  gap: var(--g);
+  width: 100%;
+  max-width: calc(var(--sum) * var(--h) + (var(--n) - 1) * var(--g));
+  margin: 0 auto;
+}
+.case-cover-row img {
+  flex: var(--a) 1 0;
+  width: 0;
+  min-width: 0;
+  height: auto;
+  aspect-ratio: var(--a);
+  object-fit: cover;
+  display: block;
+}
+@media (max-width: 700px) {
+  .case-cover-row { --h: 62vh; max-width: none; }
+  .case-cover-row img:nth-child(n + 3) { display: none; }
+}
+
+/* Type floor: captions and labels never below 11–12px. */
+:is(.reading-edition, .brand-story) .media figcaption,
+:is(.reading-edition, .brand-story) figcaption { font-size: 12px; line-height: 1.45; }
+:is(.reading-edition, .brand-story) figcaption :is(small, a) { font-size: 11px; }
+:is(.reading-edition, .brand-story) :is(.eyebrow, .section-no, .label) { font-size: 11px; }
+:is(.reading-edition, .brand-story) :is(.type-stage span, .phones figcaption, .swatch) { font-size: 11px; }
+
+/* One heading case across projects: sentence/title case as written.
+   Brand taglines that are set as statements keep their capitals. */
+.reading-edition main :is(h2, h3):not([data-fit-title]):not(.statement) { text-transform: none; }
+
+/* Hapoel: the title always fits the line (it overflowed on phones). */
+.hapoel .hta-cover .hta-shop-title {
+  font-size: min(150px, 6.7vw) !important;
+}
+@media (max-width: 560px) { .hapoel .hta-cover .hta-shop-title { font-size: 6.1vw !important; } }
+
+/* Hapoel rhythm: each four-piece collection opens with one wide piece, then a row of three. */
+@media (min-width: 851px) {
+  .hapoel .hta-family-grid:has(> .product:nth-child(4):last-child) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .hapoel .hta-family-grid:has(> .product:nth-child(4):last-child) > .product:first-child { grid-column: 1 / -1; }
+  .hapoel .hta-family-grid:has(> .product:nth-child(4):last-child) > .product:first-child .art-open { aspect-ratio: auto; background: none; }
+  .hapoel .hta-family-grid:has(> .product:nth-child(4):last-child) > .product:not(:first-child) .art-open { aspect-ratio: 1; }
+}
+
+/* One template: the closing "next project" block and running text read the same on every case study. */
+:is(.reading-edition, .brand-story) :is(.next-project, .next-story) strong { font-weight: 700; line-height: 1.03; letter-spacing: -.055em; }
+.hapoel main p:not(.visual-note):not([class*="eyebrow"]) { font-size: max(15px, 1em); line-height: 1.6; }

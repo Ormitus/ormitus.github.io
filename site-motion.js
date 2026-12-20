@@ -170,6 +170,7 @@
  function animateAllContent(){
   const excluded='[data-letter-wave],.gesture-original,.read-along,.decode-label,.drawn-marker,.page-dot-rail,.goo-counter,script,style,noscript,svg,canvas,video,textarea,select,option,code,pre,.page-loader,.sr-only,.skip,.skip-link,.skip-case,[aria-hidden="true"],[inert],#desktop,#portrait-stage';
   const semantic='h1,h2,h3,h4,h5,h6,p,li,figcaption,dt,dd,td,th,blockquote,a,button,summary';
+  const headlineSel='h1,h2,.hero-work-list strong,.next-story strong,.next-project strong,.statement';
   const groups=new WeakMap(),waiting=new Set();
   let ready=!document.documentElement.hasAttribute('data-loading');
   function split(nodes){
@@ -226,6 +227,7 @@
     const node=walker.currentNode,parent=node.parentElement;
     if(!node.textContent.trim()||!parent||parent.closest(excluded+',motion-token,motion-ink,.motion-roll'))continue;
     const element=parent.closest(semantic)||parent;
+    if(!element.closest(headlineSel))continue;
     if(!byElement.has(element))byElement.set(element,[]);
     byElement.get(element).push(node);
    }
@@ -249,6 +251,10 @@
    });
   }
   refreshContent=collect;collect();
+  // Covers: one orchestrated entrance, the images rise in turn once the page is ready.
+  const covers=[...document.querySelectorAll('.case-cover img')];
+  const playCovers=()=>{if(!allowed())return;covers.forEach((img,i)=>animate(img,springFrames(820,42,.97),{duration:820,delay:120+i*110,fill:'backwards',easing:'linear'}))};
+  if(covers.length){if(ready)playCovers();else new MutationObserver((_,o)=>{if(!document.documentElement.hasAttribute('data-loading')){o.disconnect();playCovers()}}).observe(document.documentElement,{attributes:true,attributeFilter:['data-loading']})}
   if(!ready){
    const loader=new MutationObserver(()=>{
     if(document.documentElement.hasAttribute('data-loading'))return;
