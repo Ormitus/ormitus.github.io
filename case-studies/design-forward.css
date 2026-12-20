@@ -75,3 +75,10 @@
   .df-lines{padding-top:25px}
   .df-film .df-video video{aspect-ratio:auto}
 }
+
+/* festival promises and research picks */
+.df-promises{font-size:clamp(22px,3.2vw,52px)}
+.df-refs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px 18px;border-top:1px solid var(--line);margin-top:28px;padding-top:18px}
+.df-refs strong{display:block;font-size:clamp(17px,1.6vw,24px);line-height:1.2;letter-spacing:-.02em;font-weight:700;margin-bottom:8px}
+.df-refs p{margin:0;font-size:15px;line-height:1.4;max-width:26em}
+@media(max-width:700px){.df-refs{grid-template-columns:1fr;gap:18px}}
