@@ -48,7 +48,7 @@ function main(raw) {
   for (const b of scored) out.push("\n<playbook name=\"" + b.name + "\">\n" + b.body + "\n</playbook>");
   const rest = books.filter(b => !scored.includes(b)).map(b => b.name);
   if (rest.length) {
-    out.push("\nOther playbooks, in .claude/prompt-system/library/ (read one if it fits this request better): " + rest.join(", ") + ".");
+    out.push("\nOther playbooks, in " + LIB + " (read one if it fits this request better): " + rest.join(", ") + ".");
   }
   out.push("</prompt-system>");
   process.stdout.write(out.join("\n") + "\n");
