@@ -4,3 +4,5 @@ node_modules/
 *.stl
 assets/dog_model/
 assets/schnauzer/
+
+cook/

@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>שמשה · מזג האוויר מתוך האוטו</title>
+<meta name="description" content="תחזית מזג אוויר שנראית כמו המבט מכיסא הנהג: גשם על השמשה, ערפל על הכביש, שמש בעיניים.">
+<meta name="theme-color" content="#07080a">
+<meta name="color-scheme" content="dark">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="שמשה">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="preload" href="fonts/plex-he-500.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/barlow-600.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<main id="stage">
+  <div id="frame">
+    <canvas id="view" role="img" aria-label="מבט מכיסא הנהג דרך השמשה הקדמית"></canvas>
+
+    <p id="fallback" hidden>הדפדפן הזה לא מציג את תצוגת השמשה. התחזית עצמה זמינה בכפתור למטה.</p>
+
+    <header id="top">
+      <button id="place-btn" type="button" class="place" aria-haspopup="dialog" aria-controls="sheet">
+        <span class="place-ic" data-icon="pin"></span>
+        <span id="place-name" class="place-name">תל אביב</span>
+        <span class="place-chev" data-icon="down"></span>
+      </button>
+      <p id="now-line" class="now-line" aria-live="polite">
+        <span id="now-temp" class="num">--</span>
+        <span id="now-label">טוען נתונים</span>
+      </p>
+    </header>
+
+    <div id="notice" class="notice" role="status" aria-live="polite" hidden></div>
+
+    <button id="open-forecast" type="button" class="hub" aria-haspopup="dialog" aria-controls="sheet">
+      <span data-icon="up"></span>
+      <span>תחזית</span>
+    </button>
+  </div>
+</main>
+
+<dialog id="sheet" aria-labelledby="sheet-title">
+  <div class="sheet-head">
+    <span class="grabber" aria-hidden="true"></span>
+    <div class="sheet-title-row">
+      <h2 id="sheet-title">תחזית</h2>
+      <button id="refresh" type="button" class="icon-btn" aria-label="רענון הנתונים"><span data-icon="refresh"></span></button>
+      <button id="sheet-close" type="button" class="icon-btn" aria-label="סגירת התחזית"><span data-icon="close"></span></button>
+    </div>
+  </div>
+
+  <div class="sheet-body">
+    <section id="now" class="now" aria-label="עכשיו"></section>
+    <div id="status" class="status" role="status" aria-live="polite" hidden></div>
+
+    <section aria-labelledby="h-hours">
+      <h3 id="h-hours">השעות הקרובות</h3>
+      <ol id="hours" class="hours" tabindex="0" aria-label="תחזית לפי שעה, אפשר לגלול הצידה"></ol>
+    </section>
+
+    <section aria-labelledby="h-days">
+      <h3 id="h-days">השבוע</h3>
+      <ol id="days" class="days"></ol>
+    </section>
+
+    <section aria-labelledby="h-details">
+      <h3 id="h-details">פרטים</h3>
+      <dl id="details" class="details"></dl>
+    </section>
+
+    <section aria-labelledby="h-place">
+      <h3 id="h-place">מיקום</h3>
+      <form id="search-form" class="search" role="search" autocomplete="off">
+        <label class="sr-only" for="q">חיפוש עיר</label>
+        <span class="search-ic" data-icon="search"></span>
+        <input id="q" name="q" type="search" inputmode="search" enterkeyhint="search" placeholder="חיפוש עיר" autocomplete="off" autocorrect="off" spellcheck="false">
+        <button type="submit" class="btn">חיפוש</button>
+      </form>
+      <p id="search-msg" class="hint" role="status" aria-live="polite" hidden></p>
+      <ul id="results" class="results"></ul>
+      <button id="use-gps" type="button" class="btn btn-wide"><span data-icon="locate"></span><span>המיקום שלי</span></button>
+    </section>
+
+    <section aria-labelledby="h-sim">
+      <h3 id="h-sim">תצוגה מקדימה</h3>
+      <p class="hint">איך כל מזג אוויר נראה מכיסא הנהג. התחזית למעלה לא משתנה.</p>
+      <div id="sim-weather" class="chips" role="group" aria-label="מזג אוויר לתצוגה"></div>
+      <div id="sim-time" class="chips" role="group" aria-label="שעה ביום"></div>
+      <button id="sim-reset" type="button" class="btn btn-wide" hidden>חזרה למזג האוויר האמיתי</button>
+    </section>
+
+    <footer class="sheet-foot">
+      <p>הנתונים מ־<a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a>. <span id="updated"></span></p>
+    </footer>
+  </div>
+</dialog>
+
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
