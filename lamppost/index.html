@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Lamppost. A journal for every dog walk</title>
+<meta name="description" content="A journal for anyone who walks a dog, alone or sharing the leash. See how it works.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<link rel="canonical" href="https://ormitus.com/lamppost/">
+<meta property="og:url" content="https://ormitus.com/lamppost/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Lamppost">
+<meta property="og:title" content="A journal for every dog walk.">
+<meta property="og:description" content="For anyone who walks a dog, alone or sharing the leash.">
+<meta property="og:image" content="https://ormitus.com/lamppost/img/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Lamppost. A journal for every dog walk. Shlumpy, a small black dog, holds an orange leash.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon.png" type="image/png" sizes="48x48">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preload" href="fonts/nunito-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="site.css">
+<script src="site.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the page</a>
+
+<header class="top">
+  <div class="wrap">
+    <a class="logo" href="#main" aria-label="Lamppost"><svg aria-hidden="true"><use href="#i-logo"/></svg></a>
+    <nav aria-label="On this page">
+      <a href="#glance">One glance</a>
+      <a href="#way">On the way</a>
+      <a href="#health">Health</a>
+      <a href="#questions">Questions</a>
+    </nav>
+  </div>
+  <div class="walkbar" aria-hidden="true"><i></i><img src="img/face.webp" alt="" width="160" height="160"></div>
+</header>
+
+<main id="main" tabindex="-1">
+
+  <section class="hero wrap">
+    <h1>A journal for <br>every dog walk.</h1>
+    <p class="say">For anyone who walks a dog, alone or sharing the leash.</p>
+    <div class="dog">
+      <div class="circle tS"><img src="img/waiting.webp" srcset="img/waiting-s.webp 463w, img/waiting.webp 695w" sizes="(max-width: 759px) 145px, 255px" width="695" height="1200" alt="Shlumpy, a small black dog, sitting with an orange leash in her mouth" fetchpriority="high"></div>
+      <span class="bit ball"><svg aria-hidden="true"><use href="#i-play"/></svg></span>
+      <span class="bit bowl"><svg aria-hidden="true"><use href="#i-water"/></svg></span>
+    </div>
+    <div class="hpath" role="group" aria-label="Today's walks">
+      <a class="node A" href="#glance" style="--x:0;--y:0;--i:1" data-day="0" aria-label="Morning walk, done by Adi. See what Home says"><svg aria-hidden="true"><use href="#i-check"/></svg><b class="who A">A</b></a>
+      <a class="node O" href="#glance" style="--x:92;--y:86;--i:2" data-day="1" aria-label="Midday walk, done by Ori. See what Home says"><svg aria-hidden="true"><use href="#i-check"/></svg><b class="who O">O</b></a>
+      <span class="next" style="--x:0;--y:196;--i:3"><svg class="ring" viewBox="0 0 102 96" fill="none" aria-hidden="true"><path d="M51 4a47 44 0 0 1 0 88a47 44 0 0 1 0-88" stroke="var(--line)" stroke-width="8"/><path d="M51 4a47 44 0 0 1 0 88a47 44 0 0 1 0-88" stroke="var(--gold)" stroke-width="8" pathLength="3" stroke-dasharray="2 3"/></svg><a class="node" href="#glance" data-day="2" aria-label="Evening walk, up next. See what Home says after it"><svg aria-hidden="true"><use href="#i-paw"/></svg></a><span class="bubble" aria-hidden="true">Start</span></span>
+      <span class="bit prints"><svg aria-hidden="true"><use href="#i-friend"/></svg></span>
+    </div>
+  </section>
+
+  <section class="screens" id="screens">
+    <div class="wrap">
+      <h2>From the leash to the journal.</h2>
+      <p>Sample data. The app is not in the stores yet.</p>
+    </div>
+    <ol role="list" aria-label="Four screens of the app">
+      <li><img src="img/screen-today.webp" srcset="img/screen-today-s.webp 520w, img/screen-today.webp 780w" sizes="(max-width: 1019px) 272px, 294px" width="780" height="1688" alt="Today: Shlumpy was out at 13:10 with Ori. Morning and midday are done, evening is next." loading="lazy"><p>Today is a path of walks: morning, midday, evening.</p></li>
+      <li><img src="img/screen-leash.webp" srcset="img/screen-leash-s.webp 520w, img/screen-leash.webp 780w" sizes="(max-width: 1019px) 272px, 294px" width="780" height="1688" alt="Evening walk: the app asks who is holding the leash, Ori or Adi." loading="lazy"><p>Start the next one and the app shows who is holding the leash.</p></li>
+      <li><img src="img/screen-walk.webp" srcset="img/screen-walk-s.webp 520w, img/screen-walk.webp 780w" sizes="(max-width: 1019px) 272px, 294px" width="780" height="1688" alt="Ori with Shlumpy on a walk: the route on a map, the time, and five things to log." loading="lazy"><p>On the way, log what happens: Pee, Poop, Water, Play, Friend.</p></li>
+      <li><img src="img/screen-journal.webp" srcset="img/screen-journal-s.webp 520w, img/screen-journal.webp 780w" sizes="(max-width: 1019px) 272px, 294px" width="780" height="1688" alt="Journal: a calendar of December and the three walks of the day." loading="lazy"><p>Back home, the walk goes into the journal with its route, its time and everything that happened.</p></li>
+    </ol>
+  </section>
+
+  <section class="glance wrap" id="glance">
+    <h2><span>Has she been out yet?</span> <span>One glance and you know.</span></h2>
+    <div class="answer">
+      <div class="circle tO" id="circle">
+        <img src="img/sitting.webp" srcset="img/sitting-s.webp 433w, img/sitting.webp 722w" sizes="(max-width: 759px) 201px, 303px" width="722" height="1000" alt="Shlumpy, sitting" id="awake" loading="lazy">
+        <img src="img/sleepy.webp" srcset="img/sleepy-s.webp 700w, img/sleepy.webp 1200w" sizes="(max-width: 759px) 300px, 450px" width="1200" height="683" alt="Shlumpy, asleep" id="asleep" class="wide" loading="lazy" hidden>
+        <b class="who O" id="by" aria-hidden="true">O</b>
+      </div>
+      <div>
+        <div class="line" id="line" aria-live="polite">
+          <p hidden>Out at 07:40 <br>with <span class="cA">Adi</span></p>
+          <p>Out at 13:10 <br>with <span class="cO">Ori</span></p>
+          <p hidden>Done for today. <br>Treat earned</p>
+        </div>
+        <div class="day" role="group" aria-label="Pick a moment of the day" id="day">
+          <div class="step done"><button class="node A" data-at="0" data-slot="Morning" data-name="Adi" aria-pressed="false" aria-label="Morning walk, done by Adi"><svg aria-hidden="true"><use href="#i-check"/></svg><svg aria-hidden="true"><use href="#i-paw"/></svg><b class="who A">A</b></button><span class="label" aria-hidden="true">Morning</span></div>
+          <div class="step done"><svg class="ring" viewBox="0 0 102 96" fill="none" aria-hidden="true"><path d="M51 4a47 44 0 0 1 0 88a47 44 0 0 1 0-88" stroke="var(--line)" stroke-width="8"/><path d="M51 4a47 44 0 0 1 0 88a47 44 0 0 1 0-88" stroke="var(--gold)" stroke-width="8" pathLength="3" stroke-dasharray="1 3"/></svg><button class="node O" data-at="1" data-slot="Midday" data-name="Ori" aria-pressed="true" aria-label="Midday walk, done by Ori"><svg aria-hidden="true"><use href="#i-check"/></svg><svg aria-hidden="true"><use href="#i-paw"/></svg><b class="who O">O</b></button><span class="bubble" aria-hidden="true">Start</span><span class="label" aria-hidden="true">Midday</span></div>
+          <div class="step next"><svg class="ring" viewBox="0 0 102 96" fill="none" aria-hidden="true"><path d="M51 4a47 44 0 0 1 0 88a47 44 0 0 1 0-88" stroke="var(--line)" stroke-width="8"/><path d="M51 4a47 44 0 0 1 0 88a47 44 0 0 1 0-88" stroke="var(--gold)" stroke-width="8" pathLength="3" stroke-dasharray="2 3"/></svg><button class="node O" data-at="2" data-slot="Evening" data-name="Ori" aria-pressed="false" aria-label="Evening walk, up next"><svg aria-hidden="true"><use href="#i-check"/></svg><svg aria-hidden="true"><use href="#i-paw"/></svg><b class="who O">O</b></button><span class="bubble" aria-hidden="true">Start</span><span class="label" aria-hidden="true">Evening</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="way" id="way">
+    <div class="wrap">
+      <h2>What happened on the way?</h2>
+      <div class="bento">
+        <article class="t-map">
+          <h3>Each walk draws its own line, from Start to Finish.</h3>
+          <div class="map">
+            <svg viewBox="0 0 460 620" preserveAspectRatio="xMidYMid slice" role="img" aria-label="A map with the route of one walk">
+              <path fill="#cfe8fb" d="M-200 -200H52C40 60 66 190 48 330S70 540 44 820H-200Z"/><path fill="#d9efc9" d="M232 -200H700V150C600 176 540 142 460 160S300 176 232 160Z"/>
+              <path stroke="#fff" stroke-width="15" d="M120 -200V820M232 -200V820M344 -200V820M484 -200V820M596 -200V820M52 100H760M52 212H760M52 324H760M52 436H760M52 548H760M52 660H760"/>
+              <path id="route" d="M344 548H232V436H120V212H232V100H344V548" fill="none" stroke="var(--green)" stroke-width="10" stroke-linejoin="round" stroke-linecap="round"/>
+              <circle cx="344" cy="548" r="11" fill="#fff" stroke="var(--green)" stroke-width="6"/>
+              <g transform="translate(232.0 485.3)"><g class="mark on" id="m-pee"><circle r="27" fill="#fff" stroke="var(--line)" stroke-width="3"/><use href="#i-pee" x="-17" y="-17" width="34" height="34"/></g></g>
+              <g transform="translate(120.0 328.5)"><g class="mark" id="m-poop"><circle r="27" fill="#fff" stroke="var(--line)" stroke-width="3"/><use href="#i-poop" x="-17" y="-17" width="34" height="34"/></g></g>
+              <g transform="translate(232.0 212.0)"><g class="mark" id="m-water"><circle r="27" fill="#fff" stroke="var(--line)" stroke-width="3"/><use href="#i-water" x="-17" y="-17" width="34" height="34"/></g></g>
+              <g transform="translate(344.0 144.8)"><g class="mark" id="m-play"><circle r="27" fill="#fff" stroke="var(--line)" stroke-width="3"/><use href="#i-play" x="-17" y="-17" width="34" height="34"/></g></g>
+              <g transform="translate(344.0 373.3)"><g class="mark" id="m-friend"><circle r="27" fill="#fff" stroke="var(--line)" stroke-width="3"/><use href="#i-friend" x="-17" y="-17" width="34" height="34"/></g></g>
+              <g id="pin" transform="translate(344 548)"><circle r="32" fill="#fff" stroke="var(--green)" stroke-width="4"/><image href="img/face.webp" x="-27" y="-27" width="54" height="54"/></g>
+            </svg>
+          </div>
+        </article>
+        <article class="t-log">
+          <h3>Quick log</h3>
+          <p>One tap, and it is in the walk.</p>
+          <div class="cards" id="cards">
+            <button class="card" data-log="pee" aria-pressed="true"><svg aria-hidden="true"><use href="#i-pee"/></svg>Pee</button>
+            <button class="card" data-log="poop" aria-pressed="false"><svg aria-hidden="true"><use href="#i-poop"/></svg>Poop</button>
+            <button class="card" data-log="water" aria-pressed="false"><svg aria-hidden="true"><use href="#i-water"/></svg>Water</button>
+            <button class="card" data-log="play" aria-pressed="false"><svg aria-hidden="true"><use href="#i-play"/></svg>Play</button>
+            <button class="card" data-log="friend" aria-pressed="false"><svg aria-hidden="true"><use href="#i-friend"/></svg>Friend</button>
+          </div>
+          <strong id="logged" aria-live="polite">Logged: Pee</strong>
+        </article>
+        <article class="t-end">
+          <div class="party" id="party"><span class="burst g"><svg aria-hidden="true"><use href="#i-burst"/></svg></span><span class="burst p"><svg aria-hidden="true"><use href="#i-burst"/></svg></span><span class="burst s"><svg aria-hidden="true"><use href="#i-burst"/></svg></span><img src="img/sitting.webp" srcset="img/sitting-s.webp 433w, img/sitting.webp 722w" sizes="144px" width="722" height="1000" alt="Shlumpy, sitting" loading="lazy"></div>
+          <h3>What a walk!</h3>
+          <p>One more for Shlumpy's journal</p>
+        </article>
+        <article class="t-journal">
+          <div><h3>Journal</h3><p>Every walk, with who took her out.</p></div>
+          <div class="cal" role="img" aria-label="A calendar of December. Most days have two or three walks, in the colours of two walkers">
+            <b></b><b></b><div><em>1</em><span><i class="A"></i><i class="O"></i><i></i></span></div><div><em>2</em><span><i class="A"></i><i class="O"></i><i class="A"></i></span></div><div><em>3</em><span><i></i><i></i><i></i></span></div><div><em>4</em><span><i class="O"></i><i class="A"></i><i></i></span></div><div><em>5</em><span><i class="A"></i><i class="O"></i><i class="O"></i></span></div>
+            <div><em>6</em><span><i class="O"></i><i class="A"></i><i class="A"></i></span></div><div><em>7</em><span><i class="O"></i><i class="A"></i><i class="O"></i></span></div><div><em>8</em><span><i class="A"></i><i class="O"></i><i></i></span></div><div><em>9</em><span><i class="A"></i><i class="O"></i><i class="A"></i></span></div><div><em>10</em><span><i class="O"></i><i class="O"></i><i class="A"></i></span></div><div><em>11</em><span><i class="O"></i><i class="A"></i><i></i></span></div><div><em>12</em><span><i class="A"></i><i class="O"></i><i class="O"></i></span></div>
+            <div><em>13</em><span><i class="O"></i><i class="A"></i><i class="A"></i></span></div><div><em>14</em><span><i class="O"></i><i class="A"></i><i class="O"></i></span></div><div><em>15</em><span><i class="A"></i><i class="O"></i><i></i></span></div><div><em>16</em><span><i class="A"></i><i class="O"></i><i class="A"></i></span></div><div><em>17</em><span><i class="O"></i><i class="O"></i><i class="A"></i></span></div><div><em>18</em><span><i class="O"></i><i class="A"></i><i></i></span></div><div><em>19</em><span><i class="A"></i><i class="O"></i><i class="O"></i></span></div>
+            <div><em>20</em><span><i class="O"></i><i class="A"></i><i class="O"></i></span></div><div><em>21</em><span><i class="A"></i><i class="O"></i><i class="A"></i></span></div><div><em>22</em><span><i class="O"></i><i class="O"></i><i class="A"></i></span></div><div><em>23</em><span><i class="A"></i><i class="O"></i><i class="O"></i></span></div><div><em>24</em><span><i class="O"></i><i class="A"></i><i class="A"></i></span></div><div class="now"><em>25</em><span><i class="A"></i><i class="O"></i><i></i></span></div><div class="off"><em>26</em></div>
+            <div class="off"><em>27</em></div><div class="off"><em>28</em></div><div class="off"><em>29</em></div><div class="off"><em>30</em></div><div class="off"><em>31</em></div>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="credit">
+    <div class="wrap">
+      <div>
+        <h2>Whoever holds the leash gets the credit.</h2>
+        <p>Walk alone and every walk counts as yours. Share the leash and you each get a colour.</p>
+      </div>
+      <img src="img/icon.webp" srcset="img/icon-s.webp 640w, img/icon.webp 1100w" sizes="(max-width: 759px) 62vw, 430px" width="1100" height="1100" alt="The app icon: an orange rope leash hung on a blue peg with a white paw" class="icon" loading="lazy">
+      <div class="panel">
+        <div class="pick" role="group" aria-labelledby="q">
+          <h3 id="q">Who's holding the leash?</h3>
+          <button class="btn O" data-hold="o"><b class="who" aria-hidden="true">O</b>Ori<em id="n-o">9</em></button>
+          <button class="btn A" data-hold="a"><b class="who" aria-hidden="true">A</b>Adi<em id="n-a">8</em></button>
+        </div>
+        <div class="week">
+          <div class="track" id="bar"><i class="A" style="--p:80.95"></i><i class="O" style="--p:42.86"></i></div><span class="end"><svg aria-hidden="true"><use href="#i-medal"/></svg></span>
+          <p id="count" aria-live="polite">17 walks this week</p><p class="goal">Goal 21</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="health" id="health">
+    <div class="wrap">
+      <div>
+        <h2>The walk counts for you too.</h2>
+        <p>Lamppost will connect to Apple Health, Oura Ring and Garmin, so every walk carries your heart rate and active energy. Only what is measured during a walk goes into the journal.</p>
+        <p><strong>Planned, not built yet. <br>The numbers here are sample data.</strong></p>
+        <div class="links" role="group" aria-label="Health connections">
+          <button class="link" data-link="Apple Health" role="switch" aria-checked="true"><svg aria-hidden="true"><use href="#i-heart"/></svg><span>Apple Health<small aria-hidden="true"><span>Connected</span><span>Not connected</span></small></span><i></i></button>
+          <button class="link" data-link="Oura Ring" role="switch" aria-checked="false"><svg aria-hidden="true"><use href="#i-ring"/></svg><span>Oura Ring<small aria-hidden="true"><span>Connected</span><span>Not connected</span></small></span><i></i></button>
+          <button class="link" data-link="Garmin" role="switch" aria-checked="false"><svg aria-hidden="true"><use href="#i-watch"/></svg><span>Garmin<small aria-hidden="true"><span>Connected</span><span>Not connected</span></small></span><i></i></button>
+        </div>
+      </div>
+      <div class="numbers" id="numbers">
+        <h3><b class="who O" aria-hidden="true">O</b><span>Midday walk, 13:10<small id="from" aria-live="polite">Heart rate and energy from Ori's Apple Health</small></span></h3>
+          <article class="tile rate"><h4 class="heart"><svg aria-hidden="true"><use href="#i-heart"/></svg>Heart Rate</h4><p class="fig"><b>104</b> bpm</p><p class="fig none">Not connected</p>
+          <svg class="chart" viewBox="0 0 556 172" fill="none" role="img" aria-label="Heart rate during the walk: from 88 at the start, to 118 when a friend came, to 96 at home">
+            <path d="M0 128.0H498" stroke="var(--line)" stroke-width="2"/><text x="508" y="133.0">80</text><path d="M0 70.0H498" stroke="var(--line)" stroke-width="2"/><text x="508" y="75.0">100</text><path d="M0 12.0H498" stroke="var(--line)" stroke-width="2"/><text x="508" y="17.0">120</text>
+            <g class="beats" fill="var(--heart)"><rect x="9" y="93.2" width="10" height="23.2" rx="5"/><rect x="37" y="81.6" width="10" height="23.2" rx="5"/><rect x="65" y="70.0" width="10" height="23.2" rx="5"/><rect x="93" y="55.5" width="10" height="23.2" rx="5"/><rect x="121" y="61.3" width="10" height="23.2" rx="5"/><rect x="149" y="46.8" width="10" height="23.2" rx="5"/><rect x="177" y="35.2" width="10" height="23.2" rx="5"/><rect x="205" y="23.6" width="10" height="23.2" rx="5"/><rect x="233" y="32.3" width="10" height="23.2" rx="5"/><rect x="261" y="41.0" width="10" height="23.2" rx="5"/><rect x="289" y="49.7" width="10" height="23.2" rx="5"/><rect x="317" y="38.1" width="10" height="23.2" rx="5"/><rect x="345" y="20.7" width="10" height="23.2" rx="5"/><rect x="373" y="6.2" width="10" height="23.2" rx="5"/><rect x="401" y="23.6" width="10" height="23.2" rx="5"/><rect x="429" y="41.0" width="10" height="23.2" rx="5"/><rect x="457" y="52.6" width="10" height="23.2" rx="5"/><rect x="485" y="70.0" width="10" height="23.2" rx="5"/></g>
+            <use href="#i-pee" x="57" y="141" width="26" height="26"/><use href="#i-friend" x="365" y="141" width="26" height="26"/><use href="#i-water" x="449" y="141" width="26" height="26"/>
+          </svg></article>
+          <article class="tile"><h4 class="sky"><svg aria-hidden="true"><use href="#i-clock"/></svg>Time</h4><p class="fig"><b>18</b> min</p></article>
+          <article class="tile"><h4 class="sky"><svg aria-hidden="true"><use href="#i-route"/></svg>Walking Distance</h4><p class="fig"><b>1.1</b> km</p></article>
+          <article class="tile"><h4 class="sky"><svg aria-hidden="true"><use href="#i-paw"/></svg>Steps</h4><p class="fig"><b>1,620</b></p></article>
+          <article class="tile energy"><h4 class="ember"><svg aria-hidden="true"><use href="#i-flame"/></svg>Active Energy</h4><p class="fig"><b>86</b> kcal</p><p class="fig none">Not connected</p></article>
+      </div>
+    </div>
+  </section>
+
+  <section class="medals" id="medals">
+    <div class="wrap">
+      <h2>Fifteen medals wait on the shelf.</h2>
+      <p>Walk every day and the streak grows.</p>
+      <div class="shelf">
+        <div class="shown" id="shown" aria-live="polite"><span class="badge sky"><svg aria-hidden="true"><use href="#i-rain"/></svg></span><h3>Not Made of Sugar</h3><p>A walk on a rainy day</p></div>
+        <div class="badges" id="badges" role="group" aria-label="The fifteen medals">
+          <button data-medal="The first walk in the journal" aria-label="First Steps" aria-pressed="false"><span class="badge sky"><svg aria-hidden="true"><use href="#i-footprints"/></svg></span></button>
+          <button data-medal="A walk every day for 7 days" aria-label="Full Week" aria-pressed="false"><span class="badge flame"><svg aria-hidden="true"><use href="#i-flame"/></svg></span></button>
+          <button data-medal="10 km in total" aria-label="Warming Up" aria-pressed="false"><span class="badge gold"><svg aria-hidden="true"><use href="#i-medal"/></svg></span></button>
+          <button data-medal="First walk along the shoreline" aria-label="Sea Dog" aria-pressed="false"><span class="badge sky"><svg aria-hidden="true"><use href="#i-waves"/></svg></span></button>
+          <button data-medal="A walk every day for 30 days" aria-label="Perfect Month" aria-pressed="false"><span class="badge flame"><svg aria-hidden="true"><use href="#i-flame"/></svg></span></button>
+          <button data-medal="50 km in total" aria-label="Half Century" aria-pressed="false"><span class="badge gold"><svg aria-hidden="true"><use href="#i-medal"/></svg></span></button>
+          <button data-medal="A walk that started before 6:00" aria-label="Early Bird" aria-pressed="false"><span class="badge sky"><svg aria-hidden="true"><use href="#i-sunrise"/></svg></span></button>
+          <button data-medal="A walk on a rainy day" aria-label="Not Made of Sugar" aria-pressed="true"><span class="badge sky"><svg aria-hidden="true"><use href="#i-rain"/></svg></span></button>
+          <button data-medal="100 km in total" aria-label="The 100 Club" aria-pressed="false"><span class="badge gold"><svg aria-hidden="true"><use href="#i-medal"/></svg></span></button>
+          <button data-medal="Two people on the leash in one day" aria-label="Team Effort" aria-pressed="false"><span class="badge sky"><svg aria-hidden="true"><use href="#i-us"/></svg></span></button>
+          <button data-medal="First walk in a neighbourhood that was new to us" aria-label="New Turf" aria-pressed="false"><span class="badge sky"><svg aria-hidden="true"><use href="#i-pin"/></svg></span></button>
+          <button data-medal="A walk every day for 100 days" aria-label="Hundred Days" aria-pressed="false"><span class="badge flame"><svg aria-hidden="true"><use href="#i-flame"/></svg></span></button>
+          <button data-medal="A walk that started after 22:00" aria-label="Night Owl" aria-pressed="false"><span class="badge sky"><svg aria-hidden="true"><use href="#i-moon"/></svg></span></button>
+          <button data-medal="100 walks in the journal" aria-label="Hundred Walks" aria-pressed="false"><span class="badge sky"><svg aria-hidden="true"><use href="#i-paw"/></svg></span></button>
+          <button data-medal="500 km in total" aria-label="Coast to Coast" aria-pressed="false"><span class="badge gold"><svg aria-hidden="true"><use href="#i-medal"/></svg></span></button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="questions wrap" id="questions">
+    <h2>Questions</h2>
+    <div>
+      <details open><summary>Can I download it?<svg aria-hidden="true"><use href="#i-chev"/></svg></summary><p>Not yet. The app is still being made, so there is nothing in the App Store or on Google Play.</p></details>
+      <details><summary>Can two of us share one dog?<svg aria-hidden="true"><use href="#i-chev"/></svg></summary><p>That is what the two colours are for. Connecting two phones to one journal is planned, not built yet.</p></details>
+      <details><summary>What if I walk her alone?<svg aria-hidden="true"><use href="#i-chev"/></svg></summary><p>Then nobody is asked who holds the leash, and every walk is yours.</p></details>
+      <details><summary>Will it nag me?<svg aria-hidden="true"><use href="#i-chev"/></svg></summary><p>A friendly reminder is fine. It never blames and never counts what was missed.</p></details>
+      <details><summary>Does it work with Apple Health, Oura or Garmin?<svg aria-hidden="true"><use href="#i-chev"/></svg></summary><p>Not yet. All three connections are planned: a walk will carry your heart rate and active energy, and nothing else from your health data goes into the journal.</p></details>
+      <details><summary>Who is Shlumpy?<svg aria-hidden="true"><use href="#i-chev"/></svg></summary><p>A real dog: small, black and wiry, with a brown beard and an orange collar. She is the dog on every screen of Lamppost.</p></details>
+    </div>
+  </section>
+
+  <section class="night">
+    <img src="img/sleepy.webp" srcset="img/sleepy-s.webp 700w, img/sleepy.webp 1200w" sizes="(max-width: 666px) 84vw, 560px" width="1200" height="683" alt="Shlumpy, asleep" loading="lazy">
+    <h2>Done for today. <br>Treat earned</h2>
+  </section>
+</main>
+
+<footer class="wrap">
+  <span class="logo" role="img" aria-label="Lamppost"><svg aria-hidden="true"><use href="#i-logo"/></svg></span>
+  <nav aria-label="On this page, again">
+    <a href="#glance">One glance</a>
+    <a href="#way">On the way</a>
+    <a href="#health">Health</a>
+    <a href="#questions">Questions</a>
+  </nav>
+  <p>The app is still being made. Every name, time and number on this page is sample data.</p>
+</footer>
+
+<!-- icons --><svg width="0" height="0" class="store" aria-hidden="true">
+<symbol id="i-burst" viewBox="0 0 48 48" fill="none"><path d="M24 4v10M24 34v10M4 24h10M34 24h10M10 10l7 7M31 31l7 7M38 10l-7 7M17 31l-7 7" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24" fill="none"><path d="M5.5 12.6l4.2 4.2L18.5 8" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-chev" viewBox="0 0 56 56" fill="none"><g><path d="M21 11.6676L37.3333 28.0009L21 44.3342" stroke-width="8.4" stroke-linecap="round" stroke-linejoin="round" stroke="#AFAFAF"/></g></symbol>
+<symbol id="i-clock" viewBox="0 0 56 56" fill="none"><g><path d="M28.0007 50.1654C40.243 50.1654 50.1673 40.241 50.1673 27.9987C50.1673 15.7564 40.243 5.83203 28.0007 5.83203C15.7583 5.83203 5.83398 15.7564 5.83398 27.9987C5.83398 40.241 15.7583 50.1654 28.0007 50.1654Z" fill="#1473D2"/><path d="M28 15.8672V28.9339L36.4 33.8339" stroke-width="8.8" stroke-linecap="round" stroke-linejoin="round" stroke="white"/></g></symbol>
+<symbol id="i-flame" viewBox="0 0 56 56" fill="none"><g><path d="M28.9332 5.13379C30.0998 12.1338 38.0332 16.5671 41.9998 24.5005C43.6332 27.5338 44.3332 30.8005 44.3332 34.0671C44.3956 36.251 44.0192 38.4252 43.2264 40.461C42.4336 42.4969 41.2404 44.3529 39.7174 45.9194C38.1945 47.4859 36.3727 48.7309 34.36 49.5807C32.3473 50.4306 30.1846 50.868 27.9998 50.8671C25.8151 50.868 23.6523 50.4306 21.6396 49.5807C19.6269 48.7309 17.8052 47.4859 16.2822 45.9194C14.7593 44.3529 13.5661 42.4969 12.7733 40.461C11.9804 38.4252 11.6041 36.251 11.6665 34.0671C11.6665 28.7005 13.9998 24.0338 17.2665 20.5338C17.9665 23.8005 19.5998 26.1338 22.1665 27.5338C22.3998 19.3671 25.4332 11.4338 28.9332 5.13379Z" fill="currentColor"/></g></symbol>
+<symbol id="i-footprints" viewBox="3 3 50 50" fill="none"><g fill="currentColor"><g transform="rotate(-9 18 27)"><path fill-rule="evenodd" d="M18.4 6.4C23.6 6.4 26.6 11.2 26.4 17.4C26.2 22.6 23.8 26 24 31C24.2 34.8 25.6 37.2 25.2 41.4C24.8 46 21.9 48.8 18 48.8S11.2 46 10.8 41.4C10.4 36.4 12 33.4 11.6 28.6C11.2 24.2 9.6 21.6 9.8 16.6C10 10.6 13.4 6.4 18.4 6.4ZM14.9 17.4A1.7 1.7 0 0 0 14.9 20.8H21.3A1.7 1.7 0 0 0 21.3 17.4ZM15.9 24.2A1.7 1.7 0 0 0 15.9 27.6H20.1A1.7 1.7 0 0 0 20.1 24.2ZM15.4 38.6A1.7 1.7 0 0 0 15.4 42H20.6A1.7 1.7 0 0 0 20.6 38.6Z"/></g><g transform="translate(39.6 35.4) rotate(9) scale(0.66) translate(-28 -28)"><path d="M28 28.47C21.23 28.47 15.4 34.3 15.4 40.13C15.4 44.33 18.67 46.9 22.4 46.9C24.73 46.9 26.13 45.73 28 45.73C29.87 45.73 31.27 46.9 33.6 46.9C37.33 46.9 40.6 44.33 40.6 40.13C40.6 34.3 34.77 28.47 28 28.47Z"/><ellipse cx="14" cy="24" rx="4" ry="5.1" transform="rotate(-18 14 24)"/><ellipse cx="22.4" cy="14.9" rx="4.3" ry="5.6" transform="rotate(-6 22.4 14.9)"/><ellipse cx="33.6" cy="14.9" rx="4.3" ry="5.6" transform="rotate(6 33.6 14.9)"/><ellipse cx="42" cy="24" rx="4" ry="5.1" transform="rotate(18 42 24)"/></g></g></symbol>
+<symbol id="i-friend" viewBox="0 0 28 28" fill="none"><g transform="translate(2.99 12.8)"><g><path d="M6.03563 6.0617C3.93796 6.0617 2.12963 7.87003 2.12963 9.67837C2.12963 10.9804 3.14229 11.776 4.29963 11.776C5.02296 11.776 5.45696 11.4144 6.03563 11.4144C6.61429 11.4144 7.04829 11.776 7.77163 11.776C8.92896 11.776 9.94163 10.9804 9.94163 9.67837C9.94163 7.87003 8.13329 6.0617 6.03563 6.0617Z" fill="#B06C36"/><path d="M2.18738 6.20081C2.85226 5.98478 3.17109 5.13206 2.89951 4.2962C2.62792 3.46035 1.86876 2.95788 1.20388 3.17392C0.538995 3.38995 0.220163 4.24268 0.491749 5.07853C0.763334 5.91438 1.52249 6.41685 2.18738 6.20081Z" fill="#B06C36"/><path d="M4.48109 3.59286C5.21609 3.5156 5.73068 2.68 5.63046 1.72649C5.53025 0.772976 4.85317 0.0626245 4.11817 0.139876C3.38317 0.217128 2.86857 1.05273 2.96879 2.00624C3.06901 2.95976 3.74609 3.67011 4.48109 3.59286Z" fill="#B06C36"/><path d="M7.59017 3.59286C8.32517 3.67011 9.00225 2.95976 9.10246 2.00624C9.20268 1.05273 8.68809 0.217128 7.95309 0.139876C7.21809 0.0626245 6.54101 0.772976 6.44079 1.72649C6.34057 2.68 6.85517 3.5156 7.59017 3.59286Z" fill="#B06C36"/><path d="M9.88388 6.20081C10.5488 6.41685 11.3079 5.91438 11.5795 5.07853C11.8511 4.24268 11.5323 3.38995 10.8674 3.17392C10.2025 2.95788 9.44333 3.46035 9.17175 4.2962C8.90016 5.13206 9.21899 5.98478 9.88388 6.20081Z" fill="#B06C36"/></g></g><g transform="translate(13.14 3.23)"><g><path d="M6.03563 6.0617C3.93796 6.0617 2.12963 7.87003 2.12963 9.67837C2.12963 10.9804 3.1423 11.776 4.29963 11.776C5.02296 11.776 5.45696 11.4144 6.03563 11.4144C6.61429 11.4144 7.04829 11.776 7.77163 11.776C8.92896 11.776 9.94163 10.9804 9.94163 9.67837C9.94163 7.87003 8.13329 6.0617 6.03563 6.0617Z" fill="#E3AA69"/><path d="M2.18738 6.20081C2.85226 5.98478 3.17109 5.13206 2.89951 4.2962C2.62792 3.46035 1.86876 2.95789 1.20388 3.17392C0.538995 3.38995 0.220164 4.24268 0.491749 5.07853C0.763335 5.91438 1.52249 6.41685 2.18738 6.20081Z" fill="#E3AA69"/><path d="M4.48109 3.59286C5.21609 3.51561 5.73068 2.68 5.63046 1.72649C5.53025 0.772976 4.85317 0.0626247 4.11817 0.139876C3.38317 0.217128 2.86857 1.05273 2.96879 2.00624C3.06901 2.95976 3.74609 3.67011 4.48109 3.59286Z" fill="#E3AA69"/><path d="M7.59017 3.59286C8.32517 3.67011 9.00225 2.95976 9.10246 2.00624C9.20268 1.05273 8.68809 0.217128 7.95309 0.139876C7.21809 0.0626247 6.54101 0.772976 6.44079 1.72649C6.34057 2.68 6.85517 3.51561 7.59017 3.59286Z" fill="#E3AA69"/><path d="M9.88388 6.20081C10.5488 6.41685 11.3079 5.91438 11.5795 5.07853C11.8511 4.24268 11.5323 3.38995 10.8674 3.17392C10.2025 2.95788 9.44333 3.46035 9.17175 4.2962C8.90016 5.13206 9.21899 5.98478 9.88388 6.20081Z" fill="#E3AA69"/></g></g></symbol>
+<symbol id="i-heart" viewBox="0 0 56 56" fill="none"><g><path d="M28.0007 48.5317C28.0007 48.5317 9.33398 37.0983 9.33398 23.0983C9.50741 21.0114 10.2876 19.0208 11.5783 17.3717C12.869 15.7226 14.614 14.4872 16.5982 13.8175C18.5823 13.1478 20.7191 13.0732 22.7451 13.6029C24.7712 14.1325 26.598 15.2433 28.0007 16.7983C29.4033 15.2433 31.2301 14.1325 33.2562 13.6029C35.2822 13.0732 37.419 13.1478 39.4031 13.8175C41.3873 14.4872 43.1323 15.7226 44.423 17.3717C45.7137 19.0208 46.4939 21.0114 46.6673 23.0983C46.6673 37.0983 28.0007 48.5317 28.0007 48.5317Z" fill="#D0353B"/></g></symbol>
+<symbol id="i-logo" viewBox="0 0 359 70" fill="none"><g transform="translate(0 -8)"><ellipse cx="36" cy="47" rx="36" ry="31" fill="#0E58A6"/><ellipse cx="36" cy="39" rx="36" ry="31" fill="#1473D2"/><path fill="#FFFFFF" d="M36 39.2667C32.1334 39.2667 28.8 42.6 28.8 45.9333C28.8 48.3333 30.6667 49.8 32.8 49.8C34.1334 49.8 34.9334 49.1333 36 49.1333C37.0667 49.1333 37.8667 49.8 39.2 49.8C41.3334 49.8 43.2 48.3333 43.2 45.9333C43.2 42.6 39.8667 39.2667 36 39.2667Z M28.9065 39.5231C30.1321 39.1249 30.7198 37.553 30.2192 36.0123C29.7186 34.4716 28.3192 33.5454 27.0936 33.9436C25.8681 34.3418 25.2803 35.9136 25.781 37.4544C26.2816 38.9951 27.681 39.9213 28.9065 39.5231Z M33.1346 34.7158C34.4894 34.5734 35.438 33.0331 35.2532 31.2755C35.0685 29.5179 33.8204 28.2085 32.4656 28.3509C31.1108 28.4933 30.1622 30.0335 30.3469 31.7912C30.5317 33.5488 31.7797 34.8582 33.1346 34.7158Z M38.8655 34.7158C40.2203 34.8582 41.4684 33.5488 41.6531 31.7912C41.8378 30.0335 40.8893 28.4933 39.5345 28.3509C38.1796 28.2085 36.9315 29.5179 36.7468 31.2755C36.5621 33.0331 37.5106 34.5734 38.8655 34.7158Z M43.0935 39.5231C44.3191 39.9213 45.7185 38.9951 46.2191 37.4544C46.7197 35.9136 46.132 34.3418 44.9064 33.9436C43.6808 33.5454 42.2814 34.4716 41.7808 36.0123C41.2802 37.553 41.8679 39.1249 43.0935 39.5231Z"/></g><g transform="translate(0 -8)"><path fill="#3C3C3C" d="M101.792 57Q99.328 57 97.956 55.628Q96.584 54.256 96.584 51.792V22.672Q96.584 20.152 97.928 18.808Q99.272 17.464 101.736 17.464Q104.256 17.464 105.572 18.808Q106.888 20.152 106.888 22.672V48.432H120.552Q122.68 48.432 123.828 49.524Q124.976 50.616 124.976 52.688Q124.976 54.76 123.828 55.88Q122.68 57 120.552 57ZM137.687 57.616Q134.495 57.616 132.059 56.44Q129.623 55.264 128.251 53.22Q126.879 51.176 126.879 48.544Q126.879 45.52 128.447 43.784Q130.015 42.048 133.487 41.292Q136.959 40.536 142.727 40.536H145.807V45.24H142.727Q140.543 45.24 139.115 45.548Q137.687 45.856 137.015 46.5Q136.343 47.144 136.343 48.152Q136.343 49.44 137.267 50.28Q138.191 51.12 139.927 51.12Q141.327 51.12 142.419 50.504Q143.511 49.888 144.183 48.796Q144.855 47.704 144.855 46.248V39.752Q144.855 37.736 143.819 36.896Q142.783 36.056 140.263 36.056Q138.919 36.056 137.239 36.364Q135.559 36.672 133.487 37.456Q131.975 38.016 130.911 37.624Q129.847 37.232 129.259 36.28Q128.671 35.328 128.699 34.208Q128.727 33.088 129.427 32.08Q130.127 31.072 131.583 30.512Q134.271 29.504 136.539 29.168Q138.807 28.832 140.711 28.832Q145.303 28.832 148.299 30.148Q151.295 31.464 152.779 34.18Q154.263 36.896 154.263 41.152V52.464Q154.263 54.928 153.087 56.216Q151.911 57.504 149.671 57.504Q147.375 57.504 146.171 56.216Q144.967 54.928 144.967 52.464V51.008L145.303 51.792Q145.023 53.584 144.015 54.872Q143.007 56.16 141.383 56.888Q139.759 57.616 137.687 57.616ZM164.403 57.504Q162.051 57.504 160.763 56.216Q159.475 54.928 159.475 52.464V33.928Q159.475 31.52 160.735 30.232Q161.995 28.944 164.347 28.944Q166.699 28.944 167.931 30.232Q169.163 31.52 169.163 33.928V37.008L168.547 34.264Q169.723 31.8 172.047 30.316Q174.371 28.832 177.563 28.832Q180.587 28.832 182.743 30.288Q184.899 31.744 185.851 34.712H185.067Q186.355 31.968 188.931 30.4Q191.507 28.832 194.643 28.832Q197.891 28.832 199.963 30.092Q202.035 31.352 203.071 34.012Q204.107 36.672 204.107 40.704V52.464Q204.107 54.928 202.791 56.216Q201.475 57.504 199.067 57.504Q196.715 57.504 195.427 56.216Q194.139 54.928 194.139 52.464V40.984Q194.139 38.576 193.411 37.512Q192.683 36.448 191.003 36.448Q188.931 36.448 187.839 37.904Q186.747 39.36 186.747 42.048V52.464Q186.747 54.928 185.459 56.216Q184.171 57.504 181.763 57.504Q179.355 57.504 178.067 56.216Q176.779 54.928 176.779 52.464V40.984Q176.779 38.576 176.051 37.512Q175.323 36.448 173.643 36.448Q171.627 36.448 170.535 37.904Q169.443 39.36 169.443 42.048V52.464Q169.443 57.504 164.403 57.504ZM214.237 67.584Q211.885 67.584 210.597 66.296Q209.309 65.008 209.309 62.544V33.928Q209.309 31.52 210.569 30.232Q211.829 28.944 214.181 28.944Q216.589 28.944 217.849 30.232Q219.109 31.52 219.109 33.928V37.176L218.493 34.432Q219.277 31.912 221.769 30.372Q224.261 28.832 227.453 28.832Q231.037 28.832 233.753 30.568Q236.469 32.304 237.981 35.496Q239.493 38.688 239.493 43.224Q239.493 47.648 237.981 50.896Q236.469 54.144 233.753 55.88Q231.037 57.616 227.453 57.616Q224.373 57.616 221.909 56.16Q219.445 54.704 218.605 52.352H219.277V62.544Q219.277 65.008 217.961 66.296Q216.645 67.584 214.237 67.584ZM224.317 50.28Q225.829 50.28 226.977 49.524Q228.125 48.768 228.797 47.228Q229.469 45.688 229.469 43.224Q229.469 39.472 228.013 37.82Q226.557 36.168 224.317 36.168Q222.805 36.168 221.629 36.896Q220.453 37.624 219.781 39.164Q219.109 40.704 219.109 43.224Q219.109 46.92 220.565 48.6Q222.021 50.28 224.317 50.28ZM248.422 67.584Q246.07 67.584 244.782 66.296Q243.494 65.008 243.494 62.544V33.928Q243.494 31.52 244.754 30.232Q246.014 28.944 248.366 28.944Q250.774 28.944 252.034 30.232Q253.294 31.52 253.294 33.928V37.176L252.678 34.432Q253.462 31.912 255.954 30.372Q258.446 28.832 261.638 28.832Q265.222 28.832 267.938 30.568Q270.654 32.304 272.166 35.496Q273.678 38.688 273.678 43.224Q273.678 47.648 272.166 50.896Q270.654 54.144 267.938 55.88Q265.222 57.616 261.638 57.616Q258.558 57.616 256.094 56.16Q253.63 54.704 252.79 52.352H253.462V62.544Q253.462 65.008 252.146 66.296Q250.83 67.584 248.422 67.584ZM258.502 50.28Q260.014 50.28 261.162 49.524Q262.31 48.768 262.982 47.228Q263.654 45.688 263.654 43.224Q263.654 39.472 262.198 37.82Q260.742 36.168 258.502 36.168Q256.99 36.168 255.814 36.896Q254.638 37.624 253.966 39.164Q253.294 40.704 253.294 43.224Q253.294 46.92 254.75 48.6Q256.206 50.28 258.502 50.28ZM291.622 57.616Q287.03 57.616 283.614 55.88Q280.198 54.144 278.294 50.896Q276.39 47.648 276.39 43.224Q276.39 39.864 277.454 37.204Q278.518 34.544 280.534 32.668Q282.55 30.792 285.35 29.812Q288.15 28.832 291.622 28.832Q296.214 28.832 299.63 30.568Q303.046 32.304 304.922 35.524Q306.798 38.744 306.798 43.224Q306.798 46.528 305.734 49.216Q304.67 51.904 302.682 53.78Q300.694 55.656 297.866 56.636Q295.038 57.616 291.622 57.616ZM291.622 50.28Q293.134 50.28 294.31 49.524Q295.486 48.768 296.13 47.228Q296.774 45.688 296.774 43.224Q296.774 39.472 295.318 37.82Q293.862 36.168 291.622 36.168Q290.11 36.168 288.934 36.896Q287.758 37.624 287.086 39.164Q286.414 40.704 286.414 43.224Q286.414 46.92 287.87 48.6Q289.326 50.28 291.622 50.28ZM321.78 57.616Q319.316 57.616 316.768 57.252Q314.22 56.888 312.148 55.936Q310.748 55.376 310.16 54.424Q309.572 53.472 309.6 52.408Q309.628 51.344 310.216 50.476Q310.804 49.608 311.784 49.244Q312.764 48.88 313.996 49.328Q316.348 50.168 318.224 50.532Q320.1 50.896 321.836 50.896Q323.908 50.896 324.804 50.308Q325.7 49.72 325.7 48.768Q325.7 47.928 325.112 47.48Q324.524 47.032 323.46 46.864L317.244 45.856Q313.772 45.24 311.868 43.308Q309.964 41.376 309.964 38.24Q309.964 35.328 311.616 33.228Q313.268 31.128 316.152 29.98Q319.036 28.832 322.788 28.832Q325.308 28.832 327.38 29.196Q329.452 29.56 331.412 30.512Q332.644 31.016 333.148 31.968Q333.652 32.92 333.54 33.956Q333.428 34.992 332.84 35.86Q332.252 36.728 331.244 37.036Q330.236 37.344 328.892 36.896Q327.044 36.168 325.616 35.832Q324.188 35.496 322.956 35.496Q320.66 35.496 319.708 36.112Q318.756 36.728 318.756 37.68Q318.756 38.408 319.26 38.884Q319.764 39.36 320.828 39.528L327.044 40.592Q330.628 41.152 332.56 43.028Q334.492 44.904 334.492 48.096Q334.492 52.632 331.02 55.124Q327.548 57.616 321.78 57.616ZM352.206 57.616Q348.006 57.616 345.29 56.328Q342.574 55.04 341.23 52.436Q339.886 49.832 339.886 45.912V36.784H337.982Q336.19 36.784 335.21 35.832Q334.23 34.88 334.23 33.088Q334.23 31.296 335.21 30.372Q336.19 29.448 337.982 29.448H339.886V25.976Q339.886 23.512 341.174 22.224Q342.462 20.936 344.87 20.936Q347.278 20.936 348.566 22.224Q349.854 23.512 349.854 25.976V29.448H354.446Q356.294 29.448 357.274 30.372Q358.254 31.296 358.254 33.088Q358.254 34.88 357.274 35.832Q356.294 36.784 354.446 36.784H349.854V45.576Q349.854 47.648 350.834 48.628Q351.814 49.608 353.942 49.608Q354.726 49.608 355.454 49.44Q356.182 49.272 356.798 49.272Q357.694 49.216 358.254 49.804Q358.814 50.392 358.814 52.464Q358.814 54.144 358.31 55.292Q357.806 56.44 356.518 56.944Q355.734 57.224 354.39 57.42Q353.046 57.616 352.206 57.616Z"/></g></symbol>
+<symbol id="i-medal" viewBox="0 0 56 56" fill="none"><g><path opacity="0.55" d="M16.7996 5.83263H25.1996L30.7996 17.966L23.7996 21.6993L16.7996 5.83263ZM39.1996 5.83263H30.7996L25.1996 17.966L32.1996 21.6993L39.1996 5.83263Z" fill="currentColor"/><path d="M27.9996 20.2996C29.93 20.2996 31.8415 20.6798 33.625 21.4186C35.4085 22.1573 37.029 23.2401 38.3941 24.6051C39.7591 25.9701 40.8419 27.5906 41.5806 29.3741C42.3194 31.1576 42.6996 33.0691 42.6996 34.9996C42.6996 36.93 42.3194 38.8415 41.5806 40.625C40.8419 42.4085 39.7591 44.029 38.3941 45.3941C37.029 46.7591 35.4085 47.8419 33.625 48.5806C31.8415 49.3194 29.93 49.6996 27.9996 49.6996C24.1009 49.6996 20.3619 48.1508 17.6051 45.3941C14.8483 42.6373 13.2996 38.8983 13.2996 34.9996C13.2996 31.1009 14.8483 27.3619 17.6051 24.6051C20.3619 21.8483 24.1009 20.2996 27.9996 20.2996ZM27.9996 27.7662L26.1562 32.4562L21.1162 32.7596L25.0129 35.9796L23.7529 40.8562L27.9996 38.1496L32.2462 40.8562L30.9862 35.9796L34.8829 32.7596L29.8429 32.4562L27.9996 27.7662Z" fill-rule="evenodd" clip-rule="evenodd" fill="currentColor"/></g></symbol>
+<symbol id="i-moon" viewBox="3 3 50 50" fill="none"><g fill="currentColor"><g transform="rotate(26 28 30)"><path d="M12.2 28.6C9.4 39.8 17 50.8 28 50.8S46.6 39.8 43.8 28.6C43.3 26.7 41 26.6 40.3 28.4C38.4 33.4 33.6 36.6 28 36.6S17.6 33.4 15.7 28.4C15 26.6 12.7 26.7 12.2 28.6Z"/><path d="M10.89 13.61L13.26 14.58L15.47 13.29L15.28 15.84L17.18 17.54L14.7 18.15L13.67 20.49L12.33 18.32L9.78 18.06L11.43 16.11Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M20.33 4.63L22.8 6.12L25.49 5.08L24.83 7.89L26.65 10.12L23.78 10.36L22.22 12.78L21.1 10.13L18.31 9.39L20.49 7.51Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M32.42 4.89L34.59 6.79L37.42 6.23L36.28 8.88L37.69 11.4L34.82 11.14L32.86 13.25L32.22 10.44L29.61 9.23L32.08 7.75Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M41.99 13.79L43.62 15.75L46.18 15.65L44.82 17.81L45.7 20.21L43.22 19.58L41.21 21.16L41.04 18.61L38.92 17.19L41.29 16.24Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></g></g></symbol>
+<symbol id="i-paw" viewBox="0 0 56 56" fill="none"><g><path d="M27.9998 28.4669C21.2331 28.4669 15.3998 34.3003 15.3998 40.1336C15.3998 44.3336 18.6665 46.9003 22.3998 46.9003C24.7331 46.9003 26.1331 45.7336 27.9998 45.7336C29.8665 45.7336 31.2665 46.9003 33.5998 46.9003C37.3331 46.9003 40.5998 44.3336 40.5998 40.1336C40.5998 34.3003 34.7665 28.4669 27.9998 28.4669Z" fill="currentColor"/><path d="M15.5863 28.9155C17.731 28.2186 18.7595 25.4679 17.8834 22.7716C17.0074 20.0753 14.5585 18.4545 12.4137 19.1513C10.2689 19.8482 9.2404 22.5989 10.1165 25.2953C10.9926 27.9916 13.4415 29.6124 15.5863 28.9155Z" fill="currentColor"/><path d="M22.9858 20.5017C25.3568 20.2525 27.0168 17.557 26.6935 14.4812C26.3702 11.4053 24.1861 9.11389 21.8151 9.36309C19.4441 9.61229 17.7842 12.3078 18.1074 15.3836C18.4307 18.4595 20.6149 20.7509 22.9858 20.5017Z" fill="currentColor"/><path d="M33.0143 20.5018C35.3852 20.751 37.5694 18.4596 37.8927 15.3837C38.2159 12.3079 36.556 9.61237 34.185 9.36317C31.814 9.11397 29.6299 11.4054 29.3066 14.4813C28.9833 17.5571 30.6433 20.2526 33.0143 20.5018Z" fill="currentColor"/><path d="M40.414 28.9151C42.5588 29.612 45.0077 27.9912 45.8838 25.2949C46.7599 22.5985 45.7314 19.8478 43.5866 19.1509C41.4418 18.4541 38.9929 20.0749 38.1168 22.7712C37.2408 25.4675 38.2692 28.2182 40.414 28.9151Z" fill="currentColor"/></g></symbol>
+<symbol id="i-pee" viewBox="0 0 28 28" fill="none"><g><path d="M14 3.26667C14.4667 3.26667 14.8167 3.5 15.05 3.85C17.9667 7.81667 21.5833 12.0167 21.5833 16.2167C21.5833 18.2279 20.7844 20.1567 19.3622 21.5789C17.9401 23.001 16.0112 23.8 14 23.8C11.9888 23.8 10.0599 23.001 8.63777 21.5789C7.21562 20.1567 6.41667 18.2279 6.41667 16.2167C6.41667 12.0167 10.0333 7.81667 12.95 3.85C13.1833 3.5 13.5333 3.26667 14 3.26667Z" fill="#E0A100"/><path d="M10.7333 16.6833C10.6545 17.5247 10.8828 18.3662 11.376 19.0524C11.8692 19.7386 12.5941 20.2232 13.4167 20.4167" stroke-width="1.6" stroke-linecap="round" stroke="white"/></g></symbol>
+<symbol id="i-pin" viewBox="3 3 50 50" fill="none"><g fill="currentColor"><ellipse cx="12.4" cy="22" rx="4" ry="5.1" transform="rotate(-24 12.4 22)"/><ellipse cx="22" cy="11.4" rx="4.3" ry="5.6" transform="rotate(-7 22 11.4)"/><ellipse cx="34" cy="11.4" rx="4.3" ry="5.6" transform="rotate(7 34 11.4)"/><ellipse cx="43.6" cy="22" rx="4" ry="5.1" transform="rotate(24 43.6 22)"/><path fill-rule="evenodd" d="M28 22.4C34.4 22.4 39.4 27.2 39.4 33.4C39.4 40.6 33.2 45.2 29.7 50.2C28.9 51.4 27.1 51.4 26.3 50.2C22.8 45.2 16.6 40.6 16.6 33.4C16.6 27.2 21.6 22.4 28 22.4ZM28 29A4.6 4.6 0 0 0 28 38.2A4.6 4.6 0 0 0 28 29Z"/></g></symbol>
+<symbol id="i-play" viewBox="0 0 28 28" fill="none"><g><path d="M14 24.2667C19.6701 24.2667 24.2667 19.6701 24.2667 14C24.2667 8.32988 19.6701 3.73333 14 3.73333C8.32988 3.73333 3.73333 8.32988 3.73333 14C3.73333 19.6701 8.32988 24.2667 14 24.2667Z" fill="#FF8A1F"/><path d="M5.83333 8.4C9.68333 10.3833 11.3167 15.5167 8.86667 21.1167M22.1667 19.6C18.3167 17.6167 16.6833 12.4833 19.1333 6.88333" stroke-width="1.7" stroke-linecap="round" stroke="white"/></g></symbol>
+<symbol id="i-poop" viewBox="0 0 28 28" fill="none"><g><path d="M11.6667 10.15C11.6667 8.4 12.95 7.58333 14.1167 6.65C14.8167 6.06667 15.1667 5.36667 15.05 4.43333C17.15 5.48333 18.4333 7.23333 18.4333 9.21667L11.6667 10.15Z" fill="#8A5A2B"/><path d="M16.5667 9.8H11.4333C9.8225 9.8 8.51667 11.1058 8.51667 12.7167C8.51667 14.3275 9.8225 15.6333 11.4333 15.6333H16.5667C18.1775 15.6333 19.4833 14.3275 19.4833 12.7167C19.4833 11.1058 18.1775 9.8 16.5667 9.8Z" fill="#8A5A2B"/><path d="M19.6 14.7H8.4C6.72474 14.7 5.36667 16.0581 5.36667 17.7333C5.36667 19.4086 6.72474 20.7667 8.4 20.7667H19.6C21.2753 20.7667 22.6333 19.4086 22.6333 17.7333C22.6333 16.0581 21.2753 14.7 19.6 14.7Z" fill="#B98A57"/><path d="M21.1167 18.9H6.88333C5.2725 18.9 3.96667 20.2058 3.96667 21.8167C3.96667 23.4275 5.2725 24.7333 6.88333 24.7333H21.1167C22.7275 24.7333 24.0333 23.4275 24.0333 21.8167C24.0333 20.2058 22.7275 18.9 21.1167 18.9Z" fill="#8A5A2B"/></g></symbol>
+<symbol id="i-rain" viewBox="3 3 50 50" fill="none"><g fill="currentColor"><path d="M15.8 28.4C10.6 28.4 7 25 7 20.6C7 16.4 10.2 13.4 14.4 13.2C16.4 8.2 21.6 4.8 28 4.8S39.6 8.2 41.6 13.2C45.8 13.4 49 16.4 49 20.6C49 25 45.4 28.4 40.2 28.4C36.4 28.4 33.6 30.4 28 30.4S19.6 28.4 15.8 28.4Z"/><path d="M12.4 32.8C13.84 35.4 16 37.9 16 40A3.6 3.6 0 0 1 8.8 40C8.8 37.9 10.96 35.4 12.4 32.8Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M22.8 38.95C24.32 41.76 26.6 44.46 26.6 46.73A3.8 3.8 0 0 1 19 46.73C19 44.46 21.28 41.76 22.8 38.95Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M33.2 38.95C34.72 41.76 37 44.46 37 46.73A3.8 3.8 0 0 1 29.4 46.73C29.4 44.46 31.68 41.76 33.2 38.95Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M43.6 32.8C45.04 35.4 47.2 37.9 47.2 40A3.6 3.6 0 0 1 40 40C40 37.9 42.16 35.4 43.6 32.8Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></g></symbol>
+<symbol id="i-ring" viewBox="0 0 56 56" fill="none"><path fill="#AFAFAF" fill-rule="evenodd" d="M33 6.6C42.6 6.6 49 16.2 49 28S42.6 49.4 33 49.4S17 39.8 17 28S23.4 6.6 33 6.6ZM33 12.6C27 12.6 23 19.4 23 28S27 43.4 33 43.4S43 36.6 43 28S39 12.6 33 12.6Z"/><path fill="#3C3C3C" fill-rule="evenodd" d="M23 6.6H33C35.4 6.6 37.6 7.2 39.5 8.3C31.4 9.6 39 18 39 28S31.4 46.4 39.5 47.7C37.6 48.8 35.4 49.4 33 49.4H23C13.4 49.4 7 39.8 7 28S13.4 6.6 23 6.6ZM23 12.6C17 12.6 13 19.4 13 28S17 43.4 23 43.4S33 36.6 33 28S29 12.6 23 12.6Z"/></symbol>
+<symbol id="i-route" viewBox="0 0 56 56" fill="none"><g><path d="M14.0001 48.5315C17.6084 48.5315 20.5335 45.6064 20.5335 41.9982C20.5335 38.3899 17.6084 35.4648 14.0001 35.4648C10.3919 35.4648 7.4668 38.3899 7.4668 41.9982C7.4668 45.6064 10.3919 48.5315 14.0001 48.5315Z" fill="#1473D2"/><path d="M42.0001 20.5315C45.6084 20.5315 48.5335 17.6064 48.5335 13.9982C48.5335 10.3899 45.6084 7.46484 42.0001 7.46484C38.3919 7.46484 35.4668 10.3899 35.4668 13.9982C35.4668 17.6064 38.3919 20.5315 42.0001 20.5315Z" fill="#1473D2"/><path d="M14 42C14 21 42 35 42 14" stroke-width="10.4" stroke-linecap="round" stroke="#1473D2"/></g></symbol>
+<symbol id="i-sunrise" viewBox="3 3 50 50" fill="none"><g fill="currentColor"><path d="M15.6 39.4C15.6 32.2 21.2 26.6 28 26.6S40.4 32.2 40.4 39.4C40.4 40.3 39.8 40.9 38.9 40.9H17.1C16.2 40.9 15.6 40.3 15.6 39.4Z"/><ellipse cx="10.6" cy="26.4" rx="3.5" ry="5" transform="rotate(-42 10.6 26.4)"/><ellipse cx="21.4" cy="15.6" rx="3.7" ry="5.6" transform="rotate(-13 21.4 15.6)"/><ellipse cx="34.6" cy="15.6" rx="3.7" ry="5.6" transform="rotate(13 34.6 15.6)"/><ellipse cx="45.4" cy="26.4" rx="3.5" ry="5" transform="rotate(42 45.4 26.4)"/><rect x="7" y="44.6" width="42" height="5.4" rx="2.7"/></g></symbol>
+<symbol id="i-us" viewBox="0 0 56 56" fill="none"><g><path d="M19.3665 29.1669C24.3923 29.1669 28.4665 25.0927 28.4665 20.0669C28.4665 15.0412 24.3923 10.9669 19.3665 10.9669C14.3407 10.9669 10.2665 15.0412 10.2665 20.0669C10.2665 25.0927 14.3407 29.1669 19.3665 29.1669Z" fill="var(--one)"/><path d="M4.20042 47.1339C4.20042 38.2672 10.9671 32.4339 19.3671 32.4339C27.7671 32.4339 34.5338 38.2672 34.5338 47.1339H4.20042Z" fill="var(--one)"/><path d="M39.6671 29.8672C43.7908 29.8672 47.1338 26.5243 47.1338 22.4006C47.1338 18.2768 43.7908 14.9339 39.6671 14.9339C35.5434 14.9339 32.2004 18.2768 32.2004 22.4006C32.2004 26.5243 35.5434 29.8672 39.6671 29.8672Z" fill="var(--two)"/><path d="M36.4003 47.1336C36.4003 41.7669 34.7669 37.3336 31.9669 34.0669C34.3003 32.6669 36.8669 31.9669 39.6669 31.9669C46.6669 31.9669 51.8003 37.5669 51.8003 47.1336H36.4003Z" fill="var(--two)"/></g></symbol>
+<symbol id="i-watch" viewBox="0 0 56 56" fill="none"><path fill="#AFAFAF" d="M20.4 5.4H35.6C36.9 5.4 37.9 6.3 38.1 7.6L40 20H16L17.9 7.6C18.1 6.3 19.1 5.4 20.4 5.4ZM16 36H40L38.1 48.4C37.9 49.7 36.9 50.6 35.6 50.6H20.4C19.1 50.6 18.1 49.7 17.9 48.4Z"/><circle cx="28" cy="28" r="16.4" fill="#3C3C3C"/><rect x="43.2" y="24.6" width="4.6" height="6.8" rx="2" fill="#3C3C3C"/><path fill="#FFFFFF" d="M28 36.6C28 36.6 19.6 31.6 19.6 25.6C19.6 22.8 21.8 20.8 24.2 20.8C25.8 20.8 27.2 21.6 28 22.8C28.8 21.6 30.2 20.8 31.8 20.8C34.2 20.8 36.4 22.8 36.4 25.6C36.4 31.6 28 36.6 28 36.6Z"/></symbol>
+<symbol id="i-water" viewBox="0 0 28 28" fill="none"><g><path d="M14 2.8C15.1667 4.31667 16.45 5.83333 16.45 7.35C16.45 7.99978 16.1919 8.62295 15.7324 9.08241C15.2729 9.54188 14.6498 9.8 14 9.8C13.3502 9.8 12.7271 9.54188 12.2676 9.08241C11.8081 8.62295 11.55 7.99978 11.55 7.35C11.55 5.83333 12.8333 4.31667 14 2.8Z" fill="#84C8FF"/><path d="M4.9 14.4667H23.1L21.4667 21.4667C21.3105 22.1252 20.9386 22.7127 20.4101 23.1355C19.8815 23.5583 19.2268 23.7922 18.55 23.8H9.45C8.77321 23.7922 8.11845 23.5583 7.58993 23.1355C7.06141 22.7127 6.68948 22.1252 6.53333 21.4667L4.9 14.4667Z" fill="#1473D2"/><path d="M22.9833 12.1333H5.01667C4.05017 12.1333 3.26667 12.9168 3.26667 13.8833C3.26667 14.8498 4.05017 15.6333 5.01667 15.6333H22.9833C23.9498 15.6333 24.7333 14.8498 24.7333 13.8833C24.7333 12.9168 23.9498 12.1333 22.9833 12.1333Z" fill="#84C8FF"/></g></symbol>
+<symbol id="i-waves" viewBox="3 3 50 50" fill="none"><g fill="currentColor"><ellipse cx="12.6" cy="20" rx="4.1" ry="5.2" transform="rotate(-20 12.6 20)"/><ellipse cx="22" cy="10.2" rx="4.4" ry="5.7" transform="rotate(-6 22 10.2)"/><ellipse cx="34" cy="10.2" rx="4.4" ry="5.7" transform="rotate(6 34 10.2)"/><ellipse cx="43.4" cy="20" rx="4.1" ry="5.2" transform="rotate(20 43.4 20)"/><path d="M28 22.6C20.6 22.6 14.6 28.2 13 34.4C12.6 36 14.2 37.1 15.6 36.3C18.8 34.5 21.6 34.5 24.6 36.3C26.9 37.7 29.1 37.7 31.4 36.3C34.4 34.5 37.2 34.5 40.4 36.3C41.8 37.1 43.4 36 43 34.4C41.4 28.2 35.4 22.6 28 22.6Z"/><path d="M7.6 45.6C11.7 42.2 15.8 42.2 19.9 45.6S28.1 49 32.2 45.6S40.4 42.2 48.4 46.4" fill="none" stroke="currentColor" stroke-width="5.2" stroke-linecap="round"/></g></symbol>
+</svg><!-- /icons -->
+</body>
+</html>
