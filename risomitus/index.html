@@ -782,7 +782,7 @@ label.f.changed>span::before{content:"";width:5px;height:5px;background:var(--pi
   border-radius:50%;display:inline-block;margin-inline-end:5px;vertical-align:middle}
 body.onlychanged label.f:not(.changed){display:none}
 
-/* ---------- UI pass 18.12.2026 (see ~/risomitus/ui/UI-PLAN.md) ---------- */
+/* ---------- UI pass 18.12.2026 (see ~/claude-code-ori-mor/כלים-שבניתי/risomitus/ui/UI-PLAN.md) ---------- */
 /* housekeeping lives in one drawer; the first screen is the print */
 .trow{display:flex;gap:7px;align-items:stretch}
 .trow #find{flex:1;margin:0}
@@ -858,7 +858,7 @@ html.bare #screenlay,html.bare #grainlay{display:none}
   <div id="ticket">
     <div id="masthead">
       <h1>RISOMITUS</h1>
-      <nav class="tabs" aria-label="Systems"><a href="./" aria-current="page">ריזו<small>מכונת דפוס</small></a><a href="./gradient/?v=42cd89e">פטרנים<small>פטרנים מאותיות</small></a><a href="./objects/?v=42cd89e">אובייקטים<small>מילים כחפצים</small></a><a href="./nodes/?v=42cd89e">צמתים<small>תוף ← מקור</small></a><a href="./carpets/?v=42cd89e">שטיחים<small>מילה כשטיח</small></a><a href="./grain/?v=42cd89e">גרעין<small>הדפס מגורען</small></a></nav><div class="build" title="Build version">18.12 21:47 · 42cd89e</div>
+      <nav class="tabs" aria-label="Systems"><a href="./" aria-current="page">ריזו<small>מכונת דפוס</small></a><a href="./gradient/?v=02f1757">פטרנים<small>פטרנים מאותיות</small></a><a href="./objects/?v=02f1757">אובייקטים<small>מילים כחפצים</small></a><a href="./nodes/?v=02f1757">צמתים<small>תוף ← מקור</small></a><a href="./carpets/?v=02f1757">שטיחים<small>מילה כשטיח</small></a><a href="./grain/?v=02f1757">גרעין<small>הדפס מגורען</small></a></nav><div class="build" title="Build version">01.01 07:27 · 02f1757</div>
       <div id="sub"><span>הפרדות · מסך · נייר</span><span id="stat">—</span></div>
     </div>
 
@@ -1185,6 +1185,8 @@ html.bare #screenlay,html.bare #grainlay{display:none}
       <h2><em>4</em>פגמי מכונה</h2>
       <label class="f"><span>חוסר רישום<b id="v_mr"></b></span>
         <input type="range" id="mr" min="0" max="8" step="0.5" value="1"></label>
+      <label class="f"><span>רישום לרוחב ההזנה<b id="v_mra"></b></span>
+        <input type="range" id="mra" min="0" max="100" step="5" value="100"></label>
       <label class="f"><span>סיבוב תוף<b id="v_rt"></b></span>
         <input type="range" id="rt" min="0" max="100" step="1" value="22"></label>
       <label class="f"><span>מריחת גליל<b id="v_sm"></b></span>
@@ -2403,13 +2405,17 @@ function render(){
 
   const inkArr=new Float32Array(24), pArr=new Float32Array(32), qArr=new Float32Array(32);
   const mr=+$("mr").value, rt=+$("rt").value/100;
+  /* The sheet feeds down the page, so a drum slips further along the feed (y)
+     than across it (x). 100% keeps the old round scatter; a real machine sits
+     nearer half. */
+  const mra=+$("mra").value/100;
   for(let i=0;i<nInk;i++){
     const L=linOf(inks[i]), K=inkP[i];
     inkArr[i*3]=L[0]; inkArr[i*3+1]=L[1]; inkArr[i*3+2]=L[2];
     const a=hash01(i+seed*13)*Math.PI*2;
     pArr[i*4]=K.op/100;
     pArr[i*4+1]=K.an*Math.PI/180;
-    pArr[i*4+2]=Math.cos(a)*mr+K.ox+FR.reg[i][0];
+    pArr[i*4+2]=Math.cos(a)*mr*mra+K.ox+FR.reg[i][0];
     pArr[i*4+3]=Math.sin(a)*mr+K.oy+FR.reg[i][1];
     qArr[i*4]=(hash01(i*5.3+seed*29)-0.5)*2*rt*0.006 + FR.jit[2]*0.35;
     qArr[i*4+1]=FR.drift[i];
@@ -2549,13 +2555,16 @@ function schedule(){ if(raf) return; raf=requestAnimationFrame(()=>{
   if(typeof abOn!=="undefined" && abOn){ slotB=cfgObject(); renderAB(); } else render();
 }); }
 const RO={cmp:"%",br:"",ct:"",st:"%",px:"",ow:"px",ss:"×",mg:"%",cell:"px",dg:"%",yn:"%",tr:"%",
-          mr:"px",rt:"%",sm:"%",sl:"px",mo:"%",ldrift:"px",starve:"%",sk:"%",grit:"%",djit:"%",pool:"%",bleed:"%",
+          mr:"px",mra:"%",rt:"%",sm:"%",sl:"px",mo:"%",ldrift:"px",starve:"%",sk:"%",grit:"%",djit:"%",pool:"%",bleed:"%",
           press:"%",thru:"%",mlo:"%",mhi:"%",under:"%",glow:"%",
           dpi:"",lpi:"",tac:"%",hick:"%",crease:"%",slipy:"%",slipx:"px",trap:"px",dhit:"%",dhx:"px",
           deckle:"%",setoff:"%",holdvar:" פר'",flick:"%",dust:"%",ptone:"%",blank:"%",numsz:"px",
           sd:"",pd:"%",ps:"px",ab:"%",sp:"%",cockle:"%",stretch:"%",
           shoot:" פר'",boil:"%",sheet:"px",drift:"%",mis:"%"};
-function readouts(){ for(const k in RO) $("v_"+k).textContent=$(k).value+RO[k]; }
+function readouts(){ for(const k in RO) $("v_"+k).textContent=$(k).value+RO[k];
+  /* on a physical sheet the slip is a length: say it in millimetres too */
+  if($("sizemode").value==="mm"){ const mm=+$("mr").value*(+$("px").value)*25.4/(+$("dpi").value);
+    $("v_mr").textContent=$("mr").value+"px · "+mm.toFixed(2)+" מ״מ"; } }
 for(const k in RO) $(k).addEventListener("input",schedule);
 ["dith","map","scr","pap","smooth","numfmt","numpos","numink","sizemode","psize","porient","marks"].forEach(k=>$(k).addEventListener("change",schedule));
 $("smooth").addEventListener("change",()=>{
@@ -3181,7 +3190,7 @@ function applyFind(){
 $("find").addEventListener("input",applyFind);
 
 /* ================= UI pass 18.12.2026: tools drawer, one section at a time,
-   front panel / back panel, macros. Findings behind each: ~/risomitus/ui/ =================
+   front panel / back panel, macros. Findings behind each: ~/claude-code-ori-mor/כלים-שבניתי/risomitus/ui/ =================
    The press had 110 controls in view and its first screen was 18 housekeeping keys.
    Nothing here adds a parameter: it decides what is in front. */
 (()=>{
@@ -4060,7 +4069,7 @@ html[lang="he"] body #panel :is(label,button,summary,.nm,.lab,.note,p,.chip,[rol
 
 /* =========================================================================
    UI PASS — 18.12.2026. One chassis for every page. Findings and sources:
-   ~/risomitus/ui/UI-AUDIT.md and UI-PLAN.md.
+   ~/claude-code-ori-mor/כלים-שבניתי/risomitus/ui/UI-AUDIT.md and UI-PLAN.md.
    ========================================================================= */
 
 /* ---- visible focus, everywhere --------------------------------------------
