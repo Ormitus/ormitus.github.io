@@ -8,7 +8,7 @@
 <style>
   /* Nodes: each drum is a row, each row a chain from a source to a master, and
      the masters print through the real press in the frame on the stage.
-     SPEC: ~/risomitus/nodes/SPEC.md. Interface vocabulary is the other pages'
+     SPEC: ~/claude-code-ori-mor/כלים-שבניתי/risomitus/nodes/SPEC.md. Interface vocabulary is the other pages'
      (#stage/#panel/#dock, .head, .r), so the machine skin dresses it. */
   :root{--bg:#0b0b0e;--txt:#2b2721;--dim:#6d6558;--line:#8f8879;
     --ui:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Arial,sans-serif;
@@ -845,7 +845,7 @@ global.RISOKIT = {
   <div class="head">
     <h1>צמתים</h1>
     <p>לכל תוף מקור משלו — הם נפגשים רק על הדף</p>
-    <nav class="tabs" aria-label="Systems"><a href="../?v=42cd89e">ריזו<small>מכונת דפוס</small></a><a href="../gradient/?v=42cd89e">פטרנים<small>פטרנים מאותיות</small></a><a href="../objects/?v=42cd89e">אובייקטים<small>מילים כחפצים</small></a><a href="./" aria-current="page">צמתים<small>תוף ← מקור</small></a><a href="../carpets/?v=42cd89e">שטיחים<small>מילה כשטיח</small></a><a href="../grain/?v=42cd89e">גרעין<small>הדפס מגורען</small></a></nav><div class="build" title="Build version">18.12 21:47 · 42cd89e</div>
+    <nav class="tabs" aria-label="Systems"><a href="../?v=02f1757">ריזו<small>מכונת דפוס</small></a><a href="../gradient/?v=02f1757">פטרנים<small>פטרנים מאותיות</small></a><a href="../objects/?v=02f1757">אובייקטים<small>מילים כחפצים</small></a><a href="./" aria-current="page">צמתים<small>תוף ← מקור</small></a><a href="../carpets/?v=02f1757">שטיחים<small>מילה כשטיח</small></a><a href="../grain/?v=02f1757">גרעין<small>הדפס מגורען</small></a></nav><div class="build" title="Build version">01.01 07:27 · 02f1757</div>
   </div>
   <div id="insp"></div>
   <div id="lamp" role="status"></div>
@@ -856,6 +856,7 @@ global.RISOKIT = {
   <button id="d_play" title="רווח">▶ נגן</button>
   <button id="d_png" class="solid" title="ההדפס של המכונה, ברזולוציה מלאה">הדפס PNG</button>
   <button id="d_rec" class="rec" title="לופ אחד בדיוק, מהפריים הראשון">הקלט לופ</button>
+  <button id="d_svg" title="קווים במ״מ, שכבה לכל עט, דף 200×250 מ״מ">SVG לפלוטר</button>
 </div>
 
 <div id="zoombar" role="group" aria-label="זום">
@@ -1697,6 +1698,56 @@ $("link").onclick=()=>{ const h="#"+btoa(unescape(encodeURIComponent(JSON.string
 $("d_png").onclick=()=>{ if(!pressWin) return; evaluate(t); packPlates(); press.refresh();
   setTimeout(()=>pressWin.document.getElementById("save").click(),120); };
 
+/* ---------------- pen plotter ----------------
+   A plotter cannot print a tone, only draw a line, so each drum becomes a hatch:
+   parallel lines at that drum's own angle, 0.5 mm apart. Every line carries one
+   of four thresholds and is drawn only where the master is darker than it, so a
+   full solid gets every line and a quarter tone gets every fourth. Lines run
+   there and back (the pen never crosses the sheet in the air just to start
+   again), coordinates are millimetres, and each drum is its own layer so each
+   can be given its own pen. The machine's screen, slip and flaws are not in the
+   file: those belong to the press, and a plotter has its own. */
+const PLOT={w:200,h:250,gap:.5,min:.7,angles:[15,75,45,0,30,60,105,90],thr:[.2,.6,.4,.8]};
+function plotLayers(){
+  evaluate(t); packPlates();
+  const pix=plateCv.map(c=>c.getContext("2d").getImageData(0,0,W,H).data);
+  const s=W/PLOT.w, out=[];                                   /* pixels per millimetre */
+  G.drums.forEach((d,j)=>{ if(!printing(j)) return;
+    const data=pix[Math.floor(j/3)], ch=j%3;
+    const cov=(x,y)=>{ const px=Math.floor(x*s), py=Math.floor(y*s);
+      return (px<0||py<0||px>=W||py>=H)?0:data[(py*W+px)*4+ch]/255; };
+    const a=PLOT.angles[j%8]*Math.PI/180, dx=Math.cos(a), dy=Math.sin(a), nx=-dy, ny=dx;
+    const cx=PLOT.w/2, cy=PLOT.h/2, R=Math.hypot(cx,cy), step=.5/s;
+    const segs=[]; let mm=0, row=0;
+    for(let o=-R;o<=R;o+=PLOT.gap,row++){
+      const th=PLOT.thr[row&3], line=[]; let from=null;
+      for(let u=-R;u<=R+step;u+=step){
+        const x=cx+nx*o+dx*u, y=cy+ny*o+dy*u, on=u<=R&&cov(x,y)>th;
+        if(on&&from===null) from=u;
+        else if(!on&&from!==null){ if(u-step-from>=PLOT.min) line.push([from,u-step]); from=null; }
+      }
+      if(row&1) line.reverse();
+      line.forEach(([u0,u1])=>{ if(row&1){ const q=u0; u0=u1; u1=q; }
+        segs.push([cx+nx*o+dx*u0,cy+ny*o+dy*u0,cx+nx*o+dx*u1,cy+ny*o+dy*u1]); mm+=Math.abs(u1-u0); });
+    }
+    out.push({n:j+1,ink:d.ink,hex:inkHex(d.ink),segs,mm});
+  });
+  return out;
+}
+function plotSVG(layers){
+  const f=v=>(+v.toFixed(2)).toString();
+  const esc=v=>String(v).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<svg xmlns="http://www.w3.org/2000/svg" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" width="${PLOT.w}mm" height="${PLOT.h}mm" viewBox="0 0 ${PLOT.w} ${PLOT.h}">\n`+
+    layers.map(L=>`<g id="pen${L.n}" inkscape:groupmode="layer" inkscape:label="${L.n} ${esc(L.ink)}" fill="none" stroke="${L.hex}" stroke-width="0.35" stroke-linecap="round">\n`+
+      L.segs.map(q=>`<path d="M${f(q[0])} ${f(q[1])}L${f(q[2])} ${f(q[3])}"/>`).join("\n")+`\n</g>`).join("\n")+`\n</svg>\n`;
+}
+$("d_svg").onclick=()=>{ const layers=plotLayers(), lamp=$("lamp"); lamp.style.display="block";
+  const m=layers.reduce((a,L)=>a+L.mm,0)/1000;
+  if(!m){ lamp.textContent="אין מה לשרטט: כל התופים ריקים או מושתקים."; return; }
+  const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([plotSVG(layers)],{type:"image/svg+xml"}));
+  a.download="risomitus-nodes-plotter.svg"; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),5000);
+  lamp.textContent=`SVG לפלוטר: ${layers.length} עטים · ${m.toFixed(1)} מטר קו · דף ${PLOT.w}×${PLOT.h} מ״מ`; };
+
 /* record exactly one loop of the press's own output, from t = 0, so the file loops */
 let rec=null;
 $("d_rec").onclick=()=>{
@@ -1726,7 +1777,7 @@ document.addEventListener("keydown",e=>{ const tg=e.target.closest?e.target:docu
   if(e.code==="Space"&&!tg.matches("button,select,input,[role=button]")){ e.preventDefault(); setPlaying(!playing); } });
 
 $("loop").textContent=G.loop+"s";
-window.NODES={get graph(){ return G; }, evaluate, masters:()=>masters, plates:plateCv, gl, W, H, setTime:v=>{ t=v; dirty=true; }};
+window.NODES={get graph(){ return G; }, evaluate, masters:()=>masters, plates:plateCv, plotLayers, plotSVG, gl, W, H, setTime:v=>{ t=v; dirty=true; }};
 document.fonts.load('40px "Haim"').finally(()=>{ pics.forEach(p=>p.key=""); buildRack(); buildInsp(); if(!viewSaved) fitHome(false); requestAnimationFrame(tick); });
 </script>
 
@@ -2290,7 +2341,7 @@ html[lang="he"] body #panel :is(label,button,summary,.nm,.lab,.note,p,.chip,[rol
 
 /* =========================================================================
    UI PASS — 18.12.2026. One chassis for every page. Findings and sources:
-   ~/risomitus/ui/UI-AUDIT.md and UI-PLAN.md.
+   ~/claude-code-ori-mor/כלים-שבניתי/risomitus/ui/UI-AUDIT.md and UI-PLAN.md.
    ========================================================================= */
 
 /* ---- visible focus, everywhere --------------------------------------------
